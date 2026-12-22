@@ -19,12 +19,22 @@ import {
   loadSpaceContext,
   resolveReference,
 } from './space-context.js'
+import {
+  cacheArtifact,
+  createMetrics,
+  metricsSnapshot,
+  readArtifact,
+  recordInvoke,
+  recordPage,
+} from './metrics.js'
 
 const MAX_BODY_BYTES = 1_048_576
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/
 const SPACE_PREFIX = '/api/cloud-space'
 const VERIFICATION_PURPOSES = new Set(['register', 'reset_password'])
 const LANGUAGES = new Set(['en-US', 'zh-CN'])
+const MAX_COMPONENT_CONTEXT_BYTES = 65_536
+const MAX_COMPONENT_CONTEXT_ENTRIES = 64
 
 /** Mirrors the cloud's password rule: starts with a letter, at least 8
  * characters, and contains at least one letter and one digit. Keep it as a
@@ -122,6 +132,50 @@ function newPasswordOf(body) {
   return password
 }
 
+/**
+ * T2 validation for the browser's minimal component context. The map is
+ * untrusted input: only the fields the cloud executor reads are accepted, the
+ * entry count is bounded and the serialized size is capped.
+ */
+function componentContextOf(body) {
+  const raw = body.component_context_map
+  if (raw === undefined || raw === null) return undefined
+  if (!isRecord(raw)) throw invalidBody('component_context_map must be an object.')
+  const entries = Object.entries(raw)
+  if (entries.length > MAX_COMPONENT_CONTEXT_ENTRIES) {
+    throw invalidBody('component_context_map has too many entries.')
+  }
+  const next = {}
+  for (const [componentId, value] of entries) {
+    if (!componentId || !isRecord(value)) {
+      throw invalidBody('component_context_map entries must be objects.')
+    }
+    const entry = {}
+    if (value.input_context !== undefined) entry.input_context = value.input_context
+    if (value.is_disabled === true) entry.is_disabled = true
+    if (value.is_executing === true) entry.is_executing = true
+    if (typeof value.last_request_id === 'string' && value.last_request_id) {
+      entry.last_request_id = value.last_request_id.slice(0, 200)
+    }
+    if (Object.keys(entry).length > 0) next[componentId.slice(0, 200)] = entry
+  }
+  if (JSON.stringify(next).length > MAX_COMPONENT_CONTEXT_BYTES) {
+    throw invalidBody('component_context_map is too large.')
+  }
+  return next
+}
+
+function currentComponentIdOf(body) {
+  const raw = body.current_component_id
+  if (raw === undefined || raw === null) return ''
+  if (typeof raw !== 'string') throw invalidBody('current_component_id must be a string.')
+  const value = raw.trim()
+  if (!value || value.length > 200 || /[\u0000-\u001f\u007f]/.test(value)) {
+    throw invalidBody('current_component_id is not valid.')
+  }
+  return value
+}
+
 function routeOf(url) {
   return url.searchParams.get('route') ?? '/'
 }
@@ -178,6 +232,9 @@ function contextBridgeError(error, selector) {
  * @param {{ client: any, tokens: any, config: any, resolveWebOrigin: () => string, connection?: any }} options
  */
 export function createCloudHandler({ client, tokens, config, resolveWebOrigin, connection, presence }) {
+  // Per-plugin-instance, bounded, memory-only perf counters (T6).
+  const metrics = createMetrics()
+
   async function accountStatus() {
     const status = await client.status()
     return {
@@ -337,9 +394,45 @@ export function createCloudHandler({ client, tokens, config, resolveWebOrigin, c
       }
 
       if (pathname === `${SPACE_PREFIX}/spaces`) {
+        if (method === 'GET') {
+          const includeDeleted = url.searchParams.get('include_deleted') === 'true'
+          return sendJson(res, 200, await client.listSpaces({ includeDeleted }))
+        }
+        if (method === 'POST') {
+          const body = await readJson(req)
+          if (!isRecord(body)) throw invalidBody('A JSON object with a Space name is required.')
+          const allowedKeys = new Set(['name', 'description', 'templateId'])
+          if (Object.keys(body).some(key => !allowedKeys.has(key))) {
+            throw invalidBody('Only name, description and templateId are accepted.')
+          }
+          const name = typeof body.name === 'string' ? body.name.trim() : ''
+          const description = body.description === undefined ? '' : body.description
+          const templateId = body.templateId === undefined ? '' : body.templateId
+          if (!name || name.length > 120) throw invalidBody('A Space name of 1–120 characters is required.')
+          if (typeof description !== 'string' || description.length > 2000) {
+            throw invalidBody('description must be a string of at most 2000 characters.')
+          }
+          if (typeof templateId !== 'string' || templateId.length > 160) {
+            throw invalidBody('templateId must be a string of at most 160 characters.')
+          }
+          const created = await client.createSpace({ name, description, templateId }, idempotencyKeyOf(req))
+          return sendJson(res, 201, created)
+        }
+        return sendMethod(res, 'GET, POST')
+      }
+
+      if (pathname === `${SPACE_PREFIX}/space-templates`) {
         if (method !== 'GET') return sendMethod(res, 'GET')
-        const includeDeleted = url.searchParams.get('include_deleted') === 'true'
-        return sendJson(res, 200, await client.listSpaces({ includeDeleted }))
+        const locale = url.searchParams.get('locale') === 'zh-CN' ? 'zh-CN' : 'en-US'
+        const upstream = await client.listSpaceTemplates(locale)
+        const templates = (Array.isArray(upstream) ? upstream : Array.isArray(upstream?.templates) ? upstream.templates : [])
+          .filter(item => isRecord(item) && typeof item.id === 'string' && typeof item.name === 'string')
+          .map(item => ({
+            id: item.id,
+            name: item.name,
+            description: typeof item.description === 'string' ? item.description : '',
+          }))
+        return sendJson(res, 200, { templates })
       }
 
       if (pathname === `${SPACE_PREFIX}/context/space`) {
@@ -384,13 +477,63 @@ export function createCloudHandler({ client, tokens, config, resolveWebOrigin, c
       if (runtimeMatch) {
         const spaceId = decodeURIComponent(runtimeMatch[1])
         const action = runtimeMatch[2]
-        if (action === 'start' || action === 'page') {
+        if (action === 'start') {
           if (method !== 'GET') return sendMethod(res, 'GET')
           const route = routeOf(url)
-          const result = action === 'start'
-            ? await client.runtimeStart(spaceId, route)
-            : await client.runtimePage(spaceId, route)
-          return sendJson(res, 200, result)
+          const startedAt = Date.now()
+          const start = await client.runtimeStart(spaceId, route)
+          // T4: `runtime/start?route=/x` also hands back the requested page so
+          // opening a sub-page costs one Host request instead of two. The page
+          // artifact is cached per `spaceId:route:treeEtag`, so a re-open while
+          // the tree is unchanged never asks the cloud again.
+          if (route !== '/') {
+            const key = `${spaceId}:${route}:${start?.tree_etag || ''}`
+            let page = readArtifact(metrics, key)
+            let pageMissing = false
+            if (page === undefined) {
+              try {
+                page = await client.runtimePage(spaceId, route)
+                cacheArtifact(metrics, key, page)
+              } catch (error) {
+                if (error?.status === 404 || error?.code === 'PAGE_NOT_FOUND') pageMissing = true
+                else throw error
+              }
+            }
+            const payload = { ...start, ...(page ? { page } : {}), page_missing: pageMissing }
+            recordPage(metrics, {
+              route,
+              requests: page || pageMissing ? 2 : 1,
+              ms: Date.now() - startedAt,
+              bytesDown: JSON.stringify(payload).length,
+              cached: false,
+              at: Date.now(),
+            })
+            return sendJson(res, 200, payload)
+          }
+          recordPage(metrics, {
+            route,
+            requests: 1,
+            ms: Date.now() - startedAt,
+            bytesDown: JSON.stringify(start).length,
+            cached: false,
+            at: Date.now(),
+          })
+          return sendJson(res, 200, start)
+        }
+        if (action === 'page') {
+          if (method !== 'GET') return sendMethod(res, 'GET')
+          const route = routeOf(url)
+          const startedAt = Date.now()
+          const page = await client.runtimePage(spaceId, route)
+          recordPage(metrics, {
+            route,
+            requests: 1,
+            ms: Date.now() - startedAt,
+            bytesDown: JSON.stringify(page).length,
+            cached: false,
+            at: Date.now(),
+          })
+          return sendJson(res, 200, page)
         }
         if (method !== 'POST') return sendMethod(res, 'POST')
         const body = await readJson(req)
@@ -406,6 +549,8 @@ export function createCloudHandler({ client, tokens, config, resolveWebOrigin, c
         if (body.args !== undefined && !isRecord(body.args)) throw invalidBody('args must be an object.')
         if (body.state !== undefined && !isRecord(body.state)) throw invalidBody('state must be an object.')
         if (body.route !== undefined && typeof body.route !== 'string') throw invalidBody('route must be a string.')
+        const componentContext = componentContextOf(body)
+        const currentComponentId = currentComponentIdOf(body)
         let initiatorSessionId = ''
         if (body.initiator_session_id !== undefined && body.initiator_session_id !== null) {
           if (typeof body.initiator_session_id !== 'string') throw invalidBody('initiator_session_id must be a string.')
@@ -414,14 +559,35 @@ export function createCloudHandler({ client, tokens, config, resolveWebOrigin, c
             throw invalidBody('initiator_session_id is not valid.')
           }
         }
+        const bytesUp = JSON.stringify(body).length
+        const startedAt = Date.now()
         const result = await client.runtimeInvoke(spaceId, {
           method: body.method,
           args: body.args,
           route: body.route,
           state: body.state,
+          component_context_map: componentContext,
+          current_component_id: currentComponentId,
           initiator_session_id: initiatorSessionId,
         }, idempotencyKeyOf(req))
+        recordInvoke(metrics, {
+          method: typeof body.method === 'string' ? body.method.slice(0, 200) : '',
+          route: typeof body.route === 'string' ? body.route : '/',
+          spaceId,
+          bytesUp,
+          bytesDown: JSON.stringify(result).length,
+          ms: Date.now() - startedAt,
+          componentIds: componentContext ? Object.keys(componentContext) : [],
+          at: Date.now(),
+        })
         return sendJson(res, 200, result)
+      }
+
+      if (pathname === `${SPACE_PREFIX}/metrics`) {
+        if (method !== 'GET') return sendMethod(res, 'GET')
+        // T6: development instrument. Same-origin, authenticated route; it
+        // carries method names and byte counts, never a token or page content.
+        return sendJson(res, 200, metricsSnapshot(metrics))
       }
 
       return sendJson(res, 404, {

@@ -5,10 +5,24 @@ It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
 real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
 actions through the DSH Host to the cloud runtime.
 
-- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.10.0`
+- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.11.0`
 - DSH engine range: `>=0.2.1-rc.5 <0.4.0-0` (developed against 0.3.0-rc.2 APIs)
 - Cloud credentials live **only** in the Host, stored through `ctx.credentials`
 - No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
+
+### 0.11.0
+
+- **Panel performance (T1–T6)**: `self.get_view_component(id)` reads are answered
+  by the rendered tree, invokes upload only host-visible (`server` + `shared`)
+  state plus the minimal `component_context_map`, and `eventArguments: 'scope'`
+  stops a click from re-uploading the board. `runtime/start?route=` returns the
+  requested page (LRU per `spaceId:route:treeEtag`), routes are retained across
+  switches with their drafts, and `GET /api/cloud-space/metrics` reports
+  per-invoke bytes / duration plus page-open request counts.
+- **Rebuildable client**: `client-src/client.js` and `scripts/build-client.mjs`
+  are back in the tree, so `client/client.js` is generated again instead of
+  hand-edited. Build with `MCL_RENDERER_ENTRY=<mesocosm>/mcl_sdk/browser/dist/index.js node scripts/build-client.mjs`.
+- Includes the Space creation / template / legal-consent work from the 0.10.x line.
 
 ## Routes (same-origin, under `/api/cloud-space`)
 
@@ -21,7 +35,9 @@ actions through the DSH Host to the cloud runtime.
 | POST | `/api/cloud-space/auth/reset-password` | `{email, code, newPassword}` → reset the password |
 | POST | `/api/cloud-space/auth/token` | `{accessToken}` advanced path; validates `/auth/me` first |
 | POST | `/api/cloud-space/auth/logout` | Delete local record, best-effort cloud logout |
-| GET | `/api/cloud-space/spaces` | List hosted Spaces |
+| GET | `/api/cloud-space/spaces` | List hosted Spaces and current `limits` / `entitlement_notice` |
+| POST | `/api/cloud-space/spaces` | `{name, description?, templateId?}` → create a blank or published-template Space; forwards an `Idempotency-Key`, never auto-retries an uncertain write |
+| GET | `/api/cloud-space/space-templates?locale=en-US|zh-CN` | Read the published legacy Space-template catalog used by the creation flow |
 | GET | `/api/cloud-space/spaces/{id}` | Space detail |
 | POST | `/api/cloud-space/context/space` | `{space}` (id / name / slug) → `{ok, block, etag, exists, space}`; the same trusted SPACE.md block used by `/` references |
 | GET | `/api/cloud-space/spaces/{id}/runtime/start?route=/` | Runtime settings + entry page |
@@ -177,7 +193,7 @@ and that the tool names in the body exist.
 | --- | --- | --- |
 | `apiBase` | `https://api.mesocosm.im/api/cloud/v1` | Account + Cloud Space API root. `http` is allowed only for loopback unless `allowInsecureHttp` is true. |
 | `webOrigin` | `https://www.mesocosm.im` | Mesocosm website origin for "Open in Mesocosm" (`/spaces/{id}`). Empty also means this product site; it is never the DSH listener origin. |
-| `clientVersion` | `dsh-cloud-plugin/0.10.0` | Sent as `X-Mesocosm-Client-Version`. |
+| `clientVersion` | `dsh-cloud-plugin/0.11.0` | Sent as `X-Mesocosm-Client-Version`. |
 | `timeoutMs` | `30000` | Per-attempt upstream timeout (1000..300000). |
 | `allowInsecureHttp` | `false` | Permit a non-loopback plain-http `apiBase` (tests/trusted LAN only). |
 | `renderSdkDir` | empty | Optional absolute path to a local `mesocosm/mcl_sdk` checkout. Enables `cloud_space_inspect action="render"` by locating `browser/dist/index.js` and its `jsdom` dependency. `MCL_SDK_DIR` overrides this at process level. |

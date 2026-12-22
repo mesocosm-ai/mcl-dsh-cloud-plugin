@@ -191,17 +191,21 @@ export class CloudClient {
       })
     } catch (error) {
       const name = error && typeof error === 'object' ? error.name : ''
+      const requestMethod = String(method || 'GET').toUpperCase()
+      const outcomeUnknown = !['GET', 'HEAD', 'OPTIONS'].includes(requestMethod)
       if (name === 'TimeoutError' || name === 'AbortError') {
         throw new CloudBridgeError('UPSTREAM_TIMEOUT', 'The Mesocosm cloud API did not respond in time.', {
           status: 504,
           reason: 'UPSTREAM_TIMEOUT',
-          retryable: true,
+          retryable: outcomeUnknown,
+          details: outcomeUnknown ? { outcome: 'unknown' } : undefined,
         })
       }
       throw new CloudBridgeError('UPSTREAM_UNAVAILABLE', 'The Mesocosm cloud API is unreachable.', {
         status: 502,
         reason: 'UPSTREAM_UNAVAILABLE',
-        retryable: true,
+        retryable: outcomeUnknown,
+        details: outcomeUnknown ? { outcome: 'unknown' } : undefined,
       })
     }
     const text = await response.text().catch(() => '')
@@ -446,6 +450,17 @@ export class CloudClient {
     return this.request('/spaces', { authorized: true, query })
   }
 
+  async listSpaceTemplates(locale = 'en-US') {
+    const language = locale === 'zh-CN' ? 'zh-CN' : 'en-US'
+    const upstream = await this.request('/space-templates', {
+      authorized: true,
+      query: { locale: language },
+    })
+    return Array.isArray(upstream)
+      ? upstream
+      : (Array.isArray(upstream?.templates) ? upstream.templates : [])
+  }
+
   async getSpace(spaceId) {
     assertSpaceId(spaceId)
     return this.request(`/spaces/${encodeURIComponent(spaceId)}`, { authorized: true })
@@ -611,6 +626,15 @@ export class CloudClient {
       args: isRecord(input?.args) ? input.args : {},
       route: normalizeRoute(input?.route),
       state: isRecord(input?.state) ? input.state : {},
+    }
+    // T2: the browser sends only the component fields the compiled IR cannot
+    // reconstruct (`input_context` / transient button state). Forwarding the
+    // whole renderer map is what made the panel's invokes hundreds of KB.
+    if (isRecord(input?.component_context_map) && Object.keys(input.component_context_map).length > 0) {
+      body.component_context_map = input.component_context_map
+    }
+    if (typeof input?.current_component_id === 'string' && input.current_component_id) {
+      body.current_component_id = input.current_component_id
     }
     // Opaque initiating DSH session id (workspace inheritance only; never an
     // authorization input). Accept both spellings from the route layer.

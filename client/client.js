@@ -38,9 +38,9 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// ../browser/dist/runtime/perf.js
+// mcl_sdk/browser/dist/runtime/perf.js
 var require_perf = __commonJS({
-  "../browser/dist/runtime/perf.js"(exports2) {
+  "mcl_sdk/browser/dist/runtime/perf.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.mclPerf = exports2.PerfRecorder = void 0;
@@ -142,9 +142,9 @@ var require_perf = __commonJS({
   }
 });
 
-// ../browser/dist/runtime/ViewStateStore.js
+// mcl_sdk/browser/dist/runtime/ViewStateStore.js
 var require_ViewStateStore = __commonJS({
-  "../browser/dist/runtime/ViewStateStore.js"(exports2) {
+  "mcl_sdk/browser/dist/runtime/ViewStateStore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ViewStateStore = void 0;
@@ -531,9 +531,9 @@ var require_ViewStateStore = __commonJS({
   }
 });
 
-// ../browser/dist/runtime/ViewExportSerializer.js
+// mcl_sdk/browser/dist/runtime/ViewExportSerializer.js
 var require_ViewExportSerializer = __commonJS({
-  "../browser/dist/runtime/ViewExportSerializer.js"(exports2) {
+  "mcl_sdk/browser/dist/runtime/ViewExportSerializer.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.serializeStableViewToMcl = void 0;
@@ -597,14 +597,16 @@ var require_ViewExportSerializer = __commonJS({
   }
 });
 
-// ../browser/dist/runtime/ExpressionEngine.js
+// mcl_sdk/browser/dist/runtime/ExpressionEngine.js
 var require_ExpressionEngine = __commonJS({
-  "../browser/dist/runtime/ExpressionEngine.js"(exports2) {
+  "mcl_sdk/browser/dist/runtime/ExpressionEngine.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ExpressionEngine = void 0;
+    var COMPILED_EXPRESSION_CACHE_LIMIT = 1024;
     var ExpressionEngine = class {
       constructor(enableEvaluation) {
+        this.compiledCache = /* @__PURE__ */ new Map();
         this.enableEvaluation = enableEvaluation;
       }
       evaluate(expression, context) {
@@ -619,7 +621,8 @@ var require_ExpressionEngine = __commonJS({
           };
         }
         try {
-          const resultValue = this.safeEvaluate(normalizedExpression, context);
+          const compiled = this.getCompiledExpression(normalizedExpression);
+          const resultValue = compiled(context);
           return {
             isSuccess: true,
             originalExpression: expression,
@@ -637,51 +640,85 @@ var require_ExpressionEngine = __commonJS({
           };
         }
       }
-      safeEvaluate(expr, context) {
-        const normalizedExpr = this.stripOuterParentheses(expr.trim());
+      getCompiledExpression(expression) {
+        const cached = this.compiledCache.get(expression);
+        if (cached) {
+          this.compiledCache.delete(expression);
+          this.compiledCache.set(expression, cached);
+          return cached;
+        }
+        const compiled = this.compile(expression);
+        this.compiledCache.set(expression, compiled);
+        if (this.compiledCache.size > COMPILED_EXPRESSION_CACHE_LIMIT) {
+          const oldest = this.compiledCache.keys().next();
+          if (!oldest.done) {
+            this.compiledCache.delete(oldest.value);
+          }
+        }
+        return compiled;
+      }
+      /**
+       * Turn one normalized expression into a closure.
+       *
+       * Literals and plain paths become direct lookups; compound expressions
+       * (`a and b`, `x == y`, `not p`) compile their operands recursively, so a
+       * repeated evaluation never re-scans the string.
+       */
+      compile(expression) {
+        const normalizedExpr = this.stripOuterParentheses(expression.trim());
         const orParts = this.splitLogicalExpression(normalizedExpr, "or");
         if (orParts.length > 1) {
-          return orParts.some((part) => Boolean(this.safeEvaluate(part, context)));
+          const operands = orParts.map((part) => this.compile(part));
+          return (context) => operands.some((operand) => Boolean(operand(context)));
         }
         const andParts = this.splitLogicalExpression(normalizedExpr, "and");
         if (andParts.length > 1) {
-          return andParts.every((part) => Boolean(this.safeEvaluate(part, context)));
+          const operands = andParts.map((part) => this.compile(part));
+          return (context) => operands.every((operand) => Boolean(operand(context)));
         }
         if (/^not\b/.test(normalizedExpr)) {
-          return !Boolean(this.safeEvaluate(normalizedExpr.replace(/^not\b/, "").trim(), context));
+          const operand = this.compile(normalizedExpr.replace(/^not\b/, "").trim());
+          return (context) => !Boolean(operand(context));
         }
         const equalityParts = this.splitComparisonExpression(normalizedExpr, "==");
         if (equalityParts) {
-          return this.safeEvaluate(equalityParts.left, context) === this.safeEvaluate(equalityParts.right, context);
+          const left = this.compile(equalityParts.left);
+          const right = this.compile(equalityParts.right);
+          return (context) => left(context) === right(context);
         }
         const inequalityParts = this.splitComparisonExpression(normalizedExpr, "!=");
         if (inequalityParts) {
-          return this.safeEvaluate(inequalityParts.left, context) !== this.safeEvaluate(inequalityParts.right, context);
+          const left = this.compile(inequalityParts.left);
+          const right = this.compile(inequalityParts.right);
+          return (context) => left(context) !== right(context);
         }
         if (normalizedExpr === "true" || normalizedExpr === "True")
-          return true;
+          return () => true;
         if (normalizedExpr === "false" || normalizedExpr === "False")
-          return false;
+          return () => false;
         if (normalizedExpr === "null" || normalizedExpr === "None")
-          return null;
+          return () => null;
         if (normalizedExpr === "undefined")
-          return void 0;
+          return () => void 0;
         if (normalizedExpr.startsWith("'") && normalizedExpr.endsWith("'") || normalizedExpr.startsWith('"') && normalizedExpr.endsWith('"')) {
-          return normalizedExpr.slice(1, -1);
+          const literal = normalizedExpr.slice(1, -1);
+          return () => literal;
         }
         if (!isNaN(Number(normalizedExpr))) {
-          return Number(normalizedExpr);
+          const literal = Number(normalizedExpr);
+          return () => literal;
         }
-        const pathExpression = this.normalizePathExpression(normalizedExpr);
-        const parts = pathExpression.split(".");
-        let current = context;
-        for (const part of parts) {
-          if (current === null || current === void 0) {
-            return null;
+        const parts = this.normalizePathExpression(normalizedExpr).split(".");
+        return (context) => {
+          let current = context;
+          for (const part of parts) {
+            if (current === null || current === void 0) {
+              return null;
+            }
+            current = current[part];
           }
-          current = current[part];
-        }
-        return current;
+          return current;
+        };
       }
       normalizePathExpression(expr) {
         if (expr.startsWith("$self.")) {
@@ -822,9 +859,9 @@ var require_ExpressionEngine = __commonJS({
   }
 });
 
-// ../browser/dist/runtime/EventBridge.js
+// mcl_sdk/browser/dist/runtime/EventBridge.js
 var require_EventBridge = __commonJS({
-  "../browser/dist/runtime/EventBridge.js"(exports2) {
+  "mcl_sdk/browser/dist/runtime/EventBridge.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.EventBridge = void 0;
@@ -942,9 +979,9 @@ var require_EventBridge = __commonJS({
   }
 });
 
-// ../browser/dist/runtime/PollManager.js
+// mcl_sdk/browser/dist/runtime/PollManager.js
 var require_PollManager = __commonJS({
-  "../browser/dist/runtime/PollManager.js"(exports2) {
+  "mcl_sdk/browser/dist/runtime/PollManager.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PollManager = void 0;
@@ -1086,7 +1123,7 @@ var require_PollManager = __commonJS({
   }
 });
 
-// ../browser/node_modules/marked/lib/marked.esm.js
+// mcl_sdk/browser/node_modules/marked/lib/marked.esm.js
 var marked_esm_exports = {};
 __export(marked_esm_exports, {
   Hooks: () => P,
@@ -1212,7 +1249,7 @@ function g(l3, e) {
 }
 var T, _, Te, m, Oe, we, ye, B, Pe, j, oe, ae, Se, F, $e, U, Le, _e, H, K, ze, le, Me, W, se, Ee, Ie, Ae, Ce, ue, Be, I, Z, X, De, pe, qe, ve, He, ce, Ze, Ge, he, Ne, Qe, je, Fe, Ue, Ke, We, Xe, Je, Ve, v, Ye, ke, de, et, ie, J, tt, Q, nt, D, A, rt, ge, w, x, y, L, b, P, q, z, Ft, Ut, Kt, Wt, Xt, Jt, Vt, Yt;
 var init_marked_esm = __esm({
-  "../browser/node_modules/marked/lib/marked.esm.js"() {
+  "mcl_sdk/browser/node_modules/marked/lib/marked.esm.js"() {
     T = M();
     _ = { exec: () => null };
     Te = ((l3 = "") => {
@@ -2352,9 +2389,9 @@ Please report this to https://github.com/markedjs/marked.`, e) {
   }
 });
 
-// ../browser/node_modules/dompurify/dist/purify.cjs.js
+// mcl_sdk/browser/node_modules/dompurify/dist/purify.cjs.js
 var require_purify_cjs = __commonJS({
-  "../browser/node_modules/dompurify/dist/purify.cjs.js"(exports2, module2) {
+  "mcl_sdk/browser/node_modules/dompurify/dist/purify.cjs.js"(exports2, module2) {
     "use strict";
     function _arrayLikeToArray(r, a) {
       (null == a || a > r.length) && (a = r.length);
@@ -3787,9 +3824,9 @@ var require_purify_cjs = __commonJS({
   }
 });
 
-// ../browser/dist/render/markdownRenderer.js
+// mcl_sdk/browser/dist/render/markdownRenderer.js
 var require_markdownRenderer = __commonJS({
-  "../browser/dist/render/markdownRenderer.js"(exports2) {
+  "mcl_sdk/browser/dist/render/markdownRenderer.js"(exports2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -3851,9 +3888,9 @@ var require_markdownRenderer = __commonJS({
   }
 });
 
-// ../browser/dist/runtime/internalLink.js
+// mcl_sdk/browser/dist/runtime/internalLink.js
 var require_internalLink = __commonJS({
-  "../browser/dist/runtime/internalLink.js"(exports2) {
+  "mcl_sdk/browser/dist/runtime/internalLink.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isInternalHref = isInternalHref;
@@ -3891,9 +3928,9 @@ var require_internalLink = __commonJS({
   }
 });
 
-// ../browser/dist/render/optionModel.js
+// mcl_sdk/browser/dist/render/optionModel.js
 var require_optionModel = __commonJS({
-  "../browser/dist/render/optionModel.js"(exports2) {
+  "mcl_sdk/browser/dist/render/optionModel.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.normalizeOptionList = normalizeOptionList;
@@ -3929,9 +3966,9 @@ var require_optionModel = __commonJS({
   }
 });
 
-// ../browser/dist/render/componentContract.generated.js
+// mcl_sdk/browser/dist/render/componentContract.generated.js
 var require_componentContract_generated = __commonJS({
-  "../browser/dist/render/componentContract.generated.js"(exports2) {
+  "mcl_sdk/browser/dist/render/componentContract.generated.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.COMPONENT_ALIASES = exports2.COMPONENT_CONTRACTS = exports2.COMPONENT_CONTRACT_VERSION = void 0;
@@ -6938,9 +6975,9 @@ var require_componentContract_generated = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/utilities.js
+// mcl_sdk/browser/dist/render/components/utilities.js
 var require_utilities = __commonJS({
-  "../browser/dist/render/components/utilities.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/utilities.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.el = el;
@@ -7093,9 +7130,9 @@ var require_utilities = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/table.js
+// mcl_sdk/browser/dist/render/components/table.js
 var require_table = __commonJS({
-  "../browser/dist/render/components/table.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/table.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderTable = renderTable;
@@ -7253,9 +7290,9 @@ var require_table = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/tabView.js
+// mcl_sdk/browser/dist/render/components/tabView.js
 var require_tabView = __commonJS({
-  "../browser/dist/render/components/tabView.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/tabView.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderTabView = renderTabView;
@@ -7307,9 +7344,9 @@ var require_tabView = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/dialog.js
+// mcl_sdk/browser/dist/render/components/dialog.js
 var require_dialog = __commonJS({
-  "../browser/dist/render/components/dialog.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/dialog.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderDialog = renderDialog;
@@ -7393,9 +7430,9 @@ var require_dialog = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/notice.js
+// mcl_sdk/browser/dist/render/components/notice.js
 var require_notice = __commonJS({
-  "../browser/dist/render/components/notice.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/notice.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderNotice = renderNotice;
@@ -7450,9 +7487,9 @@ var require_notice = __commonJS({
   }
 });
 
-// ../browser/dist/render/validation.js
+// mcl_sdk/browser/dist/render/validation.js
 var require_validation = __commonJS({
-  "../browser/dist/render/validation.js"(exports2) {
+  "mcl_sdk/browser/dist/render/validation.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.normalizeRules = normalizeRules;
@@ -7530,9 +7567,9 @@ var require_validation = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/formField.js
+// mcl_sdk/browser/dist/render/components/formField.js
 var require_formField = __commonJS({
-  "../browser/dist/render/components/formField.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/formField.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderFormField = renderFormField;
@@ -7615,9 +7652,9 @@ var require_formField = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/badge.js
+// mcl_sdk/browser/dist/render/components/badge.js
 var require_badge = __commonJS({
-  "../browser/dist/render/components/badge.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/badge.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderBadge = renderBadge;
@@ -7643,9 +7680,9 @@ var require_badge = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/avatar.js
+// mcl_sdk/browser/dist/render/components/avatar.js
 var require_avatar = __commonJS({
-  "../browser/dist/render/components/avatar.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/avatar.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderAvatar = renderAvatar;
@@ -7672,9 +7709,9 @@ var require_avatar = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/progress.js
+// mcl_sdk/browser/dist/render/components/progress.js
 var require_progress = __commonJS({
-  "../browser/dist/render/components/progress.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/progress.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderProgress = renderProgress;
@@ -7713,9 +7750,9 @@ var require_progress = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/pagination.js
+// mcl_sdk/browser/dist/render/components/pagination.js
 var require_pagination = __commonJS({
-  "../browser/dist/render/components/pagination.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/pagination.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderPagination = renderPagination;
@@ -7784,9 +7821,9 @@ var require_pagination = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/tooltip.js
+// mcl_sdk/browser/dist/render/components/tooltip.js
 var require_tooltip = __commonJS({
-  "../browser/dist/render/components/tooltip.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/tooltip.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderTooltip = renderTooltip;
@@ -7811,9 +7848,9 @@ var require_tooltip = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/popover.js
+// mcl_sdk/browser/dist/render/components/popover.js
 var require_popover = __commonJS({
-  "../browser/dist/render/components/popover.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/popover.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderPopover = renderPopover;
@@ -7863,9 +7900,9 @@ var require_popover = __commonJS({
   }
 });
 
-// ../browser/dist/render/components/menu.js
+// mcl_sdk/browser/dist/render/components/menu.js
 var require_menu = __commonJS({
-  "../browser/dist/render/components/menu.js"(exports2) {
+  "mcl_sdk/browser/dist/render/components/menu.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderMenu = renderMenu;
@@ -7916,9 +7953,9 @@ var require_menu = __commonJS({
   }
 });
 
-// ../browser/dist/render/BuiltInRenderer.js
+// mcl_sdk/browser/dist/render/BuiltInRenderer.js
 var require_BuiltInRenderer = __commonJS({
-  "../browser/dist/render/BuiltInRenderer.js"(exports2) {
+  "mcl_sdk/browser/dist/render/BuiltInRenderer.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.BuiltInRenderer = void 0;
@@ -8305,9 +8342,9 @@ var require_BuiltInRenderer = __commonJS({
   }
 });
 
-// ../browser/dist/render/componentStyles.js
+// mcl_sdk/browser/dist/render/componentStyles.js
 var require_componentStyles = __commonJS({
-  "../browser/dist/render/componentStyles.js"(exports2) {
+  "mcl_sdk/browser/dist/render/componentStyles.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.COMPONENT_STYLES = void 0;
@@ -8697,9 +8734,9 @@ var require_componentStyles = __commonJS({
   }
 });
 
-// ../browser/dist/render/ThemeInjector.js
+// mcl_sdk/browser/dist/render/ThemeInjector.js
 var require_ThemeInjector = __commonJS({
-  "../browser/dist/render/ThemeInjector.js"(exports2) {
+  "mcl_sdk/browser/dist/render/ThemeInjector.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ThemeInjector = void 0;
@@ -9004,9 +9041,9 @@ ${componentStyles_1.COMPONENT_STYLES}
   }
 });
 
-// ../browser/dist/render/RenderKernel.js
+// mcl_sdk/browser/dist/render/RenderKernel.js
 var require_RenderKernel = __commonJS({
-  "../browser/dist/render/RenderKernel.js"(exports2) {
+  "mcl_sdk/browser/dist/render/RenderKernel.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.RenderKernel = void 0;
@@ -9016,6 +9053,7 @@ var require_RenderKernel = __commonJS({
     var optionModel_1 = require_optionModel();
     var componentContract_generated_1 = require_componentContract_generated();
     var DEFAULT_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+    var SKELETON_NODE_BUDGET = 300;
     var reportMonitorLayoutDebug = (hypothesisId, location, data) => {
       const debugEnabled = Boolean(globalThis.__MCL_RENDER_DEBUG__);
       if (!debugEnabled)
@@ -9030,6 +9068,9 @@ var require_RenderKernel = __commonJS({
     };
     var RenderKernel = class {
       constructor(adapter, viewStateStore, expressionEngine, actionInvoker, customComponents = {}, fileUploadAdapter, runtimeSnapshotId = "") {
+        this.stateOwnership = null;
+        this.scopeOnlyEventArgs = false;
+        this.methodInputs = null;
         this.previousVirtualTree = null;
         this.irVersionByTree = /* @__PURE__ */ new WeakMap();
         this.irSequence = 0;
@@ -9040,6 +9081,8 @@ var require_RenderKernel = __commonJS({
         this.normalizeSequence = 0;
         this.evaluationBase = null;
         this.skeletonMode = false;
+        this.skeletonNodeBudget = SKELETON_NODE_BUDGET;
+        this.lastSkeletonNodeCount = 0;
         this.adapter = adapter;
         this.viewStateStore = viewStateStore;
         this.expressionEngine = expressionEngine;
@@ -9059,6 +9102,28 @@ var require_RenderKernel = __commonJS({
       }
       setRuntimeSnapshotId(runtimeSnapshotId) {
         this.runtimeSnapshotId = runtimeSnapshotId;
+      }
+      /**
+       * Root ownership, from `loadSource({ stateOwnership })`.
+       *
+       * Used to keep event arguments to the scope the cloud cannot already see: a
+       * stateless invoke uploads `shared` + `server` roots as `state`, so repeating
+       * them inside `args` only inflates the request.
+       */
+      setStateOwnership(ownership) {
+        this.stateOwnership = ownership && Object.keys(ownership).length > 0 ? { ...ownership } : null;
+      }
+      /** `scope` requires a host that uploads `state` with every invoke. */
+      setEventArgumentMode(mode) {
+        this.scopeOnlyEventArgs = mode === "scope";
+      }
+      /**
+       * Declared `@input` names per page method. When available, a call binding is
+       * evaluated at the interaction site (`open_task_detail($t.id)` becomes
+       * `{task_id: "..."}`) instead of shipping the loop scope to the server.
+       */
+      setMethodInputs(inputs) {
+        this.methodInputs = inputs && Object.keys(inputs).length > 0 ? { ...inputs } : null;
       }
       /** T3: forward the compiled page stylesheet to adapters that resolve styles. */
       setPageStyles(pageNamespace, styleText) {
@@ -9166,6 +9231,7 @@ var require_RenderKernel = __commonJS({
       renderTree(irTree) {
         return perf_12.mclPerf.measure("render.cycle", () => {
           this.evaluationBase = null;
+          this.beginSkeletonPass();
           const normalized = this.normalizeFor(irTree);
           const bindingGraph = this.getCachedBindingGraph(irTree);
           const virtualTree = normalized ? perf_12.mclPerf.measure("render.buildVirtualTree", () => this.buildVirtualTree(normalized, {
@@ -9293,7 +9359,11 @@ var require_RenderKernel = __commonJS({
         if (skeletonRowCount > 0) {
           const rows = [];
           for (let index = 0; index < skeletonRowCount; index += 1) {
-            const instanceKey = `${node.id}:skeleton:${index}`;
+            if (this.skeletonNodeBudget <= 0) {
+              break;
+            }
+            const instanceKey = this.resolveSkeletonRowInstanceKey(node, index, context);
+            this.consumeSkeletonBudget();
             const row = this.wrapChildren(node, {
               ...context,
               templatePath: instanceKey,
@@ -9356,10 +9426,11 @@ var require_RenderKernel = __commonJS({
         const requested = Number.isFinite(parsed) ? parsed : 5;
         const capped = Math.max(0, Math.min(20, Math.trunc(requested)));
         const depth = context.skeletonDepth ?? 0;
+        const budget = Math.max(0, this.skeletonNodeBudget);
         if (depth <= 0) {
-          return capped;
+          return Math.min(capped, budget);
         }
-        return Math.min(capped, depth === 1 ? 2 : 1);
+        return Math.min(capped, depth === 1 ? 2 : 1, budget);
       }
       markSkeletonRow(row) {
         const classNames = [row.props?.class, row.props?.className, "mcl-skeleton-row"].flatMap((value) => String(value ?? "").split(/\s+/)).map((value) => value.trim()).filter(Boolean);
@@ -9487,6 +9558,7 @@ var require_RenderKernel = __commonJS({
         return this.isPendingBindingValue(raw, context, "media");
       }
       buildSkeletonElement(kind, node, context, instanceKey) {
+        this.consumeSkeletonBudget();
         const props = this.resolveProps(node, context, instanceKey);
         for (const key of ["data", "url", "src", "href", "text", "value", "svgContent", "svg_content"]) {
           delete props[key];
@@ -9512,6 +9584,7 @@ var require_RenderKernel = __commonJS({
         };
       }
       buildInlineSkeleton(instanceKey) {
+        this.consumeSkeletonBudget();
         return {
           tag: "span",
           key: instanceKey,
@@ -9524,6 +9597,24 @@ var require_RenderKernel = __commonJS({
           styles: {},
           children: []
         };
+      }
+      consumeSkeletonBudget() {
+        this.skeletonNodeBudget = Math.max(0, this.skeletonNodeBudget - 1);
+        this.lastSkeletonNodeCount += 1;
+      }
+      /** Reset the per-render placeholder budget and its counter. */
+      beginSkeletonPass() {
+        this.skeletonNodeBudget = SKELETON_NODE_BUDGET;
+        this.lastSkeletonNodeCount = 0;
+      }
+      /**
+       * How many placeholder nodes the last render cycle produced.
+       *
+       * Zero means the placeholder pass produced the live tree, so the caller can
+       * end the data phase without a second full render.
+       */
+      getLastSkeletonNodeCount() {
+        return this.lastSkeletonNodeCount;
       }
       withInlineSkeleton(children, instanceKey) {
         const preserved = (Array.isArray(children) ? children : []).filter((child) => typeof child !== "string" && typeof child !== "number");
@@ -9620,6 +9711,126 @@ var require_RenderKernel = __commonJS({
         value = value.replace(/^\$self\./, "").replace(/^self\./, "").replace(/^\$/, "").trim();
         return value || null;
       }
+      /**
+       * Arguments for one event dispatch.
+       *
+       * The cloud invoke is stateless and already receives every `shared` + `server`
+       * root as `state`, which is used as the method's state seed. Repeating the
+       * page inside `args` therefore buys nothing — but on a list page it is the
+       * whole `columns` array, i.e. ~460 KB / 7000 JSON lines for one click on a
+       * task card. Only what `state` cannot carry is attached:
+       *
+       *  - loop scopes (`$row`, `index`, …): they exist only while rendering, and an
+       *    expression binding such as `open_task_detail($task.id)` is resolved on
+       *    the server from these locals;
+       *  - `client` roots: never uploaded as state, yet a binding may still name one;
+       *  - `$component`: this instance's interaction state (busy/disabled).
+       *
+       * Artifacts compiled before ownership analysis keep the historical full
+       * context: without ownership nothing guarantees the server sees the page.
+       */
+      /**
+       * Evaluate a call binding at the interaction site.
+       *
+       * `open_task_detail($t.id)` with `method_inputs.open_task_detail = ["task_id"]`
+       * becomes `{task_id: "task-…", __mclBoundArgs: true}`. The server then uses
+       * these values directly (the marker tells it not to re-evaluate the
+       * expression), so neither the loop scope nor the page has to travel.
+       *
+       * Returns `null` whenever the shape is not provably resolvable here — a
+       * `mcs.` target, unknown method, keyword arguments, arity mismatch, or an
+       * expression that does not evaluate — and the caller falls back to
+       * `eventArguments`.
+       */
+      resolveBoundArguments(actionName, scopes, instanceKey) {
+        const inputs = this.methodInputs;
+        if (!inputs)
+          return null;
+        const text = String(actionName || "").trim();
+        if (!text.endsWith(")") || text.startsWith("mcs."))
+          return null;
+        const match = text.match(/^(?:(?:self|mcs)\.)?([A-Za-z_]\w*)\s*\(([\s\S]*)\)$/);
+        if (!match)
+          return null;
+        const [, methodName, inner] = match;
+        const inputNames = inputs[methodName];
+        if (!inputNames || inputNames.length === 0)
+          return null;
+        const expressions = this.splitCallArguments(inner);
+        if (!expressions || expressions.length !== inputNames.length)
+          return null;
+        const evaluationContext = this.buildEvaluationContext(scopes, instanceKey);
+        const bound = { __mclBoundArgs: true };
+        for (let index = 0; index < expressions.length; index += 1) {
+          const result = this.expressionEngine.evaluate(expressions[index], evaluationContext);
+          if (!result.isSuccess)
+            return null;
+          bound[inputNames[index]] = result.resultValue;
+        }
+        return bound;
+      }
+      /** Split `a, b(c, d), "x,y"` on top-level commas; null when unbalanced. */
+      splitCallArguments(text) {
+        const parts = [];
+        let current = "";
+        let depth = 0;
+        let quote = null;
+        for (let index = 0; index < text.length; index += 1) {
+          const char = text[index];
+          if (quote) {
+            current += char;
+            if (char === "\\") {
+              index += 1;
+              current += text[index] ?? "";
+            } else if (char === quote) {
+              quote = null;
+            }
+            continue;
+          }
+          if (char === '"' || char === "'") {
+            quote = char;
+            current += char;
+            continue;
+          }
+          if (char === "(" || char === "[" || char === "{") {
+            depth += 1;
+            current += char;
+            continue;
+          }
+          if (char === ")" || char === "]" || char === "}") {
+            depth -= 1;
+            current += char;
+            continue;
+          }
+          if (char === "," && depth === 0) {
+            parts.push(current);
+            current = "";
+            continue;
+          }
+          current += char;
+        }
+        if (quote || depth !== 0)
+          return null;
+        if (current.trim())
+          parts.push(current);
+        return parts.map((part) => part.trim()).filter((part) => part.length > 0);
+      }
+      eventArguments(scopes, instanceKey) {
+        const ownership = this.stateOwnership;
+        if (!this.scopeOnlyEventArgs || !ownership) {
+          return this.viewStateStore.getFullContext(scopes, instanceKey);
+        }
+        const parameters = {};
+        for (const [root, value] of Object.entries(this.viewStateStore.getState())) {
+          if (ownership[root] === "client")
+            parameters[root] = value;
+        }
+        return {
+          ...parameters,
+          ...scopes,
+          $component: this.viewStateStore.getComponentState(instanceKey)
+        };
+      }
       isEmptyDataShape(value) {
         if (value === void 0 || value === null || value === "") {
           return true;
@@ -9679,21 +9890,29 @@ var require_RenderKernel = __commonJS({
             if ((this.isInputEvent(eventName) || this.isInputComponent(node.componentName)) && resolvedInputContext !== void 0) {
               this.viewStateStore.writeComponentState(instanceKey, { input_context: resolvedInputContext }, "\u7528\u6237\u8F93\u5165", `evt-${instanceKey}`);
             }
+            const boundArguments = this.resolveBoundArguments(String(actionName), context.scopes, instanceKey);
+            const optimisticParameters = optimisticSelectedMonitorId ? {
+              __mclOptimisticState: {
+                selected_monitor_id: optimisticSelectedMonitorId,
+                detail_loading: true,
+                detail_error: ""
+              }
+            } : {};
             await this.actionInvoker({
               componentId: instanceKey,
               eventName: String(actionName),
+              localScope: context.scopes,
               originatedFromUserGesture: domEvent?.isTrusted === true,
-              parameters: {
-                ...this.viewStateStore.getFullContext(context.scopes, instanceKey),
+              parameters: boundArguments ? {
                 ...eventPayload,
                 ...resolvedInputContext !== void 0 ? { input_context: resolvedInputContext } : {},
-                ...optimisticSelectedMonitorId ? {
-                  __mclOptimisticState: {
-                    selected_monitor_id: optimisticSelectedMonitorId,
-                    detail_loading: true,
-                    detail_error: ""
-                  }
-                } : {}
+                ...boundArguments,
+                ...optimisticParameters
+              } : {
+                ...this.eventArguments(context.scopes, instanceKey),
+                ...eventPayload,
+                ...resolvedInputContext !== void 0 ? { input_context: resolvedInputContext } : {},
+                ...optimisticParameters
               }
             });
           };
@@ -9926,6 +10145,20 @@ var require_RenderKernel = __commonJS({
         }, `${node.id}:${index}`) : void 0;
         const stableKey = explicitKey ?? item?.id ?? item?.key ?? index;
         return `${context.templatePath}:${node.id}:${String(stableKey)}`;
+      }
+      /**
+       * Instance key for a placeholder loop row.
+       *
+       * Placeholder rows used to be keyed `${node.id}:skeleton:${index}`, which can
+       * never equal a live row's key (`${templatePath}:${node.id}:${stableKey}`).
+       * The adapter therefore destroyed every placeholder subtree and rebuilt the
+       * real one, turning the first data arrival into a full second render of the
+       * list. Reusing the live key rule (with the row index as the fallback stable
+       * key, exactly as a live row without an id would resolve) lets keyed
+       * reconcile upgrade the placeholder element in place.
+       */
+      resolveSkeletonRowInstanceKey(node, index, context) {
+        return `${context.templatePath}:${node.id}:${String(index)}`;
       }
       extractEventPayload(domEvent) {
         const target = domEvent?.target;
@@ -10195,9 +10428,9 @@ var require_RenderKernel = __commonJS({
   }
 });
 
-// ../browser/dist/render/ChartRuntime.js
+// mcl_sdk/browser/dist/render/ChartRuntime.js
 var require_ChartRuntime = __commonJS({
-  "../browser/dist/render/ChartRuntime.js"(exports2) {
+  "mcl_sdk/browser/dist/render/ChartRuntime.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.buildChartRenderModel = buildChartRenderModel;
@@ -10707,9 +10940,9 @@ var require_ChartRuntime = __commonJS({
   }
 });
 
-// ../browser/dist/render/componentBehavior.js
+// mcl_sdk/browser/dist/render/componentBehavior.js
 var require_componentBehavior = __commonJS({
-  "../browser/dist/render/componentBehavior.js"(exports2) {
+  "mcl_sdk/browser/dist/render/componentBehavior.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.attachComponentBehavior = attachComponentBehavior;
@@ -10919,9 +11152,9 @@ var require_componentBehavior = __commonJS({
   }
 });
 
-// ../browser/node_modules/echarts/dist/echarts.js
+// mcl_sdk/browser/node_modules/echarts/dist/echarts.js
 var require_echarts = __commonJS({
-  "../browser/node_modules/echarts/dist/echarts.js"(exports2, module2) {
+  "mcl_sdk/browser/node_modules/echarts/dist/echarts.js"(exports2, module2) {
     (function(global2, factory) {
       typeof exports2 === "object" && typeof module2 !== "undefined" ? factory(exports2) : typeof define === "function" && define.amd ? define(["exports"], factory) : (global2 = typeof globalThis !== "undefined" ? globalThis : global2 || self, factory(global2.echarts = {}));
     })(exports2, function(exports3) {
@@ -90755,9 +90988,9 @@ var require_echarts = __commonJS({
   }
 });
 
-// ../browser/dist/render/RendererAdapter.js
+// mcl_sdk/browser/dist/render/RendererAdapter.js
 var require_RendererAdapter = __commonJS({
-  "../browser/dist/render/RendererAdapter.js"(exports2) {
+  "mcl_sdk/browser/dist/render/RendererAdapter.js"(exports2) {
     "use strict";
     var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? function(o, m2, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -90834,6 +91067,10 @@ var require_RendererAdapter = __commonJS({
         this.observedChartElements = /* @__PURE__ */ new Set();
         this.pendingChartRenders = /* @__PURE__ */ new Map();
         this.registeredListeners = /* @__PURE__ */ new Map();
+        this.appliedProps = /* @__PURE__ */ new WeakMap();
+        this.appliedAttributeKeys = /* @__PURE__ */ new WeakMap();
+        this.appliedStyles = /* @__PURE__ */ new WeakMap();
+        this.appliedStyleKeys = /* @__PURE__ */ new WeakMap();
         this.instanceIndex = /* @__PURE__ */ new Map();
         this.pendingBehaviors = [];
         this.eventDispatch = "bubble";
@@ -91065,12 +91302,11 @@ var require_RendererAdapter = __commonJS({
           throw new Error(`[DOMRendererAdapter] update-props target not found: ${patch.targetComponentInstanceKey}`);
         }
         const payload = patch.payload ?? {};
-        this.clearAppliedDomProps(el);
         if (payload.props) {
           this.applyDomProps(el, payload.props);
         }
         if (payload.styles) {
-          Object.assign(el.style, payload.styles);
+          this.applyDomStyles(el, payload.styles);
         }
         if (payload.dangerouslySetInnerHTML !== void 0 && el.innerHTML !== payload.dangerouslySetInnerHTML) {
           el.innerHTML = payload.dangerouslySetInnerHTML;
@@ -91110,16 +91346,6 @@ var require_RendererAdapter = __commonJS({
         if (childNode.nodeValue !== nextText) {
           childNode.nodeValue = nextText;
         }
-      }
-      clearAppliedDomProps(el) {
-        const preserved = /* @__PURE__ */ new Set(["data-mcl-instance-key", "data-mcl-component", "data-mcl-chart", "data-mcl-user-styled"]);
-        for (const attr of Array.from(el.attributes)) {
-          if (!preserved.has(attr.name)) {
-            el.removeAttribute(attr.name);
-          }
-        }
-        el.style.cssText = "";
-        this.removeRegisteredListeners(el);
       }
       findElementByInstanceKey(instanceKey) {
         if (!this.container || !instanceKey) {
@@ -91198,7 +91424,7 @@ var require_RendererAdapter = __commonJS({
           el.setAttribute("data-mcl-chart", "true");
         }
         if (node.styles) {
-          Object.assign(el.style, node.styles);
+          this.applyDomStyles(el, node.styles);
         }
         if (node.props) {
           this.applyDomProps(el, node.props);
@@ -91250,6 +91476,16 @@ var require_RendererAdapter = __commonJS({
         }
         return action.__mclNearestWrapper;
       }
+      /**
+       * Write the props of one element, touching only what actually changed.
+       *
+       * Every props patch used to start with `clearAppliedDomProps`, which removed
+       * every attribute, reset `style.cssText` and detached all listeners before
+       * rewriting the same values. A single button state change produced ~20
+       * attribute mutations. The applied props are now remembered per element, so a
+       * patch only writes the difference; listeners are kept when their handler
+       * identity is unchanged.
+       */
       applyDomProps(el, props) {
         if (!props)
           return;
@@ -91258,21 +91494,29 @@ var require_RendererAdapter = __commonJS({
         const isInput = tagName === "input";
         const isTextarea = tagName === "textarea";
         const isSelect = tagName === "select";
+        const previous = this.appliedProps.get(el) ?? {};
+        const next = {};
         for (const [key, value] of Object.entries(normalizedProps)) {
           if (value === void 0 || key.startsWith("__")) {
             continue;
           }
+          next[key] = value;
           if (key.startsWith("on") && typeof value === "function") {
             const eventType = key.slice(2).toLowerCase();
             const listener = this.resolveEventListener(value);
+            if (previous[key] === listener) {
+              continue;
+            }
             el.addEventListener(eventType, listener);
             this.registerListener(el, eventType, listener);
           } else if (key === "value" && (isInput || isTextarea)) {
-            el.value = String(value ?? "");
-            el.setAttribute(key, String(value));
+            const nextValue = String(value ?? "");
+            const input = el;
+            input.value = nextValue;
+            this.setDomAttribute(el, key, nextValue);
           } else if (key === "value" && isSelect) {
             el.value = String(value ?? "");
-            el.setAttribute(key, String(value));
+            this.setDomAttribute(el, key, String(value));
           } else if (key === "checked" && isInput) {
             el.checked = Boolean(value);
           } else if (typeof value === "boolean" && BOOLEAN_DOM_ATTRIBUTES.has(key)) {
@@ -91282,14 +91526,80 @@ var require_RendererAdapter = __commonJS({
             } catch {
             }
             if (value) {
-              el.setAttribute(key, "");
-            } else {
+              if (!el.hasAttribute(key)) {
+                el.setAttribute(key, "");
+              }
+            } else if (el.hasAttribute(key)) {
               el.removeAttribute(key);
             }
           } else {
-            el.setAttribute(key, String(value));
+            const nextValue = String(value);
+            if (previous[key] === void 0 || String(previous[key]) !== nextValue) {
+              el.setAttribute(key, nextValue);
+            }
           }
         }
+        for (const key of this.appliedAttributeKeys.get(el) ?? []) {
+          if (key in next) {
+            continue;
+          }
+          if (key.startsWith("on")) {
+            const eventType = key.slice(2).toLowerCase();
+            const previousListener = previous[key];
+            if (typeof previousListener === "function") {
+              el.removeEventListener(eventType, this.resolveEventListener(previousListener));
+              this.forgetListener(el, eventType);
+            }
+            continue;
+          }
+          el.removeAttribute(key);
+        }
+        this.appliedProps.set(el, next);
+        this.appliedAttributeKeys.set(el, new Set(Object.keys(next)));
+      }
+      forgetListener(el, eventType) {
+        const typeMap = this.registeredListeners.get(el);
+        if (!typeMap)
+          return;
+        typeMap.delete(eventType);
+        if (typeMap.size === 0) {
+          this.registeredListeners.delete(el);
+        }
+      }
+      setDomAttribute(el, key, value) {
+        if (el.getAttribute(key) !== value) {
+          el.setAttribute(key, value);
+        }
+      }
+      /**
+       * Apply an inline style bag, writing only declarations that changed and
+       * removing the ones that disappeared.
+       *
+       * Resetting `style.cssText` on every patch rewrote the whole declaration
+       * block — a `style` attribute mutation even when nothing visual changed — so
+       * the applied bag is diffed against the previous one instead.
+       */
+      applyDomStyles(el, styles) {
+        if (!styles)
+          return;
+        const previous = this.appliedStyles.get(el) ?? {};
+        const previousApplied = this.appliedStyleKeys.get(el);
+        const hasPrevious = previousApplied !== void 0;
+        for (const [key, value] of Object.entries(styles)) {
+          const nextValue = value === void 0 || value === null ? "" : String(value);
+          if (!hasPrevious || String(previous[key] ?? "") !== nextValue) {
+            el.style[key] = nextValue;
+          }
+        }
+        if (previousApplied) {
+          for (const key of previousApplied) {
+            if (!(key in styles)) {
+              el.style[key] = "";
+            }
+          }
+        }
+        this.appliedStyles.set(el, { ...styles });
+        this.appliedStyleKeys.set(el, new Set(Object.keys(styles)));
       }
       renderChart(el, chartSpec) {
         this.cancelPendingChartRender(el);
@@ -91456,9 +91766,9 @@ var require_RendererAdapter = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/style.js
+// mcl_sdk/browser/dist/render/adapter/style.js
 var require_style = __commonJS({
-  "../browser/dist/render/adapter/style.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/style.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.StyleSheet = void 0;
@@ -92129,9 +92439,9 @@ var require_style = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/text.js
+// mcl_sdk/browser/dist/render/adapter/text.js
 var require_text = __commonJS({
-  "../browser/dist/render/adapter/text.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/text.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ApproximateTextMeasurer = void 0;
@@ -92338,9 +92648,9 @@ var require_text = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/layout.js
+// mcl_sdk/browser/dist/render/adapter/layout.js
 var require_layout = __commonJS({
-  "../browser/dist/render/adapter/layout.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/layout.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.MAX_DEPTH = void 0;
@@ -93145,9 +93455,9 @@ var require_layout = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/paint.js
+// mcl_sdk/browser/dist/render/adapter/paint.js
 var require_paint = __commonJS({
-  "../browser/dist/render/adapter/paint.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/paint.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.paintLayout = paintLayout;
@@ -93272,9 +93582,9 @@ var require_paint = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/hitTest.js
+// mcl_sdk/browser/dist/render/adapter/hitTest.js
 var require_hitTest = __commonJS({
-  "../browser/dist/render/adapter/hitTest.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/hitTest.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.hitTestLayout = hitTestLayout;
@@ -93364,9 +93674,9 @@ var require_hitTest = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/eventDispatch.js
+// mcl_sdk/browser/dist/render/adapter/eventDispatch.js
 var require_eventDispatch = __commonJS({
-  "../browser/dist/render/adapter/eventDispatch.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/eventDispatch.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.findEventHandlers = findEventHandlers;
@@ -93420,9 +93730,9 @@ var require_eventDispatch = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/surfaces.js
+// mcl_sdk/browser/dist/render/adapter/surfaces.js
 var require_surfaces = __commonJS({
-  "../browser/dist/render/adapter/surfaces.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/surfaces.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DomCanvasSurface = exports2.RecordingSurface = void 0;
@@ -93580,9 +93890,9 @@ var require_surfaces = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/capabilityMatrix.generated.js
+// mcl_sdk/browser/dist/render/adapter/capabilityMatrix.generated.js
 var require_capabilityMatrix_generated = __commonJS({
-  "../browser/dist/render/adapter/capabilityMatrix.generated.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/capabilityMatrix.generated.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.RENDERER_CAPABILITY_MATRIX = exports2.RENDERER_COMPONENTS = exports2.RENDERER_PRIMITIVES = exports2.RENDERER_CAPABILITY_VERSION = void 0;
@@ -94132,9 +94442,9 @@ var require_capabilityMatrix_generated = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/canvasAdapter.js
+// mcl_sdk/browser/dist/render/adapter/canvasAdapter.js
 var require_canvasAdapter = __commonJS({
-  "../browser/dist/render/adapter/canvasAdapter.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/canvasAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.CanvasRendererAdapter = void 0;
@@ -94732,9 +95042,9 @@ var require_canvasAdapter = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/nativeAdapter.js
+// mcl_sdk/browser/dist/render/adapter/nativeAdapter.js
 var require_nativeAdapter = __commonJS({
-  "../browser/dist/render/adapter/nativeAdapter.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/nativeAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.NativeRendererAdapter = void 0;
@@ -95080,9 +95390,9 @@ var require_nativeAdapter = __commonJS({
   }
 });
 
-// ../browser/dist/render/adapter/factory.js
+// mcl_sdk/browser/dist/render/adapter/factory.js
 var require_factory = __commonJS({
-  "../browser/dist/render/adapter/factory.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/factory.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.createRendererAdapter = createRendererAdapter;
@@ -95112,9 +95422,9 @@ var require_factory = __commonJS({
   }
 });
 
-// ../browser/dist/render/StyleRuntime.js
+// mcl_sdk/browser/dist/render/StyleRuntime.js
 var require_StyleRuntime = __commonJS({
-  "../browser/dist/render/StyleRuntime.js"(exports2) {
+  "mcl_sdk/browser/dist/render/StyleRuntime.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.StyleRuntime = void 0;
@@ -95210,9 +95520,9 @@ var require_StyleRuntime = __commonJS({
   }
 });
 
-// ../browser/dist/render/IframeRenderHost.js
+// mcl_sdk/browser/dist/render/IframeRenderHost.js
 var require_IframeRenderHost = __commonJS({
-  "../browser/dist/render/IframeRenderHost.js"(exports2) {
+  "mcl_sdk/browser/dist/render/IframeRenderHost.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.IframeRenderHost = void 0;
@@ -95428,9 +95738,9 @@ img, video, svg, canvas {
   }
 });
 
-// ../browser/dist/render/FallbackRenderManager.js
+// mcl_sdk/browser/dist/render/FallbackRenderManager.js
 var require_FallbackRenderManager = __commonJS({
-  "../browser/dist/render/FallbackRenderManager.js"(exports2) {
+  "mcl_sdk/browser/dist/render/FallbackRenderManager.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FallbackRenderManager = void 0;
@@ -95481,9 +95791,9 @@ var require_FallbackRenderManager = __commonJS({
   }
 });
 
-// ../browser/dist/facade/BrowserContractLoader.js
+// mcl_sdk/browser/dist/facade/BrowserContractLoader.js
 var require_BrowserContractLoader = __commonJS({
-  "../browser/dist/facade/BrowserContractLoader.js"(exports2) {
+  "mcl_sdk/browser/dist/facade/BrowserContractLoader.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.BrowserContractLoader = void 0;
@@ -95507,9 +95817,9 @@ var require_BrowserContractLoader = __commonJS({
   }
 });
 
-// ../browser/dist/facade/MCLCompileFacade.js
+// mcl_sdk/browser/dist/facade/MCLCompileFacade.js
 var require_MCLCompileFacade = __commonJS({
-  "../browser/dist/facade/MCLCompileFacade.js"(exports2) {
+  "mcl_sdk/browser/dist/facade/MCLCompileFacade.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.MCLCompileFacade = void 0;
@@ -95534,25 +95844,2599 @@ var require_MCLCompileFacade = __commonJS({
   }
 });
 
-// ../browser/dist/types.js
+// mcl_sdk/browser/dist/runtime/local/FlowInterpreter.js
+var require_FlowInterpreter = __commonJS({
+  "mcl_sdk/browser/dist/runtime/local/FlowInterpreter.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.SET_METHODS = exports2.DICT_METHODS = exports2.STRING_METHODS = exports2.LIST_METHODS = exports2.FlowInterpreter = exports2.PendingMcsCall = exports2.LocalSelf = exports2.LocalComponentHandle = exports2.LocalBudgetError = exports2.LocalFallbackError = exports2.PyExceptionClass = exports2.PyException = exports2.LOCAL_MAX_DEPTH = exports2.LOCAL_MAX_MS = exports2.LOCAL_MAX_STEPS = exports2.LOCAL_IR_VERSION = void 0;
+    exports2.isPyCallable = isPyCallable;
+    exports2.cloneValue = cloneValue;
+    exports2.pyTruthy = pyTruthy;
+    exports2.deepEqual = deepEqual;
+    exports2.pyRepr = pyRepr;
+    exports2.pyStr = pyStr;
+    exports2.pyCompare = pyCompare;
+    exports2.invokeMethod = invokeMethod;
+    exports2.LOCAL_IR_VERSION = 2;
+    exports2.LOCAL_MAX_STEPS = 5e4;
+    exports2.LOCAL_MAX_MS = 8;
+    exports2.LOCAL_MAX_DEPTH = 32;
+    var nowMs = () => typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
+    function isPyCallable(value) {
+      return Boolean(value) && typeof value === "object" && value.__pyCallable === true;
+    }
+    var PyException = class extends Error {
+      constructor(pyType, value) {
+        super(value === void 0 ? "" : String(value));
+        this.name = pyType;
+        this.pyType = pyType;
+        this.value = value;
+      }
+    };
+    exports2.PyException = PyException;
+    var PyExceptionClass = class {
+      constructor(name) {
+        this.name = name;
+        this.__pyCallable = true;
+      }
+      invoke(args) {
+        return new PyException(this.name, args.length ? args[0] : "");
+      }
+    };
+    exports2.PyExceptionClass = PyExceptionClass;
+    var LocalFallbackError = class extends Error {
+      constructor(code, message = code) {
+        super(message);
+        this.name = "LocalFallbackError";
+        this.code = code;
+      }
+    };
+    exports2.LocalFallbackError = LocalFallbackError;
+    var LocalBudgetError = class extends Error {
+      constructor(code, message = code) {
+        super(message);
+        this.name = "LocalBudgetError";
+        this.code = code;
+      }
+    };
+    exports2.LocalBudgetError = LocalBudgetError;
+    var ReturnSignal = class {
+      constructor(value) {
+        this.value = value;
+      }
+    };
+    var BreakSignal = class {
+    };
+    var ContinueSignal = class {
+    };
+    function cloneValue(value) {
+      if (Array.isArray(value))
+        return value.map(cloneValue);
+      if (value instanceof Set)
+        return new Set(Array.from(value).map(cloneValue));
+      if (value && typeof value === "object") {
+        const out = {};
+        for (const key of Object.keys(value))
+          out[key] = cloneValue(value[key]);
+        return out;
+      }
+      return value;
+    }
+    function pyTruthy(value) {
+      if (value === null || value === void 0)
+        return false;
+      if (typeof value === "boolean")
+        return value;
+      if (typeof value === "number")
+        return value !== 0 && !Number.isNaN(value);
+      if (typeof value === "string")
+        return value.length > 0;
+      if (value instanceof LocalComponentHandle)
+        return value.truthy();
+      if (Array.isArray(value))
+        return value.length > 0;
+      if (value instanceof Set)
+        return value.size > 0;
+      if (value instanceof Map)
+        return value.size > 0;
+      if (typeof value === "object")
+        return Object.keys(value).length > 0;
+      return true;
+    }
+    function deepEqual(a, b2) {
+      if (a === b2)
+        return true;
+      if (a === null || b2 === null || a === void 0 || b2 === void 0)
+        return false;
+      if (typeof a !== typeof b2) {
+        if (typeof a === "boolean" && typeof b2 === "number" || typeof b2 === "boolean" && typeof a === "number") {
+          return Number(a) === Number(b2);
+        }
+        return false;
+      }
+      if (Array.isArray(a) || Array.isArray(b2)) {
+        if (!Array.isArray(a) || !Array.isArray(b2) || a.length !== b2.length)
+          return false;
+        for (let i = 0; i < a.length; i += 1)
+          if (!deepEqual(a[i], b2[i]))
+            return false;
+        return true;
+      }
+      if (a instanceof Set || b2 instanceof Set) {
+        if (!(a instanceof Set) || !(b2 instanceof Set) || a.size !== b2.size)
+          return false;
+        for (const item of a) {
+          let found = false;
+          for (const other of b2)
+            if (deepEqual(item, other))
+              found = true;
+          if (!found)
+            return false;
+        }
+        return true;
+      }
+      if (typeof a === "object") {
+        const ak = Object.keys(a);
+        const bk = Object.keys(b2);
+        if (ak.length !== bk.length)
+          return false;
+        for (const key of ak) {
+          if (!Object.prototype.hasOwnProperty.call(b2, key))
+            return false;
+          if (!deepEqual(a[key], b2[key]))
+            return false;
+        }
+        return true;
+      }
+      return false;
+    }
+    function quotePyString(value) {
+      const escaped = value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t").replace(/'/g, "\\'");
+      return `'${escaped}'`;
+    }
+    function pyRepr(value) {
+      if (value === null || value === void 0)
+        return "None";
+      if (value === true)
+        return "True";
+      if (value === false)
+        return "False";
+      if (typeof value === "number")
+        return Number.isInteger(value) ? String(value) : String(value);
+      if (typeof value === "string")
+        return quotePyString(value);
+      if (value instanceof LocalComponentHandle)
+        return value.repr();
+      if (Array.isArray(value))
+        return `[${value.map(pyRepr).join(", ")}]`;
+      if (value instanceof Set) {
+        if (value.size === 0)
+          return "set()";
+        return `{${Array.from(value).map(pyRepr).join(", ")}}`;
+      }
+      if (typeof value === "object") {
+        const parts = Object.keys(value).map((key) => `${quotePyString(key)}: ${pyRepr(value[key])}`);
+        return `{${parts.join(", ")}}`;
+      }
+      return String(value);
+    }
+    function pyStr(value) {
+      if (value === null || value === void 0)
+        return "None";
+      if (value === true)
+        return "True";
+      if (value === false)
+        return "False";
+      if (typeof value === "string")
+        return value;
+      if (typeof value === "number")
+        return String(value);
+      if (value instanceof LocalComponentHandle)
+        return value.str();
+      return pyRepr(value);
+    }
+    function pyTypeName(value) {
+      if (value === null || value === void 0)
+        return "NoneType";
+      if (value === true || value === false)
+        return "bool";
+      if (typeof value === "number")
+        return Number.isInteger(value) ? "int" : "float";
+      if (typeof value === "string")
+        return "str";
+      if (value instanceof LocalComponentHandle)
+        return "ViewComponentHandle";
+      if (Array.isArray(value))
+        return "list";
+      if (value instanceof Set)
+        return "set";
+      if (isPyCallable(value))
+        return value.typeName || "function";
+      if (typeof value === "object")
+        return "dict";
+      return typeof value;
+    }
+    function formatValue(value, spec) {
+      if (!spec)
+        return pyStr(value);
+      const match = /^([<^>]?)([0-9]*)(?:\.([0-9]+))?([fdg%sbxo]?)$/.exec(spec);
+      if (!match)
+        return pyStr(value);
+      const [, align, widthText, precisionText, type] = match;
+      const width = widthText ? parseInt(widthText, 10) : 0;
+      let text;
+      if (type === "f" || type === "F") {
+        const digits = precisionText === void 0 ? 6 : parseInt(precisionText, 10);
+        text = Number(value).toFixed(digits);
+      } else if (type === "d" || type === "b" || type === "o" || type === "x") {
+        const radix = type === "b" ? 2 : type === "o" ? 8 : type === "x" ? 16 : 10;
+        text = Math.trunc(Number(value)).toString(radix);
+      } else if (type === "%") {
+        const digits = precisionText === void 0 ? 6 : parseInt(precisionText, 10);
+        text = `${(Number(value) * 100).toFixed(digits)}%`;
+      } else if (type === "s") {
+        text = pyStr(value);
+      } else {
+        text = pyStr(value);
+      }
+      if (width > text.length) {
+        const pad = width - text.length;
+        if (align === "<")
+          text = text + " ".repeat(pad);
+        else if (align === "^")
+          text = " ".repeat(Math.floor(pad / 2)) + text + " ".repeat(Math.ceil(pad / 2));
+        else
+          text = " ".repeat(pad) + text;
+      }
+      return text;
+    }
+    function pyCompare(a, b2) {
+      if (a === b2)
+        return 0;
+      if (typeof a === "number" && typeof b2 === "number")
+        return a < b2 ? -1 : a > b2 ? 1 : 0;
+      if (typeof a === "boolean" || typeof b2 === "boolean") {
+        const an = Number(a);
+        const bn = Number(b2);
+        return an < bn ? -1 : an > bn ? 1 : 0;
+      }
+      if (typeof a === "string" && typeof b2 === "string")
+        return a < b2 ? -1 : a > b2 ? 1 : 0;
+      if (Array.isArray(a) && Array.isArray(b2)) {
+        const n = Math.min(a.length, b2.length);
+        for (let i = 0; i < n; i += 1) {
+          const c = pyCompare(a[i], b2[i]);
+          if (c !== 0)
+            return c;
+        }
+        return a.length - b2.length;
+      }
+      throw new PyException("TypeError", `'<' not supported between ${pyTypeName(a)} and ${pyTypeName(b2)}`);
+    }
+    function isPlainObject(value) {
+      return Boolean(value) && typeof value === "object" && !Array.isArray(value) && !(value instanceof Set) && !(value instanceof Map) && !(value instanceof LocalComponentHandle);
+    }
+    function hasOwn(obj, key) {
+      return Object.prototype.hasOwnProperty.call(obj, key);
+    }
+    var Scope = class {
+      constructor(parent = null) {
+        this.parent = parent;
+        this.values = /* @__PURE__ */ new Map();
+      }
+      lookup(name) {
+        if (this.values.has(name))
+          return { found: true, value: this.values.get(name) };
+        if (this.parent)
+          return this.parent.lookup(name);
+        return { found: false, value: void 0 };
+      }
+      set(name, value) {
+        this.values.set(name, value);
+      }
+      delete(name) {
+        this.values.delete(name);
+      }
+    };
+    var PyBuiltin = class {
+      constructor(name, typeName, impl) {
+        this.name = name;
+        this.typeName = typeName;
+        this.impl = impl;
+        this.__pyCallable = true;
+      }
+      invoke(args, kwargs) {
+        return this.impl(args, kwargs);
+      }
+    };
+    function isSlice(value) {
+      return Boolean(value) && typeof value === "object" && value.__pySlice === true;
+    }
+    function normalizeIndex(index, length) {
+      const resolved = index < 0 ? length + index : index;
+      if (resolved < 0 || resolved >= length)
+        throw new PyException("IndexError", "index out of range");
+      return resolved;
+    }
+    function sliceIndices(length, slice) {
+      let step = slice.step === null || slice.step === void 0 ? 1 : Number(slice.step);
+      if (step === 0)
+        throw new PyException("ValueError", "slice step cannot be zero");
+      let start;
+      let stop;
+      if (step > 0) {
+        start = slice.lower === null || slice.lower === void 0 ? 0 : Number(slice.lower);
+        stop = slice.upper === null || slice.upper === void 0 ? length : Number(slice.upper);
+        if (start < 0)
+          start = Math.max(0, length + start);
+        if (stop < 0)
+          stop = Math.max(0, length + stop);
+        start = Math.min(Math.max(start, 0), length);
+        stop = Math.min(Math.max(stop, 0), length);
+      } else {
+        start = slice.lower === null || slice.lower === void 0 ? length - 1 : Number(slice.lower);
+        stop = slice.upper === null || slice.upper === void 0 ? -1 : Number(slice.upper);
+        if (start < 0)
+          start = length + start;
+        if (stop < 0)
+          stop = length + stop;
+        start = Math.min(Math.max(start, -1), length - 1);
+        stop = Math.min(Math.max(stop, -1), length - 1);
+      }
+      const out = [];
+      if (step > 0)
+        for (let i = start; i < stop; i += step)
+          out.push(i);
+      else
+        for (let i = start; i > stop; i += step)
+          out.push(i);
+      return out;
+    }
+    function parseQuery(query) {
+      const out = {};
+      if (!query)
+        return out;
+      const params = new URLSearchParams(query);
+      for (const [key, value] of params.entries()) {
+        if (!(key in out))
+          out[key] = value;
+      }
+      return out;
+    }
+    function normalizeRoutePath2(raw) {
+      const value = String(raw || "").trim().replace(/\\/g, "/");
+      if (!value)
+        throw new PyException("ValueError", "ROUTE_INVALID: A route is required");
+      if (value === "/")
+        return "/";
+      if (!value.startsWith("/"))
+        throw new PyException("ValueError", `ROUTE_INVALID: Routes must start with '/': ${value}`);
+      if (value.endsWith("/"))
+        throw new PyException("ValueError", `ROUTE_INVALID: Routes must not end with '/': ${value}`);
+      const segments = value.slice(1).split("/");
+      for (const segment of segments) {
+        if (!segment || segment === "." || segment === "..")
+          throw new PyException("ValueError", `ROUTE_INVALID: ${value}`);
+        if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(segment))
+          throw new PyException("ValueError", `ROUTE_INVALID: ${value}`);
+      }
+      return value;
+    }
+    function resolveNavigationTarget(currentRoute, target) {
+      const raw = String(target || "").trim();
+      if (!raw)
+        throw new PyException("ValueError", "ROUTE_INVALID: A navigation target is required");
+      if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(raw) || raw.startsWith("//")) {
+        throw new PyException("ValueError", `ROUTE_EXTERNAL: External target is not a page route: ${raw}`);
+      }
+      const hashless = raw;
+      const qIndex = hashless.indexOf("?");
+      const rawPath = qIndex >= 0 ? hashless.slice(0, qIndex) : hashless;
+      const rawQuery = qIndex >= 0 ? hashless.slice(qIndex + 1) : "";
+      let resolvedPath;
+      if (rawPath.startsWith("/")) {
+        resolvedPath = rawPath;
+      } else {
+        const base = normalizeRoutePath2(currentRoute || "/").split("/").filter(Boolean);
+        base.pop();
+        for (const part of rawPath.replace(/\\/g, "/").split("/")) {
+          if (!part || part === ".")
+            continue;
+          if (part === "..") {
+            if (!base.length)
+              throw new PyException("ValueError", `ROUTE_INVALID: Target escapes the Space root: ${raw}`);
+            base.pop();
+            continue;
+          }
+          base.push(part);
+        }
+        resolvedPath = base.length ? `/${base.join("/")}` : "/";
+      }
+      return { path: normalizeRoutePath2(resolvedPath), query: parseQuery(rawQuery) };
+    }
+    var HandleMethod = class {
+      constructor(handle, name) {
+        this.handle = handle;
+        this.name = name;
+        this.__pyCallable = true;
+      }
+      invoke(args, _kwargs) {
+        if (this.name === "get_value")
+          return this.handle.value;
+        if (this.name === "focus")
+          return this.handle.exists;
+        if (this.name === "set_loading")
+          return Boolean(args[0] ?? true);
+        throw new PyException("AttributeError", `View component handle has no method '${this.name}'`);
+      }
+    };
+    var LocalComponentHandle = class {
+      constructor(componentId, snapshot) {
+        this.componentId = componentId;
+        this.snapshot = snapshot && snapshot.id ? snapshot : null;
+      }
+      get exists() {
+        return this.snapshot !== null;
+      }
+      get id() {
+        return this.componentId;
+      }
+      get component_name() {
+        return this.snapshot?.component_name ?? "";
+      }
+      get attributes() {
+        return cloneValue(this.snapshot?.attributes ?? {});
+      }
+      get text() {
+        return this.snapshot?.text === void 0 ? null : cloneValue(this.snapshot.text);
+      }
+      /** `input_context` is present only when the renderer has one (form fields). */
+      get input_context() {
+        if (!this.snapshot || this.snapshot.input_context === void 0)
+          return null;
+        return cloneValue(this.snapshot.input_context);
+      }
+      get value() {
+        if (this.snapshot && this.snapshot.input_context !== void 0)
+          return this.input_context;
+        const attributes = this.snapshot?.attributes ?? {};
+        if (hasOwn(attributes, "value"))
+          return cloneValue(attributes.value);
+        return cloneValue(this.snapshot?.value ?? null);
+      }
+      get child_component_ids() {
+        return [...this.snapshot?.child_component_ids ?? []];
+      }
+      get is_disabled() {
+        return this.snapshot?.is_disabled === true;
+      }
+      get is_executing() {
+        return this.snapshot?.is_executing === true;
+      }
+      get last_request_id() {
+        return String(this.snapshot?.last_request_id ?? "");
+      }
+      get state() {
+        return {
+          exists: this.exists,
+          loading: false,
+          component_id: this.id,
+          component_name: this.component_name,
+          attributes: this.attributes,
+          text: this.text,
+          input_context: this.input_context,
+          child_component_ids: this.child_component_ids,
+          is_disabled: this.is_disabled,
+          is_executing: this.is_executing,
+          last_request_id: this.last_request_id
+        };
+      }
+      /** Mirrors the cloud handle's `__bool__`. */
+      truthy() {
+        if (!this.snapshot)
+          return false;
+        if (this.snapshot.input_context !== void 0)
+          return pyTruthy(this.snapshot.input_context);
+        const value = this.value;
+        return value === null || value === void 0 ? true : pyTruthy(value);
+      }
+      /** Mirrors the cloud handle's `__str__`. */
+      str() {
+        if (this.snapshot && this.snapshot.input_context !== void 0)
+          return pyStr(this.input_context);
+        const text = this.text;
+        if (text !== null && text !== void 0 && text !== "")
+          return pyStr(text);
+        if (this.exists)
+          return this.id;
+        return this.repr();
+      }
+      repr() {
+        return `_ViewComponentHandle(id=${quotePyString(this.componentId)}, component_name=${quotePyString(this.component_name)}, exists=${this.exists})`;
+      }
+      read(name) {
+        switch (name) {
+          case "exists":
+            return { found: true, value: this.exists };
+          case "id":
+            return { found: true, value: this.id };
+          case "component_id":
+            return { found: true, value: this.id };
+          case "component_name":
+            return { found: true, value: this.component_name };
+          case "attributes":
+            return { found: true, value: this.attributes };
+          case "text":
+            return { found: true, value: this.text };
+          case "input_context":
+            return { found: true, value: this.input_context };
+          case "value":
+            return { found: true, value: this.value };
+          case "child_component_ids":
+            return { found: true, value: this.child_component_ids };
+          case "is_disabled":
+            return { found: true, value: this.is_disabled };
+          case "is_executing":
+            return { found: true, value: this.is_executing };
+          case "last_request_id":
+            return { found: true, value: this.last_request_id };
+          case "loading":
+            return { found: true, value: false };
+          case "state":
+            return { found: true, value: this.state };
+          case "get_value":
+          case "focus":
+          case "set_loading":
+            return { found: true, value: new HandleMethod(this, name) };
+          default:
+            return { found: false };
+        }
+      }
+    };
+    exports2.LocalComponentHandle = LocalComponentHandle;
+    var SelfComponentMethod = class {
+      constructor(components) {
+        this.components = components;
+        this.__pyCallable = true;
+      }
+      invoke(args, kwargs) {
+        if (kwargs && Object.keys(kwargs).length > 0) {
+          throw new PyException("TypeError", "get_view_component() takes no keyword arguments");
+        }
+        const componentId = args.length > 0 ? String(args[0] ?? "") : "";
+        if (args.length > 1) {
+          throw new PyException("TypeError", `get_view_component() takes 1 argument (${args.length} given)`);
+        }
+        let snapshot = null;
+        if (componentId) {
+          try {
+            snapshot = this.components?.get(componentId) ?? null;
+          } catch {
+            snapshot = null;
+          }
+        }
+        return new LocalComponentHandle(componentId, snapshot ?? null);
+      }
+    };
+    var LocalSelf = class {
+      constructor(state, route, components) {
+        this.state = state;
+        this.route = route;
+        this.components = components;
+        this.roots = /* @__PURE__ */ new Map();
+        this.touched = /* @__PURE__ */ new Set();
+        this.deleted = /* @__PURE__ */ new Set();
+        this.clientActions = [];
+      }
+      getMember(name) {
+        if (name === "route") {
+          return { path: this.route.path, query: { ...this.route.query } };
+        }
+        if (name === "navigate" || name === "replace" || name === "back") {
+          return new SelfMethod(this, name);
+        }
+        if (name === "get_view_component") {
+          return new SelfComponentMethod(this.components);
+        }
+        if (this.deleted.has(name)) {
+          throw new PyException("AttributeError", `'self' object has no attribute '${name}'`);
+        }
+        if (!hasOwn(this.state, name) && !this.roots.has(name)) {
+          throw new PyException("AttributeError", `'self' object has no attribute '${name}'`);
+        }
+        if (!this.roots.has(name))
+          this.roots.set(name, cloneValue(this.state[name]));
+        this.touched.add(name);
+        return this.roots.get(name);
+      }
+      setMember(name, value) {
+        this.roots.set(name, value);
+        this.deleted.delete(name);
+        this.touched.add(name);
+      }
+      deleteMember(name) {
+        if (!hasOwn(this.state, name) && !this.roots.has(name)) {
+          throw new PyException("AttributeError", `'self' object has no attribute '${name}'`);
+        }
+        this.roots.delete(name);
+        this.deleted.add(name);
+        this.touched.add(name);
+      }
+      touchedRoots() {
+        return Array.from(this.touched);
+      }
+      isDeleted(name) {
+        return this.deleted.has(name);
+      }
+      draftValue(name) {
+        return this.roots.get(name);
+      }
+      originalValue(name) {
+        return this.state[name];
+      }
+      hasOriginal(name) {
+        return hasOwn(this.state, name);
+      }
+      navigate(path, params, replace = false) {
+        const raw = String(path ?? "");
+        const resolved = resolveNavigationTarget(this.route.path || "/", raw);
+        const hasParams = params && typeof params === "object" && Object.keys(params).length > 0;
+        const query = hasParams ? { ...params } : resolved.query;
+        const action = {
+          type: "navigate",
+          path: resolved.path,
+          query,
+          replace: Boolean(replace)
+        };
+        this.clientActions.push(action);
+        return { ok: true, ...action };
+      }
+      back() {
+        const action = { type: "navigate", back: true };
+        this.clientActions.push(action);
+        return { ok: true, ...action };
+      }
+    };
+    exports2.LocalSelf = LocalSelf;
+    var SelfMethod = class {
+      constructor(self2, name) {
+        this.self = self2;
+        this.name = name;
+        this.__pyCallable = true;
+      }
+      invoke(args, kwargs) {
+        if (this.name === "back")
+          return this.self.back();
+        const path = hasOwn(kwargs, "path") ? kwargs.path : args[0];
+        const params = hasOwn(kwargs, "params") ? kwargs.params : args[1];
+        const replace = hasOwn(kwargs, "replace") ? kwargs.replace : args[2];
+        if (this.name === "replace")
+          return this.self.navigate(path, params, true);
+        return this.self.navigate(path, params, Boolean(replace));
+      }
+    };
+    var PendingMcsCall = class extends Error {
+      constructor(method, args, kwargs) {
+        super(`pending mcs.${method}`);
+        this.method = method;
+        this.args = args;
+        this.kwargs = kwargs;
+        this.name = "PendingMcsCall";
+      }
+    };
+    exports2.PendingMcsCall = PendingMcsCall;
+    var FlowInterpreter = class {
+      constructor(options) {
+        this.globals = {};
+        this.steps = 0;
+        this.deadlineAt = 0;
+        this.depth = 0;
+        this.self = options.self;
+        this.pageMethodNames = new Set(options.pageMethodNames ?? []);
+        this.callPageMethod = options.callPageMethod;
+        this.maxSteps = options.maxSteps ?? exports2.LOCAL_MAX_STEPS;
+        this.maxMs = options.maxMs ?? exports2.LOCAL_MAX_MS;
+        this.maxDepth = options.maxDepth ?? exports2.LOCAL_MAX_DEPTH;
+        this.mcs = options.mcs;
+        this.installGlobals();
+      }
+      setPageMethodCaller(caller) {
+        this.callPageMethod = caller;
+      }
+      /** Run one outermost method: resets the shared budget. */
+      run(ir, inputs) {
+        this.steps = 0;
+        this.depth = 0;
+        this.deadlineAt = nowMs() + this.maxMs;
+        return this.execute(ir, inputs);
+      }
+      /** Run a nested page-method call against the same draft state and budget. */
+      runNested(ir, inputs) {
+        return this.execute(ir, inputs);
+      }
+      enterDepth() {
+        this.depth += 1;
+        if (this.depth > this.maxDepth) {
+          this.depth -= 1;
+          throw new LocalBudgetError("LOCAL_CALL_DEPTH_EXCEEDED");
+        }
+      }
+      leaveDepth() {
+        if (this.depth > 0)
+          this.depth -= 1;
+      }
+      execute(ir, inputs) {
+        const scope = new Scope(null);
+        for (const [name, value] of Object.entries(inputs ?? {}))
+          scope.set(name, value);
+        try {
+          this.block(ir?.body ?? [], scope);
+          return null;
+        } catch (error) {
+          if (error instanceof ReturnSignal)
+            return error.value;
+          throw error;
+        }
+      }
+      tick(_line = 0) {
+        this.steps += 1;
+        if (this.steps > this.maxSteps)
+          throw new LocalBudgetError("LOCAL_BUDGET_EXCEEDED");
+        if (this.steps % 64 === 0 && nowMs() > this.deadlineAt) {
+          throw new LocalBudgetError("LOCAL_TIMEOUT");
+        }
+      }
+      block(statements, scope) {
+        for (const statement of statements ?? [])
+          this.statement(statement, scope);
+      }
+      statement(s, scope) {
+        if (!s)
+          return;
+        this.tick(Number(s.line) || 0);
+        const op = s.op;
+        switch (op) {
+          case "assign": {
+            const value = this.eval(s.value, scope);
+            for (const target of s.targets ?? [])
+              this.assign(target, value, scope);
+            return;
+          }
+          case "augassign": {
+            const current = this.readTarget(s.target, scope);
+            const right = this.eval(s.value, scope);
+            this.assign(s.target, this.binary(String(s.operator), current, right), scope);
+            return;
+          }
+          case "if": {
+            const branch = pyTruthy(this.eval(s.test, scope)) ? s.body : s.orelse;
+            this.block(branch ?? [], scope);
+            return;
+          }
+          case "for": {
+            const iterable = this.toIterable(this.eval(s.iter, scope));
+            for (const item of iterable) {
+              this.tick(Number(s.line) || 0);
+              this.assign(s.target, item, scope);
+              try {
+                this.block(s.body ?? [], scope);
+              } catch (error) {
+                if (error instanceof BreakSignal)
+                  break;
+                if (error instanceof ContinueSignal)
+                  continue;
+                throw error;
+              }
+            }
+            return;
+          }
+          case "while": {
+            while (pyTruthy(this.eval(s.test, scope))) {
+              this.tick(Number(s.line) || 0);
+              try {
+                this.block(s.body ?? [], scope);
+              } catch (error) {
+                if (error instanceof BreakSignal)
+                  break;
+                if (error instanceof ContinueSignal)
+                  continue;
+                throw error;
+              }
+            }
+            return;
+          }
+          case "break":
+            throw new BreakSignal();
+          case "continue":
+            throw new ContinueSignal();
+          case "return":
+            throw new ReturnSignal(s.value === null || s.value === void 0 ? null : this.eval(s.value, scope));
+          case "raise": {
+            if (s.exc === null || s.exc === void 0)
+              throw new PyException("Exception", "");
+            const value = this.eval(s.exc, scope);
+            if (value instanceof PyException)
+              throw value;
+            if (value instanceof PyExceptionClass)
+              throw value.invoke([]);
+            throw new PyException("TypeError", "exceptions must derive from BaseException");
+          }
+          case "try": {
+            try {
+              this.block(s.body ?? [], scope);
+            } catch (error) {
+              if (error instanceof ReturnSignal || error instanceof BreakSignal || error instanceof ContinueSignal || error instanceof LocalBudgetError || error instanceof LocalFallbackError) {
+                throw error;
+              }
+              const pyError = this.asPyException(error);
+              let handled = false;
+              for (const handler of s.handlers ?? []) {
+                const expected = handler.type === null || handler.type === void 0 ? null : this.eval(handler.type, scope);
+                if (this.matchesHandler(pyError, expected)) {
+                  if (handler.name)
+                    scope.set(String(handler.name), pyError);
+                  this.block(handler.body ?? [], scope);
+                  handled = true;
+                  break;
+                }
+              }
+              if (!handled)
+                throw pyError;
+            }
+            this.block(s.orelse ?? [], scope);
+            this.block(s.finalbody ?? [], scope);
+            return;
+          }
+          case "expr":
+            this.eval(s.value, scope);
+            return;
+          case "pass":
+            return;
+          case "delete":
+            for (const target of s.targets ?? [])
+              this.deleteTarget(target, scope);
+            return;
+          case "import":
+          case "with":
+            throw new LocalFallbackError("LOCAL_UNSUPPORTED_STATEMENT", `statement ${op} is not local`);
+          default:
+            throw new LocalFallbackError("LOCAL_UNSUPPORTED_STATEMENT", `unsupported statement ${op}`);
+        }
+      }
+      asPyException(error) {
+        if (error instanceof PyException)
+          return error;
+        if (error instanceof Error)
+          return new PyException(error.name || "Exception", error.message);
+        return new PyException("Exception", String(error));
+      }
+      matchesHandler(error, expected) {
+        if (expected === null || expected === void 0)
+          return true;
+        if (Array.isArray(expected))
+          return expected.some((item) => this.matchesHandler(error, item));
+        if (expected instanceof PyExceptionClass) {
+          return expected.name === "Exception" || expected.name === "BaseException" || expected.name === error.pyType;
+        }
+        return false;
+      }
+      readTarget(target, scope) {
+        if (target.op === "name_target") {
+          const found = scope.lookup(String(target.id));
+          if (!found.found)
+            throw new PyException("NameError", `name '${target.id}' is not defined`);
+          return found.value;
+        }
+        if (target.op === "attr_target") {
+          const owner = this.eval(target.value, scope);
+          if (owner instanceof LocalSelf)
+            return owner.getMember(String(target.name));
+          return this.getAttribute(owner, String(target.name));
+        }
+        if (target.op === "index_target") {
+          const owner = this.eval(target.value, scope);
+          const index = this.eval(target.index, scope);
+          return this.subscriptGet(owner, index);
+        }
+        throw new LocalFallbackError("LOCAL_UNSUPPORTED_TARGET", `unsupported target ${target.op}`);
+      }
+      assign(target, value, scope) {
+        if (!target)
+          return;
+        switch (target.op) {
+          case "name_target":
+            scope.set(String(target.id), value);
+            return;
+          case "attr_target": {
+            const owner = this.eval(target.value, scope);
+            if (owner instanceof LocalSelf) {
+              owner.setMember(String(target.name), value);
+              return;
+            }
+            throw new PyException("AttributeError", `${pyTypeName(owner)} object has no attribute '${target.name}'`);
+          }
+          case "index_target": {
+            const owner = this.eval(target.value, scope);
+            const index = this.eval(target.index, scope);
+            this.subscriptSet(owner, index, value);
+            return;
+          }
+          case "tuple_target": {
+            const items = target.items ?? [];
+            const starIndex = Number(target.star_index ?? -1);
+            const values = this.toIterable(value);
+            if (starIndex < 0) {
+              if (values.length !== items.length)
+                throw new PyException("ValueError", "not enough values to unpack");
+              items.forEach((item, i) => this.assign(item, values[i], scope));
+              return;
+            }
+            const tail = items.length - starIndex - 1;
+            if (values.length < starIndex + tail)
+              throw new PyException("ValueError", "not enough values to unpack");
+            for (let i = 0; i < starIndex; i += 1)
+              this.assign(items[i], values[i], scope);
+            this.assign(items[starIndex], values.slice(starIndex, values.length - tail), scope);
+            for (let offset = 0; offset < tail; offset += 1) {
+              this.assign(items[starIndex + 1 + offset], values[values.length - tail + offset], scope);
+            }
+            return;
+          }
+          default:
+            throw new LocalFallbackError("LOCAL_UNSUPPORTED_TARGET", `unsupported target ${target.op}`);
+        }
+      }
+      deleteTarget(target, scope) {
+        if (target.op === "name_target") {
+          scope.delete(String(target.id));
+          return;
+        }
+        if (target.op === "attr_target") {
+          const owner = this.eval(target.value, scope);
+          if (owner instanceof LocalSelf) {
+            owner.deleteMember(String(target.name));
+            return;
+          }
+          if (isPlainObject(owner)) {
+            delete owner[String(target.name)];
+            return;
+          }
+          throw new PyException("AttributeError", "attribute is not deletable");
+        }
+        if (target.op === "index_target") {
+          const owner = this.eval(target.value, scope);
+          const index = this.eval(target.index, scope);
+          if (Array.isArray(owner)) {
+            if (isSlice(index)) {
+              const indices = sliceIndices(owner.length, index);
+              for (const i of [...indices].sort((a, b2) => b2 - a))
+                owner.splice(i, 1);
+              return;
+            }
+            owner.splice(normalizeIndex(Number(index), owner.length), 1);
+            return;
+          }
+          if (isPlainObject(owner)) {
+            if (!hasOwn(owner, String(index)))
+              throw new PyException("KeyError", pyRepr(index));
+            delete owner[String(index)];
+            return;
+          }
+          throw new PyException("TypeError", "object does not support item deletion");
+        }
+        throw new LocalFallbackError("LOCAL_UNSUPPORTED_TARGET", `unsupported delete target ${target.op}`);
+      }
+      toIterable(value) {
+        if (Array.isArray(value))
+          return value;
+        if (typeof value === "string")
+          return Array.from(value);
+        if (value instanceof Set)
+          return Array.from(value);
+        if (value instanceof Map)
+          return Array.from(value.keys());
+        if (isPlainObject(value))
+          return Object.keys(value);
+        throw new PyException("TypeError", `${pyTypeName(value)} object is not iterable`);
+      }
+      // -- expressions -----------------------------------------------------
+      eval(node, scope) {
+        if (node === null || node === void 0)
+          return null;
+        const op = node.op;
+        if (node.line) {
+          if (this.steps % 64 === 0 && this.steps > 0 && nowMs() > this.deadlineAt) {
+            throw new LocalBudgetError("LOCAL_TIMEOUT");
+          }
+        }
+        switch (op) {
+          case "const":
+            return node.value === void 0 ? null : node.value;
+          case "name": {
+            const name = String(node.id);
+            const found = scope.lookup(name);
+            if (found.found)
+              return found.value;
+            if (hasOwn(this.globals, name))
+              return this.globals[name];
+            if (["mcs", "db", "ctx", "http", "files", "documents", "env", "tasks", "urls", "open"].includes(name)) {
+              throw new LocalFallbackError("LOCAL_CAPABILITY_UNAVAILABLE", `${name} is not available locally`);
+            }
+            throw new PyException("NameError", `name '${name}' is not defined`);
+          }
+          case "attr": {
+            const owner = this.eval(node.value, scope);
+            const name = String(node.name);
+            if (owner instanceof LocalSelf) {
+              if (this.pageMethodNames.has(name))
+                return new PageMethodValue(this, name);
+              return owner.getMember(name);
+            }
+            return this.getAttribute(owner, name);
+          }
+          case "subscript":
+            return this.subscriptGet(this.eval(node.value, scope), this.eval(node.index, scope));
+          case "slice":
+            return {
+              __pySlice: true,
+              lower: node.lower === null || node.lower === void 0 ? null : this.eval(node.lower, scope),
+              upper: node.upper === null || node.upper === void 0 ? null : this.eval(node.upper, scope),
+              step: node.step === null || node.step === void 0 ? null : this.eval(node.step, scope)
+            };
+          case "call":
+            return this.evalCall(node, scope);
+          case "bin":
+            return this.binary(String(node.operator), this.eval(node.left, scope), this.eval(node.right, scope));
+          case "bool": {
+            const operator = String(node.operator);
+            let value = null;
+            for (const valueNode of node.values ?? []) {
+              value = this.eval(valueNode, scope);
+              if (operator === "And") {
+                if (!pyTruthy(value))
+                  return value;
+              } else if (operator === "Or") {
+                if (pyTruthy(value))
+                  return value;
+              } else {
+                throw new LocalFallbackError("LOCAL_UNSUPPORTED_BOOLOP", `unsupported bool op ${operator}`);
+              }
+            }
+            return value;
+          }
+          case "unary": {
+            const operand = this.eval(node.operand, scope);
+            switch (node.operator) {
+              case "Not":
+                return !pyTruthy(operand);
+              case "USub":
+                return -operand;
+              case "UAdd":
+                return +operand;
+              case "Invert":
+                return ~operand;
+              default:
+                throw new LocalFallbackError("LOCAL_UNSUPPORTED_UNARY", `unsupported unary ${node.operator}`);
+            }
+          }
+          case "compare": {
+            let left = this.eval(node.left, scope);
+            for (const comparator of node.comparators ?? []) {
+              const right = this.eval(comparator.value, scope);
+              if (!this.compare(String(comparator.operator), left, right))
+                return false;
+              left = right;
+            }
+            return true;
+          }
+          case "ifexp":
+            return pyTruthy(this.eval(node.test, scope)) ? this.eval(node.body, scope) : this.eval(node.orelse, scope);
+          case "list":
+          case "tuple": {
+            const items = [];
+            for (const item of node.items ?? []) {
+              if (item.op === "starred")
+                items.push(...this.toIterable(this.eval(item.value, scope)));
+              else
+                items.push(this.eval(item, scope));
+            }
+            return items;
+          }
+          case "set": {
+            const items = /* @__PURE__ */ new Set();
+            for (const item of node.items ?? []) {
+              if (item.op === "starred")
+                for (const v2 of this.toIterable(this.eval(item.value, scope)))
+                  items.add(v2);
+              else
+                items.add(this.eval(item, scope));
+            }
+            return items;
+          }
+          case "dict": {
+            const result = {};
+            const keys = node.keys ?? [];
+            const values = node.values ?? [];
+            for (let i = 0; i < values.length; i += 1) {
+              if (keys[i] === null || keys[i] === void 0) {
+                const spread = this.eval(values[i], scope);
+                if (!isPlainObject(spread))
+                  throw new PyException("TypeError", "** expansion needs a mapping");
+                Object.assign(result, spread);
+              } else {
+                result[String(this.eval(keys[i], scope))] = this.eval(values[i], scope);
+              }
+            }
+            return result;
+          }
+          case "fstring": {
+            const parts = [];
+            for (const part of node.parts ?? []) {
+              if (hasOwn(part, "text")) {
+                parts.push(String(part.text ?? ""));
+                continue;
+              }
+              let value = this.eval(part.value, scope);
+              const conversion = Number(part.conversion ?? -1);
+              if (conversion === 114)
+                value = pyRepr(value);
+              else if (conversion === 115 || conversion === 97)
+                value = pyStr(value);
+              if (part.format_spec !== null && part.format_spec !== void 0) {
+                parts.push(formatValue(value, String(this.eval(part.format_spec, scope))));
+              } else {
+                parts.push(pyStr(value));
+              }
+            }
+            return parts.join("");
+          }
+          case "await":
+            return this.eval(node.value, scope);
+          case "starred":
+            return this.eval(node.value, scope);
+          case "assign_expr": {
+            const value = this.eval(node.value, scope);
+            this.assign(node.target, value, scope);
+            return value;
+          }
+          case "lambda": {
+            const params = [];
+            for (const param of node.params ?? []) {
+              params.push({
+                name: String(param.name),
+                defaultValue: param.default === null || param.default === void 0 ? MISSING : this.eval(param.default, scope)
+              });
+            }
+            return new LambdaValue(this, params, node.body, scope);
+          }
+          case "comprehension":
+            return this.evalComprehension(node, scope);
+          case "bytes":
+            return new Uint8Array(String(node.hex || "").match(/.{1,2}/g)?.map((b2) => parseInt(b2, 16)) ?? []);
+          default:
+            throw new LocalFallbackError("LOCAL_UNSUPPORTED_EXPR", `unsupported expression ${op}`);
+        }
+      }
+      evalCall(node, scope) {
+        const mcsName = this.mcsCallName(node.func);
+        const args = [];
+        for (const argument of node.args ?? []) {
+          if (argument.op === "starred")
+            args.push(...this.toIterable(this.eval(argument.value, scope)));
+          else
+            args.push(this.eval(argument, scope));
+        }
+        const kwargs = {};
+        for (const keyword of node.kwargs ?? []) {
+          const value = this.eval(keyword.value, scope);
+          if (keyword.name === null || keyword.name === void 0) {
+            if (!isPlainObject(value))
+              throw new PyException("TypeError", "** expansion needs a mapping");
+            Object.assign(kwargs, value);
+          } else {
+            kwargs[String(keyword.name)] = value;
+          }
+        }
+        if (mcsName) {
+          if (!this.mcs) {
+            throw new LocalFallbackError("LOCAL_CAPABILITY_UNAVAILABLE", "mcs is not available locally");
+          }
+          this.tick(Number(node.line) || 0);
+          return this.mcs.call(mcsName, args, kwargs);
+        }
+        const fn = this.eval(node.func, scope);
+        if (!isPyCallable(fn))
+          throw new PyException("TypeError", `${pyTypeName(fn)} object is not callable`);
+        this.tick(Number(node.line) || 0);
+        return fn.invoke(args, kwargs);
+      }
+      /** `mcs.<name>(...)` → `name`; anything else → null. */
+      mcsCallName(func) {
+        if (!func || func.op !== "attr")
+          return null;
+        const owner = func.value;
+        if (!owner || owner.op !== "name" || owner.id !== "mcs")
+          return null;
+        const name = String(func.name || "").trim();
+        return name || null;
+      }
+      evalComprehension(node, scope) {
+        const kind = String(node.kind || "list");
+        const result = [];
+        const dictResult = {};
+        const child = new Scope(scope);
+        const clauses = node.clauses ?? [];
+        const walk = (index) => {
+          if (index >= clauses.length) {
+            if (kind === "dict")
+              dictResult[String(this.eval(node.key, child))] = this.eval(node.value, child);
+            else
+              result.push(this.eval(node.value, child));
+            return;
+          }
+          const clause = clauses[index];
+          const iterable = this.toIterable(this.eval(clause.iter, child));
+          for (const item of iterable) {
+            this.tick(Number(node.line) || 0);
+            this.assign(clause.target, item, child);
+            let keep = true;
+            for (const condition of clause.ifs ?? []) {
+              if (!pyTruthy(this.eval(condition, child))) {
+                keep = false;
+                break;
+              }
+            }
+            if (keep)
+              walk(index + 1);
+          }
+        };
+        walk(0);
+        if (kind === "dict")
+          return dictResult;
+        if (kind === "set")
+          return new Set(result);
+        return result;
+      }
+      binary(operator, left, right) {
+        switch (operator) {
+          case "Add":
+            if (typeof left === "number" && typeof right === "number")
+              return left + right;
+            if (typeof left === "string" && typeof right === "string")
+              return left + right;
+            if (Array.isArray(left) && Array.isArray(right))
+              return [...left, ...right];
+            if (typeof left === "boolean" && typeof right === "number")
+              return Number(left) + right;
+            throw new PyException("TypeError", `unsupported operand type(s) for +: ${pyTypeName(left)} and ${pyTypeName(right)}`);
+          case "Sub":
+            return left - right;
+          case "Mult":
+            if (typeof left === "string" && typeof right === "number")
+              return left.repeat(Math.max(0, right));
+            if (typeof left === "number" && typeof right === "string")
+              return right.repeat(Math.max(0, left));
+            if (Array.isArray(left) && typeof right === "number") {
+              const out = [];
+              for (let i = 0; i < right; i += 1)
+                out.push(...left);
+              return out;
+            }
+            return left * right;
+          case "Div":
+            if (Number(right) === 0)
+              throw new PyException("ZeroDivisionError", "division by zero");
+            return left / right;
+          case "FloorDiv":
+            if (Number(right) === 0)
+              throw new PyException("ZeroDivisionError", "integer division or modulo by zero");
+            return Math.floor(left / right);
+          case "Mod":
+            if (Number(right) === 0)
+              throw new PyException("ZeroDivisionError", "integer division or modulo by zero");
+            if (typeof left === "string") {
+              let i = 0;
+              const values = Array.isArray(right) ? right : [right];
+              return left.replace(/%([sdirf%])/g, (_m, kind) => {
+                if (kind === "%")
+                  return "%";
+                const value = values[i++];
+                if (kind === "r")
+                  return pyRepr(value);
+                if (kind === "d" || kind === "i")
+                  return String(Math.trunc(Number(value)));
+                if (kind === "f")
+                  return Number(value).toFixed(6);
+                return pyStr(value);
+              });
+            }
+            return (left % right + right) % right;
+          case "Pow":
+            return Math.pow(left, right);
+          case "BitOr":
+            if (isPlainObject(left) && isPlainObject(right))
+              return { ...left, ...right };
+            return left | right;
+          case "BitAnd":
+            return left & right;
+          case "BitXor":
+            return left ^ right;
+          case "LShift":
+            return left << right;
+          case "RShift":
+            return left >> right;
+          default:
+            throw new LocalFallbackError("LOCAL_UNSUPPORTED_BINARY", `unsupported binary operator ${operator}`);
+        }
+      }
+      compare(operator, left, right) {
+        switch (operator) {
+          case "Eq":
+            return deepEqual(left, right);
+          case "NotEq":
+            return !deepEqual(left, right);
+          case "Is":
+            return left === right || left === null && right === null || left === void 0 && right === void 0;
+          case "IsNot":
+            return !(left === right || left === null && right === null || left === void 0 && right === void 0);
+          case "Lt":
+            return pyCompare(left, right) < 0;
+          case "LtE":
+            return pyCompare(left, right) <= 0;
+          case "Gt":
+            return pyCompare(left, right) > 0;
+          case "GtE":
+            return pyCompare(left, right) >= 0;
+          case "In":
+            return this.member(left, right);
+          case "NotIn":
+            return !this.member(left, right);
+          default:
+            throw new LocalFallbackError("LOCAL_UNSUPPORTED_COMPARE", `unsupported compare ${operator}`);
+        }
+      }
+      member(item, container) {
+        if (typeof container === "string")
+          return container.includes(String(item));
+        if (Array.isArray(container))
+          return container.some((value) => deepEqual(value, item));
+        if (container instanceof Set) {
+          for (const value of container)
+            if (deepEqual(value, item))
+              return true;
+          return false;
+        }
+        if (isPlainObject(container))
+          return hasOwn(container, String(item));
+        throw new PyException("TypeError", `argument of type '${pyTypeName(container)}' is not iterable`);
+      }
+      subscriptGet(owner, index) {
+        if (isSlice(index)) {
+          if (typeof owner === "string") {
+            return sliceIndices(owner.length, index).map((i) => owner[i]).join("");
+          }
+          if (Array.isArray(owner))
+            return sliceIndices(owner.length, index).map((i) => owner[i]);
+          throw new PyException("TypeError", `${pyTypeName(owner)} object is not subscriptable`);
+        }
+        if (Array.isArray(owner)) {
+          if (typeof index !== "number")
+            throw new PyException("TypeError", "list indices must be integers");
+          return owner[normalizeIndex(index, owner.length)];
+        }
+        if (typeof owner === "string") {
+          if (typeof index !== "number")
+            throw new PyException("TypeError", "string indices must be integers");
+          return owner[normalizeIndex(index, owner.length)];
+        }
+        if (isPlainObject(owner)) {
+          const key = String(index);
+          if (!hasOwn(owner, key))
+            throw new PyException("KeyError", pyRepr(index));
+          return owner[key];
+        }
+        if (owner instanceof LocalSelf)
+          return owner.getMember(String(index));
+        throw new PyException("TypeError", `${pyTypeName(owner)} object is not subscriptable`);
+      }
+      subscriptSet(owner, index, value) {
+        if (Array.isArray(owner)) {
+          if (isSlice(index)) {
+            const indices = sliceIndices(owner.length, index);
+            if (Array.isArray(value)) {
+              if (indices.length !== value.length)
+                throw new PyException("ValueError", "slice assignment length mismatch");
+              indices.forEach((i, n) => {
+                owner[i] = value[n];
+              });
+              return;
+            }
+            throw new PyException("TypeError", "can only assign an iterable");
+          }
+          if (typeof index !== "number")
+            throw new PyException("TypeError", "list indices must be integers");
+          owner[normalizeIndex(index, owner.length)] = value;
+          return;
+        }
+        if (isPlainObject(owner)) {
+          owner[String(index)] = value;
+          return;
+        }
+        if (owner instanceof Set)
+          throw new PyException("TypeError", "'set' object does not support item assignment");
+        throw new PyException("TypeError", `${pyTypeName(owner)} object does not support item assignment`);
+      }
+      // -- attribute access and methods -----------------------------------
+      getAttribute(owner, name) {
+        if (owner === null || owner === void 0) {
+          throw new PyException("AttributeError", `'NoneType' object has no attribute '${name}'`);
+        }
+        if (name.startsWith("__"))
+          throw new LocalFallbackError("LOCAL_DUNDER_FORBIDDEN", "dunder access is forbidden");
+        if (typeof owner === "string") {
+          if (exports2.STRING_METHODS.has(name))
+            return new BoundMethod(owner, name);
+          throw new PyException("AttributeError", `'str' object has no attribute '${name}'`);
+        }
+        if (Array.isArray(owner)) {
+          if (exports2.LIST_METHODS.has(name))
+            return new BoundMethod(owner, name);
+          throw new PyException("AttributeError", `'list' object has no attribute '${name}'`);
+        }
+        if (owner instanceof Set) {
+          if (exports2.SET_METHODS.has(name))
+            return new BoundMethod(owner, name);
+          throw new PyException("AttributeError", `'set' object has no attribute '${name}'`);
+        }
+        if (owner instanceof LocalComponentHandle) {
+          const field = owner.read(name);
+          if (field.found)
+            return field.value;
+          throw new PyException("AttributeError", `View component handle has no attribute '${name}'`);
+        }
+        if (isPlainObject(owner)) {
+          if (exports2.DICT_METHODS.has(name))
+            return new BoundMethod(owner, name);
+          if (hasOwn(owner, name))
+            return owner[name];
+          throw new PyException("AttributeError", `'dict' object has no attribute '${name}'`);
+        }
+        if (owner instanceof PyException) {
+          if (name === "args")
+            return owner.value === void 0 ? [] : [owner.value];
+          if (name === "value" || name === "message")
+            return owner.value;
+        }
+        throw new PyException("AttributeError", `'${pyTypeName(owner)}' object has no attribute '${name}'`);
+      }
+      installGlobals() {
+        this.globals.self = this.self;
+        this.globals.True = true;
+        this.globals.False = false;
+        this.globals.None = null;
+        const builtins = createBuiltins(this);
+        for (const [name, value] of Object.entries(builtins))
+          this.globals[name] = value;
+        for (const name of [
+          "Exception",
+          "ValueError",
+          "TypeError",
+          "KeyError",
+          "IndexError",
+          "RuntimeError",
+          "ZeroDivisionError",
+          "AttributeError"
+        ]) {
+          this.globals[name] = new PyExceptionClass(name);
+        }
+      }
+      /** Used by builtins that need to call a Python callable (key=, map-like). */
+      invokeCallable(fn, args, kwargs = {}) {
+        if (!isPyCallable(fn))
+          throw new PyException("TypeError", `${pyTypeName(fn)} object is not callable`);
+        this.tick(0);
+        return fn.invoke(args, kwargs);
+      }
+      /** Invoke another page method (LocalInvoker installs the binding). */
+      invokePageMethod(name, args, kwargs) {
+        if (!this.callPageMethod)
+          throw new LocalFallbackError("LOCAL_PAGE_METHOD_UNAVAILABLE", `cannot call ${name}`);
+        return this.callPageMethod(name, args, kwargs);
+      }
+      /** Evaluate a lambda body in its captured scope (used by LambdaValue). */
+      runExpression(node, scope) {
+        return this.eval(node, scope);
+      }
+    };
+    exports2.FlowInterpreter = FlowInterpreter;
+    var MISSING = Symbol("missing");
+    var LambdaValue = class {
+      constructor(interpreter, params, body, definingScope) {
+        this.interpreter = interpreter;
+        this.params = params;
+        this.body = body;
+        this.definingScope = definingScope;
+        this.__pyCallable = true;
+        this.typeName = "function";
+      }
+      invoke(args, kwargs) {
+        if (args.length > this.params.length)
+          throw new PyException("TypeError", "lambda takes fewer positional arguments");
+        const scope = new Scope(this.definingScope);
+        this.params.forEach((param, index) => {
+          if (index < args.length)
+            scope.set(param.name, args[index]);
+          else if (hasOwn(kwargs, param.name))
+            scope.set(param.name, kwargs[param.name]);
+          else if (param.defaultValue !== MISSING)
+            scope.set(param.name, param.defaultValue);
+          else
+            throw new PyException("TypeError", `lambda missing argument ${param.name}`);
+        });
+        for (const key of Object.keys(kwargs)) {
+          if (!this.params.some((param) => param.name === key))
+            throw new PyException("TypeError", `unexpected keyword ${key}`);
+        }
+        return this.interpreter.runExpression(this.body, scope);
+      }
+    };
+    var PageMethodValue = class {
+      constructor(interpreter, name) {
+        this.interpreter = interpreter;
+        this.name = name;
+        this.__pyCallable = true;
+        this.typeName = "function";
+      }
+      invoke(args, kwargs) {
+        return this.interpreter.invokePageMethod(this.name, args, kwargs);
+      }
+    };
+    exports2.LIST_METHODS = /* @__PURE__ */ new Set([
+      "append",
+      "extend",
+      "insert",
+      "remove",
+      "pop",
+      "clear",
+      "copy",
+      "sort",
+      "reverse",
+      "count",
+      "index"
+    ]);
+    exports2.STRING_METHODS = /* @__PURE__ */ new Set([
+      "strip",
+      "lstrip",
+      "rstrip",
+      "split",
+      "rsplit",
+      "splitlines",
+      "join",
+      "replace",
+      "lower",
+      "upper",
+      "startswith",
+      "endswith",
+      "find",
+      "count",
+      "capitalize",
+      "title",
+      "format"
+    ]);
+    exports2.DICT_METHODS = /* @__PURE__ */ new Set(["get", "keys", "values", "items", "copy", "setdefault", "pop", "update"]);
+    exports2.SET_METHODS = /* @__PURE__ */ new Set(["add", "discard", "remove", "copy"]);
+    var BoundMethod = class {
+      constructor(receiver, name) {
+        this.receiver = receiver;
+        this.name = name;
+        this.__pyCallable = true;
+        this.typeName = "function";
+      }
+      invoke(args, kwargs) {
+        return invokeMethod(this.receiver, this.name, args, kwargs);
+      }
+    };
+    function kw(kwargs, name, fallback = MISSING) {
+      if (hasOwn(kwargs, name))
+        return kwargs[name];
+      return fallback;
+    }
+    function invokeMethod(receiver, name, args, kwargs) {
+      if (Array.isArray(receiver)) {
+        switch (name) {
+          case "append":
+            receiver.push(args[0]);
+            return null;
+          case "extend":
+            receiver.push(...toArrayIterable(args[0]));
+            return null;
+          case "insert": {
+            const index = Number(args[0]);
+            const at = index < 0 ? Math.max(0, receiver.length + index) : Math.min(index, receiver.length);
+            receiver.splice(at, 0, args[1]);
+            return null;
+          }
+          case "remove": {
+            const index = receiver.findIndex((item) => deepEqual(item, args[0]));
+            if (index < 0)
+              throw new PyException("ValueError", "list.remove(x): x not in list");
+            receiver.splice(index, 1);
+            return null;
+          }
+          case "pop": {
+            if (!receiver.length)
+              throw new PyException("IndexError", "pop from empty list");
+            const index = args.length ? Number(args[0]) : -1;
+            const resolved = normalizeIndex(index, receiver.length);
+            return receiver.splice(resolved, 1)[0];
+          }
+          case "clear":
+            receiver.length = 0;
+            return null;
+          case "copy":
+            return receiver.slice();
+          case "sort": {
+            const keyFn = kw(kwargs, "key", args.length > 0 && args[0] !== null ? args[0] : MISSING);
+            const reverse = pyTruthy(kw(kwargs, "reverse", false));
+            sortArray(receiver, keyFn === MISSING ? null : keyFn, reverse);
+            return null;
+          }
+          case "reverse":
+            receiver.reverse();
+            return null;
+          case "count":
+            return receiver.filter((item) => deepEqual(item, args[0])).length;
+          case "index": {
+            const start = args.length > 1 ? normalizeIndex(Number(args[1]), receiver.length) : 0;
+            for (let i = start; i < receiver.length; i += 1)
+              if (deepEqual(receiver[i], args[0]))
+                return i;
+            throw new PyException("ValueError", "value is not in list");
+          }
+          default:
+            throw new PyException("AttributeError", `'list' object has no attribute '${name}'`);
+        }
+      }
+      if (typeof receiver === "string") {
+        switch (name) {
+          case "strip":
+            return args.length && args[0] !== null ? stripChars(receiver, String(args[0]), true, true) : receiver.trim();
+          case "lstrip":
+            return args.length && args[0] !== null ? stripChars(receiver, String(args[0]), true, false) : receiver.replace(/^\s+/, "");
+          case "rstrip":
+            return args.length && args[0] !== null ? stripChars(receiver, String(args[0]), false, true) : receiver.replace(/\s+$/, "");
+          case "split": {
+            const sep = args.length && args[0] !== null ? String(args[0]) : null;
+            const maxsplit = args.length > 1 ? Number(args[1]) : -1;
+            return splitString(receiver, sep, maxsplit, false);
+          }
+          case "rsplit": {
+            const sep = args.length && args[0] !== null ? String(args[0]) : null;
+            const maxsplit = args.length > 1 ? Number(args[1]) : -1;
+            return splitString(receiver, sep, maxsplit, true);
+          }
+          case "splitlines": {
+            const out = receiver.split(/\r\n|\r|\n/);
+            if (out.length && out[out.length - 1] === "")
+              out.pop();
+            return out;
+          }
+          case "join":
+            return toArrayIterable(args[0]).map((item) => pyStr(item)).join(receiver);
+          case "replace": {
+            const oldValue = String(args[0]);
+            const newValue = String(args[1]);
+            const count = args.length > 2 ? Number(args[2]) : -1;
+            if (oldValue === "")
+              return insertEverywhere(receiver, newValue, count);
+            if (count < 0)
+              return receiver.split(oldValue).join(newValue);
+            let out = receiver;
+            let from = 0;
+            for (let i = 0; i < count; i += 1) {
+              const at = out.indexOf(oldValue, from);
+              if (at < 0)
+                break;
+              out = out.slice(0, at) + newValue + out.slice(at + oldValue.length);
+              from = at + newValue.length;
+            }
+            return out;
+          }
+          case "lower":
+            return receiver.toLowerCase();
+          case "upper":
+            return receiver.toUpperCase();
+          case "startswith":
+            return receiver.startsWith(String(args[0]));
+          case "endswith":
+            return receiver.endsWith(String(args[0]));
+          case "find": {
+            const sub = String(args[0]);
+            const start = args.length > 1 ? Math.max(0, Number(args[1])) : 0;
+            return receiver.indexOf(sub, start);
+          }
+          case "count": {
+            const sub = String(args[0]);
+            if (!sub)
+              return receiver.length + 1;
+            return receiver.split(sub).length - 1;
+          }
+          case "capitalize":
+            return receiver.length ? receiver[0].toUpperCase() + receiver.slice(1).toLowerCase() : receiver;
+          case "title":
+            return receiver.replace(/\w\S*/g, (word) => word[0].toUpperCase() + word.slice(1).toLowerCase());
+          case "format": {
+            let i = 0;
+            return receiver.replace(/\{(\d*)\}/g, (_m, index) => {
+              const value = index === "" ? args[i++] : args[Number(index)];
+              return pyStr(value);
+            });
+          }
+          default:
+            throw new PyException("AttributeError", `'str' object has no attribute '${name}'`);
+        }
+      }
+      if (receiver instanceof Set) {
+        switch (name) {
+          case "add":
+            receiver.add(args[0]);
+            return null;
+          case "discard":
+            receiver.delete(args[0]);
+            return null;
+          case "remove": {
+            if (!receiver.has(args[0]))
+              throw new PyException("KeyError", pyRepr(args[0]));
+            receiver.delete(args[0]);
+            return null;
+          }
+          case "copy":
+            return new Set(receiver);
+          default:
+            throw new PyException("AttributeError", `'set' object has no attribute '${name}'`);
+        }
+      }
+      if (isPlainObject(receiver)) {
+        switch (name) {
+          case "get": {
+            const key = String(args[0]);
+            if (hasOwn(receiver, key))
+              return receiver[key];
+            return args.length > 1 ? args[1] : null;
+          }
+          case "keys":
+            return Object.keys(receiver);
+          case "values":
+            return Object.values(receiver);
+          case "items":
+            return Object.keys(receiver).map((key) => [key, receiver[key]]);
+          case "copy":
+            return { ...receiver };
+          case "setdefault": {
+            const key = String(args[0]);
+            if (!hasOwn(receiver, key))
+              receiver[key] = args.length > 1 ? args[1] : null;
+            return receiver[key];
+          }
+          case "pop": {
+            const key = String(args[0]);
+            if (hasOwn(receiver, key)) {
+              const value = receiver[key];
+              delete receiver[key];
+              return value;
+            }
+            if (args.length > 1)
+              return args[1];
+            throw new PyException("KeyError", pyRepr(args[0]));
+          }
+          case "update": {
+            if (args.length && isPlainObject(args[0]))
+              Object.assign(receiver, args[0]);
+            Object.assign(receiver, kwargs);
+            return null;
+          }
+          default:
+            throw new PyException("AttributeError", `'dict' object has no attribute '${name}'`);
+        }
+      }
+      throw new PyException("AttributeError", `'${pyTypeName(receiver)}' object has no attribute '${name}'`);
+    }
+    function toArrayIterable(value) {
+      if (Array.isArray(value))
+        return value;
+      if (typeof value === "string")
+        return Array.from(value);
+      if (value instanceof Set)
+        return Array.from(value);
+      if (isPlainObject(value))
+        return Object.keys(value);
+      throw new PyException("TypeError", `${pyTypeName(value)} object is not iterable`);
+    }
+    function stripChars(value, chars, left, right) {
+      let start = 0;
+      let end = value.length;
+      if (left)
+        while (start < end && chars.includes(value[start]))
+          start += 1;
+      if (right)
+        while (end > start && chars.includes(value[end - 1]))
+          end -= 1;
+      return value.slice(start, end);
+    }
+    function splitString(value, sep, maxsplit, reverse) {
+      if (maxsplit === 0)
+        return [value];
+      if (sep === null) {
+        const trimmed = value.trim();
+        if (!trimmed)
+          return [];
+        const parts2 = trimmed.split(/\s+/);
+        if (maxsplit < 0)
+          return parts2;
+        if (reverse) {
+          return [...parts2.slice(0, parts2.length - maxsplit).join(" "), ...parts2.slice(parts2.length - maxsplit)];
+        }
+        return [...parts2.slice(0, maxsplit), parts2.slice(maxsplit).join(" ")];
+      }
+      if (sep === "")
+        throw new PyException("ValueError", "empty separator");
+      if (maxsplit < 0)
+        return value.split(sep);
+      const parts = [];
+      if (!reverse) {
+        let rest = value;
+        for (let i = 0; i < maxsplit; i += 1) {
+          const at = rest.indexOf(sep);
+          if (at < 0)
+            break;
+          parts.push(rest.slice(0, at));
+          rest = rest.slice(at + sep.length);
+        }
+        parts.push(rest);
+        return parts;
+      }
+      const all = value.split(sep);
+      if (all.length <= maxsplit + 1)
+        return all;
+      return [all.slice(0, all.length - maxsplit).join(sep), ...all.slice(all.length - maxsplit)];
+    }
+    function insertEverywhere(value, insertion, count) {
+      if (count === 0)
+        return value;
+      const parts = value.split("");
+      let out = insertion;
+      for (let i = 0; i < parts.length; i += 1) {
+        out += parts[i];
+        if (i < parts.length - 1 || count < 0 || count > parts.length)
+          out += insertion;
+      }
+      return count < 0 || count > parts.length + 1 ? out : out;
+    }
+    function sortArray(items, keyFn, reverse) {
+      const decorated = items.map((value) => ({ value, key: keyFn ? keyFn.invoke([value], {}) : value }));
+      decorated.sort((a, b2) => {
+        const c = pyCompare(a.key, b2.key);
+        return reverse ? -c : c;
+      });
+      decorated.forEach((item, index) => {
+        items[index] = item.value;
+      });
+    }
+    function createBuiltins(interpreter) {
+      const b2 = (name, typeName, impl) => new PyBuiltin(name, typeName, impl);
+      return {
+        abs: b2("abs", void 0, (args) => Math.abs(args[0])),
+        all: b2("all", void 0, (args) => toArrayIterable(args[0]).every(pyTruthy)),
+        any: b2("any", void 0, (args) => toArrayIterable(args[0]).some(pyTruthy)),
+        bool: b2("bool", "bool", (args) => pyTruthy(args[0])),
+        chr: b2("chr", void 0, (args) => String.fromCodePoint(Number(args[0]))),
+        ord: b2("ord", void 0, (args) => {
+          const text = String(args[0]);
+          if (text.length !== 1)
+            throw new PyException("TypeError", "ord() expected a character");
+          return text.codePointAt(0);
+        }),
+        len: b2("len", void 0, (args) => {
+          const value = args[0];
+          if (typeof value === "string" || Array.isArray(value))
+            return value.length;
+          if (value instanceof Set || value instanceof Map)
+            return value.size;
+          if (isPlainObject(value))
+            return Object.keys(value).length;
+          throw new PyException("TypeError", `${pyTypeName(value)} object has no len()`);
+        }),
+        int: b2("int", "int", (args) => {
+          if (args.length === 0)
+            return 0;
+          const value = args[0];
+          if (typeof value === "boolean")
+            return value ? 1 : 0;
+          if (typeof value === "number")
+            return Math.trunc(value);
+          if (typeof value === "string") {
+            const base = args.length > 1 ? Number(args[1]) : 10;
+            const parsed = parseInt(value.trim(), base);
+            if (Number.isNaN(parsed))
+              throw new PyException("ValueError", `invalid literal for int(): ${value}`);
+            return parsed;
+          }
+          throw new PyException("TypeError", "int() argument must be a string or a number");
+        }),
+        float: b2("float", "float", (args) => {
+          if (args.length === 0)
+            return 0;
+          const parsed = Number(args[0]);
+          if (Number.isNaN(parsed))
+            throw new PyException("ValueError", `could not convert string to float: ${args[0]}`);
+          return parsed;
+        }),
+        str: b2("str", "str", (args) => args.length ? pyStr(args[0]) : ""),
+        list: b2("list", "list", (args) => args.length ? toArrayIterable(args[0]).slice() : []),
+        tuple: b2("tuple", "tuple", (args) => args.length ? toArrayIterable(args[0]).slice() : []),
+        dict: b2("dict", "dict", (args, kwargs) => {
+          const out = {};
+          if (args.length && args[0] !== null && args[0] !== void 0) {
+            const source = args[0];
+            if (Array.isArray(source)) {
+              for (const pair of source) {
+                const items = toArrayIterable(pair);
+                out[String(items[0])] = items[1];
+              }
+            } else if (isPlainObject(source)) {
+              Object.assign(out, source);
+            } else {
+              throw new PyException("TypeError", "dict() expects an iterable of pairs or a mapping");
+            }
+          }
+          Object.assign(out, kwargs);
+          return out;
+        }),
+        set: b2("set", "set", (args) => new Set(args.length ? toArrayIterable(args[0]) : [])),
+        range: b2("range", void 0, (args) => {
+          const start = args.length > 1 ? Number(args[0]) : 0;
+          const stop = args.length > 1 ? Number(args[1]) : Number(args[0]);
+          const step = args.length > 2 ? Number(args[2]) : 1;
+          if (step === 0)
+            throw new PyException("ValueError", "range() arg 3 must not be zero");
+          const length = Math.max(0, Math.ceil((stop - start) / step));
+          if (length > 1e5)
+            throw new LocalBudgetError("LOCAL_RANGE_TOO_LARGE");
+          const out = [];
+          for (let i = 0; i < length; i += 1)
+            out.push(start + i * step);
+          return out;
+        }),
+        enumerate: b2("enumerate", void 0, (args) => {
+          const start = args.length > 1 ? Number(args[1]) : 0;
+          return toArrayIterable(args[0]).map((value, index) => [start + index, value]);
+        }),
+        zip: b2("zip", void 0, (args) => {
+          const arrays = args.map(toArrayIterable);
+          const length = arrays.length ? Math.min(...arrays.map((a) => a.length)) : 0;
+          const out = [];
+          for (let i = 0; i < length; i += 1)
+            out.push(arrays.map((a) => a[i]));
+          return out;
+        }),
+        reversed: b2("reversed", void 0, (args) => toArrayIterable(args[0]).slice().reverse()),
+        sum: b2("sum", void 0, (args) => {
+          const start = args.length > 1 ? args[1] : 0;
+          return toArrayIterable(args[0]).reduce((acc, value) => acc + value, start);
+        }),
+        min: b2("min", void 0, (args) => extremum(interpreter, args, "min")),
+        max: b2("max", void 0, (args) => extremum(interpreter, args, "max")),
+        sorted: b2("sorted", void 0, (args, kwargs) => {
+          const items = toArrayIterable(args[0]).slice();
+          const keyFn = kw(kwargs, "key", args.length > 1 ? args[1] : null);
+          const reverse = pyTruthy(kw(kwargs, "reverse", args.length > 2 ? args[2] : false));
+          sortArray(items, keyFn === null || keyFn === void 0 ? null : keyFn, reverse);
+          return items;
+        }),
+        round: b2("round", void 0, (args) => {
+          const value = Number(args[0]);
+          const digits = args.length > 1 && args[1] !== null ? Number(args[1]) : null;
+          if (digits === null)
+            return roundHalfEven(value);
+          const factor = Math.pow(10, digits);
+          return roundHalfEven(value * factor) / factor;
+        }),
+        format: b2("format", void 0, (args) => formatValue(args[0], args.length > 1 ? String(args[1]) : "")),
+        pow: b2("pow", void 0, (args) => Math.pow(Number(args[0]), Number(args[1]))),
+        divmod: b2("divmod", void 0, (args) => {
+          const a = Number(args[0]);
+          const b3 = Number(args[1]);
+          if (b3 === 0)
+            throw new PyException("ZeroDivisionError", "division by zero");
+          const q2 = Math.floor(a / b3);
+          return [q2, a - q2 * b3];
+        }),
+        isinstance: b2("isinstance", void 0, (args) => {
+          const value = args[0];
+          const check = (cls) => {
+            if (Array.isArray(cls))
+              return cls.some(check);
+            if (cls instanceof PyExceptionClass)
+              return value instanceof PyException && (cls.name === "Exception" || cls.name === value.pyType);
+            const typeName = cls && cls.typeName;
+            switch (typeName) {
+              case "str":
+                return typeof value === "string";
+              case "int":
+                return typeof value === "number" && Number.isInteger(value);
+              case "float":
+                return typeof value === "number";
+              case "bool":
+                return typeof value === "boolean";
+              case "list":
+                return Array.isArray(value);
+              case "tuple":
+                return Array.isArray(value);
+              case "dict":
+                return isPlainObject(value);
+              case "set":
+                return value instanceof Set;
+              default:
+                return false;
+            }
+          };
+          return check(args[1]);
+        })
+      };
+    }
+    function extremum(_interpreter, args, mode) {
+      let items;
+      if (args.length === 1)
+        items = toArrayIterable(args[0]);
+      else
+        items = args;
+      if (!items.length)
+        throw new PyException("ValueError", `${mode}() arg is an empty sequence`);
+      let best = items[0];
+      for (let i = 1; i < items.length; i += 1) {
+        const c = pyCompare(items[i], best);
+        if (mode === "min" && c < 0 || mode === "max" && c > 0)
+          best = items[i];
+      }
+      return best;
+    }
+    function roundHalfEven(value) {
+      const floor = Math.floor(value);
+      const diff = value - floor;
+      if (diff > 0.5)
+        return floor + 1;
+      if (diff < 0.5)
+        return floor;
+      return floor % 2 === 0 ? floor : floor + 1;
+    }
+  }
+});
+
+// mcl_sdk/browser/dist/runtime/local/LocalInvoker.js
+var require_LocalInvoker = __commonJS({
+  "mcl_sdk/browser/dist/runtime/local/LocalInvoker.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.LocalInvoker = void 0;
+    exports2.createLocalInvoker = createLocalInvoker;
+    var FlowInterpreter_12 = require_FlowInterpreter();
+    var nowMs = () => typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
+    function normalizeDollarExpression(expression) {
+      let out = "";
+      let quote = null;
+      let escaped = false;
+      for (let i = 0; i < expression.length; i += 1) {
+        const char = expression[i];
+        if (quote) {
+          out += char;
+          if (char === quote && !escaped)
+            quote = null;
+          escaped = char === "\\" && !escaped;
+          continue;
+        }
+        if (char === "'" || char === '"') {
+          quote = char;
+          escaped = false;
+          out += char;
+          continue;
+        }
+        if (char === "$" && i + 1 < expression.length) {
+          const next = expression[i + 1];
+          if (next === "s" && expression.slice(i + 1, i + 6) === "self.") {
+            out += "self.";
+            i += 5;
+            continue;
+          }
+          if (/[A-Za-z_]/.test(next))
+            continue;
+        }
+        out += char;
+      }
+      return out;
+    }
+    function splitTopLevel(text, separator) {
+      const parts = [];
+      let depth = 0;
+      let quote = null;
+      let escaped = false;
+      let start = 0;
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        if (quote) {
+          if (char === quote && !escaped)
+            quote = null;
+          escaped = char === "\\" && !escaped;
+          continue;
+        }
+        if (char === "'" || char === '"') {
+          quote = char;
+          escaped = false;
+          continue;
+        }
+        if (char === "(" || char === "[" || char === "{")
+          depth += 1;
+        else if (char === ")" || char === "]" || char === "}")
+          depth -= 1;
+        else if (depth === 0 && char === separator) {
+          parts.push(text.slice(start, i));
+          start = i + 1;
+        }
+      }
+      parts.push(text.slice(start));
+      return parts;
+    }
+    function parseHandlerExpression(expression) {
+      const normalized = normalizeDollarExpression(String(expression || "").trim());
+      if (!normalized)
+        return null;
+      const match = /^(?:(self|mcs)\.)?([A-Za-z_]\w*)\s*(.*)$/.exec(normalized);
+      if (!match)
+        return null;
+      const namespace = match[1] ?? "auto";
+      const name = match[2];
+      const rest = match[3].trim();
+      if (!rest)
+        return { namespace, name, rawArguments: null };
+      if (!rest.startsWith("(") || !rest.endsWith(")"))
+        return null;
+      return { namespace, name, rawArguments: rest.slice(1, -1) };
+    }
+    var HandlerExpressionParser = class {
+      constructor(source, context) {
+        this.source = source;
+        this.context = context;
+        this.index = 0;
+      }
+      parse() {
+        const value = this.parseExpression();
+        this.skipWhitespace();
+        if (this.index < this.source.length)
+          throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "unexpected trailing text");
+        return value;
+      }
+      skipWhitespace() {
+        while (this.index < this.source.length && /\s/.test(this.source[this.index]))
+          this.index += 1;
+      }
+      peek() {
+        this.skipWhitespace();
+        return this.source[this.index] ?? "";
+      }
+      parseExpression() {
+        let value = this.parseUnary();
+        for (; ; ) {
+          const char = this.peek();
+          if (char !== "+" && char !== "-")
+            break;
+          this.index += 1;
+          const right = this.parseUnary();
+          if (char === "+") {
+            value = typeof value === "string" || typeof right === "string" ? String(value) + String(right) : Number(value) + Number(right);
+          } else {
+            value = Number(value) - Number(right);
+          }
+        }
+        return value;
+      }
+      parseUnary() {
+        const char = this.peek();
+        if (char === "-") {
+          this.index += 1;
+          return -Number(this.parseUnary());
+        }
+        if (char === "+") {
+          this.index += 1;
+          return Number(this.parseUnary());
+        }
+        return this.parsePostfix();
+      }
+      parsePostfix() {
+        let value = this.parseAtom();
+        for (; ; ) {
+          const char = this.peek();
+          if (char === ".") {
+            this.index += 1;
+            const name = this.readIdentifier();
+            if (value === null || value === void 0 || typeof value !== "object") {
+              throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_UNRESOLVED", `cannot read .${name}`);
+            }
+            if (!Object.prototype.hasOwnProperty.call(value, name)) {
+              throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_UNRESOLVED", `missing property ${name}`);
+            }
+            value = value[name];
+            continue;
+          }
+          if (char === "[") {
+            this.index += 1;
+            const key = this.parseExpression();
+            this.skipWhitespace();
+            if (this.source[this.index] !== "]")
+              throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "missing ]");
+            this.index += 1;
+            if (Array.isArray(value)) {
+              if (typeof key !== "number")
+                throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "bad list index");
+              value = value[key < 0 ? value.length + key : key];
+            } else if (value && typeof value === "object") {
+              value = value[String(key)];
+            } else {
+              throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_UNRESOLVED", "not subscriptable");
+            }
+            continue;
+          }
+          break;
+        }
+        return value;
+      }
+      parseAtom() {
+        const char = this.peek();
+        if (!char)
+          throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "empty expression");
+        if (char === "(") {
+          this.index += 1;
+          const value = this.parseExpression();
+          this.skipWhitespace();
+          if (this.source[this.index] !== ")")
+            throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "missing )");
+          this.index += 1;
+          return value;
+        }
+        if (char === "'" || char === '"')
+          return this.readString(char);
+        if (/[0-9]/.test(char))
+          return this.readNumber();
+        if (/[A-Za-z_]/.test(char)) {
+          const name = this.readIdentifier();
+          if (name === "True")
+            return true;
+          if (name === "False")
+            return false;
+          if (name === "None")
+            return null;
+          if (!(name in this.context)) {
+            throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_UNRESOLVED", `unknown name ${name}`);
+          }
+          return this.context[name];
+        }
+        throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", `unsupported character ${char}`);
+      }
+      readIdentifier() {
+        this.skipWhitespace();
+        const match = /^[A-Za-z_]\w*/.exec(this.source.slice(this.index));
+        if (!match)
+          throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "expected identifier");
+        this.index += match[0].length;
+        return match[0];
+      }
+      readNumber() {
+        const match = /^(?:\d+\.\d+|\d+)/.exec(this.source.slice(this.index));
+        if (!match)
+          throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "bad number");
+        this.index += match[0].length;
+        return Number(match[0]);
+      }
+      readString(quote) {
+        this.index += 1;
+        let out = "";
+        while (this.index < this.source.length) {
+          const char = this.source[this.index];
+          this.index += 1;
+          if (char === quote)
+            return out;
+          if (char === "\\" && this.index < this.source.length) {
+            const next = this.source[this.index];
+            this.index += 1;
+            out += next === "n" ? "\n" : next === "t" ? "	" : next === "r" ? "\r" : next;
+          } else {
+            out += char;
+          }
+        }
+        throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "unterminated string");
+      }
+    };
+    function evaluateHandlerArguments(rawArguments, context) {
+      const args = [];
+      const kwargs = {};
+      const text = rawArguments.trim();
+      if (!text)
+        return { args, kwargs };
+      for (const piece of splitTopLevel(text, ",")) {
+        const part = piece.trim();
+        if (!part)
+          continue;
+        let depth = 0;
+        let quote = null;
+        let escaped = false;
+        let equalsAt = -1;
+        for (let i = 0; i < part.length; i += 1) {
+          const char = part[i];
+          if (quote) {
+            if (char === quote && !escaped)
+              quote = null;
+            escaped = char === "\\" && !escaped;
+            continue;
+          }
+          if (char === "'" || char === '"') {
+            quote = char;
+            escaped = false;
+            continue;
+          }
+          if (char === "(" || char === "[" || char === "{")
+            depth += 1;
+          else if (char === ")" || char === "]" || char === "}")
+            depth -= 1;
+          else if (depth === 0 && char === "=") {
+            const prev = part[i - 1] ?? "";
+            const next = part[i + 1] ?? "";
+            if (prev !== "=" && prev !== "!" && prev !== "<" && prev !== ">" && next !== "=") {
+              equalsAt = i;
+              break;
+            }
+          }
+        }
+        if (equalsAt > 0) {
+          const name = part.slice(0, equalsAt).trim();
+          if (!/^[A-Za-z_]\w*$/.test(name))
+            throw new FlowInterpreter_12.LocalFallbackError("LOCAL_ARG_EXPRESSION", "bad keyword argument");
+          kwargs[name] = new HandlerExpressionParser(part.slice(equalsAt + 1).trim(), context).parse();
+        } else {
+          args.push(new HandlerExpressionParser(part, context).parse());
+        }
+      }
+      return { args, kwargs };
+    }
+    var LocalInvoker = class {
+      constructor(options) {
+        this.methods = options.localMethods ?? {};
+        this.ownership = options.stateOwnership ?? {};
+        this.enabled = options.enabled !== false;
+        this.flowIrVersion = Number(options.flowIrVersion ?? 0);
+        this.maxSteps = options.maxSteps ?? FlowInterpreter_12.LOCAL_MAX_STEPS;
+        this.maxMs = options.maxMs ?? FlowInterpreter_12.LOCAL_MAX_MS;
+        this.maxDepth = options.maxDepth ?? FlowInterpreter_12.LOCAL_MAX_DEPTH;
+        this.components = options.components;
+      }
+      isActive() {
+        return this.enabled && this.flowIrVersion >= 2 && Object.keys(this.methods).length > 0;
+      }
+      hasLocalMethod(name) {
+        const record = this.methods[name];
+        return Boolean(record && record.ir && (record.purity === "view" || record.purity === "navigate"));
+      }
+      tryInvoke(action, state, route, memo) {
+        if (!this.isActive())
+          return { eligible: false, reason: "LOCAL_DISABLED" };
+        const parsed = parseHandlerExpression(action.eventName);
+        if (!parsed)
+          return { eligible: false, reason: "LOCAL_NOT_A_METHOD" };
+        if (parsed.namespace === "mcs")
+          return { eligible: false, reason: "LOCAL_SERVICE_METHOD" };
+        const record = this.methods[parsed.name];
+        const bridgeable = record?.purity === "bridge" && memo !== void 0;
+        if (!record || !record.ir || record.purity !== "view" && record.purity !== "navigate" && !bridgeable) {
+          return { eligible: false, reason: "LOCAL_NOT_LOCAL" };
+        }
+        const startedAt = nowMs();
+        let mcsCursor = 0;
+        const bridge = memo === void 0 ? void 0 : {
+          call: (name, callArgs, callKwargs) => {
+            const index = mcsCursor;
+            mcsCursor += 1;
+            const cached = memo[index];
+            if (!cached)
+              throw new FlowInterpreter_12.PendingMcsCall(name, callArgs, callKwargs);
+            if (cached.method !== name) {
+              throw new FlowInterpreter_12.LocalFallbackError("LOCAL_BRIDGE_DIVERGED", `remote call order changed at ${index}`);
+            }
+            return cached.returnData;
+          }
+        };
+        try {
+          let args = [];
+          let kwargs = {};
+          if (parsed.rawArguments !== null) {
+            const context = {
+              ...action.parameters ?? {},
+              ...action.localScope ?? {},
+              ...state,
+              self: state
+            };
+            const evaluated = evaluateHandlerArguments(parsed.rawArguments, context);
+            args = evaluated.args;
+            kwargs = evaluated.kwargs;
+          } else {
+            kwargs = { ...action.parameters ?? {} };
+          }
+          const bound = this.bindTopLevelArguments(record, args, kwargs);
+          const self2 = new FlowInterpreter_12.LocalSelf(state, {
+            path: route.path || "/",
+            query: { ...route.query ?? {} }
+          }, this.components);
+          const interpreter = new FlowInterpreter_12.FlowInterpreter({
+            self: self2,
+            mcs: bridgeable ? bridge : void 0,
+            pageMethodNames: Object.keys(this.methods),
+            maxSteps: this.maxSteps,
+            maxMs: this.maxMs,
+            maxDepth: this.maxDepth
+          });
+          interpreter.setPageMethodCaller((name, nestedArgs, nestedKwargs) => this.callNested(interpreter, name, nestedArgs, nestedKwargs));
+          let returnValue;
+          try {
+            returnValue = interpreter.run(record.ir, bound);
+          } catch (error) {
+            if (error instanceof FlowInterpreter_12.PendingMcsCall) {
+              const pendingError = error;
+              return {
+                eligible: true,
+                pending: {
+                  method: pendingError.method,
+                  args: pendingError.args,
+                  kwargs: pendingError.kwargs,
+                  index: Math.max(0, mcsCursor - 1)
+                }
+              };
+            }
+            throw error;
+          }
+          const statePatch = {};
+          const stateRemovedKeys = [];
+          const declaredWrites = new Set(record.writes ?? []);
+          for (const root of self2.touchedRoots()) {
+            if (self2.isDeleted(root)) {
+              if (self2.hasOriginal(root)) {
+                if (!this.canWrite(root, declaredWrites)) {
+                  return this.rejected("LOCAL_PATCH_FORBIDDEN", `root ${root} is not locally writable`, startedAt);
+                }
+                stateRemovedKeys.push(root);
+              }
+              continue;
+            }
+            const value = self2.draftValue(root);
+            if (self2.hasOriginal(root) && (0, FlowInterpreter_12.deepEqual)(self2.originalValue(root), value))
+              continue;
+            if (!this.canWrite(root, declaredWrites)) {
+              return this.rejected("LOCAL_PATCH_FORBIDDEN", `root ${root} is not locally writable`, startedAt);
+            }
+            statePatch[root] = value;
+          }
+          const clientActionList = self2.clientActions.slice();
+          const navigationActions = clientActionList.filter((item) => item && item.type === "navigate").map((item) => ({
+            path: typeof item.path === "string" ? item.path : "",
+            query: item.query && typeof item.query === "object" ? item.query : void 0,
+            replace: item.replace === true,
+            back: item.back === true
+          }));
+          const durationMs = nowMs() - startedAt;
+          if (durationMs > this.maxMs) {
+            return this.rejected("LOCAL_TIMEOUT", `local execution took ${durationMs.toFixed(1)}ms`, startedAt);
+          }
+          return {
+            eligible: true,
+            ok: true,
+            durationMs,
+            result: {
+              isSuccess: true,
+              stateUpdate: statePatch,
+              stateRemovedKeys,
+              clientActionList,
+              navigationActions,
+              methodReturnData: returnValue === void 0 ? null : returnValue,
+              local: true,
+              method: parsed.name,
+              purity: record.purity
+            }
+          };
+        } catch (error) {
+          if (error instanceof FlowInterpreter_12.LocalBudgetError) {
+            return this.rejected(error.code, error.message, startedAt);
+          }
+          if (error instanceof FlowInterpreter_12.LocalFallbackError) {
+            return this.rejected(error.code, error.message, startedAt);
+          }
+          return this.rejected("LOCAL_EXECUTION_FAILED", error instanceof Error ? error.message : String(error), startedAt);
+        }
+      }
+      rejected(reason, message, startedAt) {
+        return { eligible: true, ok: false, reason, message, durationMs: nowMs() - startedAt };
+      }
+      canWrite(root, declaredWrites) {
+        const owner = this.ownership[root];
+        if (owner !== "client" && owner !== "shared")
+          return false;
+        return declaredWrites.has(root);
+      }
+      bindTopLevelArguments(record, args, kwargs) {
+        const inputNames = Object.keys(record.inputs ?? {});
+        const bound = {};
+        for (let i = 0; i < inputNames.length && i < args.length; i += 1) {
+          bound[inputNames[i]] = args[i];
+        }
+        Object.assign(bound, kwargs);
+        for (const name of inputNames) {
+          if (!(name in bound))
+            bound[name] = null;
+        }
+        return bound;
+      }
+      callNested(interpreter, name, args, kwargs) {
+        const record = this.methods[name];
+        if (!record || !record.ir || record.purity !== "view" && record.purity !== "navigate" && record.purity !== "bridge") {
+          throw new FlowInterpreter_12.LocalFallbackError("LOCAL_CALL_NOT_LOCAL", `page method ${name} is not local`);
+        }
+        const inputNames = Object.keys(record.inputs ?? {});
+        if (args.length > inputNames.length) {
+          throw new FlowInterpreter_12.LocalFallbackError("LOCAL_BAD_ARGUMENTS", `too many positional arguments for ${name}`);
+        }
+        const bound = {};
+        for (let i = 0; i < args.length; i += 1)
+          bound[inputNames[i]] = args[i];
+        for (const [key, value] of Object.entries(kwargs)) {
+          if (Object.prototype.hasOwnProperty.call(bound, key)) {
+            throw new FlowInterpreter_12.LocalFallbackError("LOCAL_BAD_ARGUMENTS", `multiple values for argument ${key}`);
+          }
+          bound[key] = value;
+        }
+        for (const inputName of inputNames) {
+          if (!(inputName in bound))
+            bound[inputName] = null;
+        }
+        interpreter.enterDepth();
+        try {
+          return interpreter.runNested(record.ir, bound);
+        } finally {
+          interpreter.leaveDepth();
+        }
+      }
+    };
+    exports2.LocalInvoker = LocalInvoker;
+    function createLocalInvoker(options) {
+      const invoker = new LocalInvoker(options);
+      return invoker.isActive() ? invoker : null;
+    }
+  }
+});
+
+// mcl_sdk/browser/dist/types.js
 var require_types = __commonJS({
-  "../browser/dist/types.js"(exports2) {
+  "mcl_sdk/browser/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// ../browser/dist/render/adapter/types.js
+// mcl_sdk/browser/dist/render/adapter/types.js
 var require_types2 = __commonJS({
-  "../browser/dist/render/adapter/types.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// ../browser/dist/render/adapter/nativeSurface.js
+// mcl_sdk/browser/dist/render/adapter/nativeSurface.js
 var require_nativeSurface = __commonJS({
-  "../browser/dist/render/adapter/nativeSurface.js"(exports2) {
+  "mcl_sdk/browser/dist/render/adapter/nativeSurface.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.RecordingNativeSurface = void 0;
@@ -95625,9 +98509,9 @@ var require_nativeSurface = __commonJS({
   }
 });
 
-// ../browser/dist/devtools/DebugPanel.js
+// mcl_sdk/browser/dist/devtools/DebugPanel.js
 var require_DebugPanel = __commonJS({
-  "../browser/dist/devtools/DebugPanel.js"(exports2) {
+  "mcl_sdk/browser/dist/devtools/DebugPanel.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DebugPanel = void 0;
@@ -95716,9 +98600,9 @@ var require_DebugPanel = __commonJS({
   }
 });
 
-// ../browser/dist/devtools/DiffViewer.js
+// mcl_sdk/browser/dist/devtools/DiffViewer.js
 var require_DiffViewer = __commonJS({
-  "../browser/dist/devtools/DiffViewer.js"(exports2) {
+  "mcl_sdk/browser/dist/devtools/DiffViewer.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DiffViewer = void 0;
@@ -95784,7 +98668,7 @@ var require_DiffViewer = __commonJS({
   }
 });
 
-// ../browser/dist/index.js
+// mcl_sdk/browser/dist/index.js
 var __createBinding = exports && exports.__createBinding || (Object.create ? function(o, m2, k, k2) {
   if (k2 === void 0) k2 = k;
   var desc = Object.getOwnPropertyDescriptor(m2, k);
@@ -95802,7 +98686,7 @@ var __exportStar = exports && exports.__exportStar || function(m2, exports2) {
   for (var p in m2) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports2, p)) __createBinding(exports2, m2, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.BrowserRenderSDK = exports.serializeStableViewToMcl = exports.createRendererAdapter = exports.NativeRendererAdapter = exports.CanvasRendererAdapter = void 0;
+exports.BrowserRenderSDK = exports.pyRepr = exports.pyStr = exports.pyTruthy = exports.deepEqual = exports.LocalSelf = exports.FlowInterpreter = exports.serializeStableViewToMcl = exports.createRendererAdapter = exports.NativeRendererAdapter = exports.CanvasRendererAdapter = void 0;
 var ViewStateStore_1 = require_ViewStateStore();
 var perf_1 = require_perf();
 var ViewExportSerializer_1 = require_ViewExportSerializer();
@@ -95818,6 +98702,8 @@ var FallbackRenderManager_1 = require_FallbackRenderManager();
 var BrowserContractLoader_1 = require_BrowserContractLoader();
 var internalLink_1 = require_internalLink();
 var MCLCompileFacade_1 = require_MCLCompileFacade();
+var LocalInvoker_1 = require_LocalInvoker();
+var FlowInterpreter_1 = require_FlowInterpreter();
 __exportStar(require_types(), exports);
 __exportStar(require_componentContract_generated(), exports);
 __exportStar(require_types2(), exports);
@@ -95846,6 +98732,26 @@ Object.defineProperty(exports, "serializeStableViewToMcl", { enumerable: true, g
 } });
 __exportStar(require_DebugPanel(), exports);
 __exportStar(require_DiffViewer(), exports);
+__exportStar(require_LocalInvoker(), exports);
+var FlowInterpreter_2 = require_FlowInterpreter();
+Object.defineProperty(exports, "FlowInterpreter", { enumerable: true, get: function() {
+  return FlowInterpreter_2.FlowInterpreter;
+} });
+Object.defineProperty(exports, "LocalSelf", { enumerable: true, get: function() {
+  return FlowInterpreter_2.LocalSelf;
+} });
+Object.defineProperty(exports, "deepEqual", { enumerable: true, get: function() {
+  return FlowInterpreter_2.deepEqual;
+} });
+Object.defineProperty(exports, "pyTruthy", { enumerable: true, get: function() {
+  return FlowInterpreter_2.pyTruthy;
+} });
+Object.defineProperty(exports, "pyStr", { enumerable: true, get: function() {
+  return FlowInterpreter_2.pyStr;
+} });
+Object.defineProperty(exports, "pyRepr", { enumerable: true, get: function() {
+  return FlowInterpreter_2.pyRepr;
+} });
 var BrowserRenderSDK = class {
   constructor(config) {
     this.currentPageNamespace = "";
@@ -95863,6 +98769,11 @@ var BrowserRenderSDK = class {
     this.traceList = [];
     this.latestRenderPatchList = [];
     this.componentContextMap = {};
+    this.viewExportDirty = true;
+    this.viewExportRevision = -1;
+    this.viewExportMutationVersion = -1;
+    this.viewExportTree = null;
+    this.prunedInstanceKeys = null;
     this.instanceComponentMap = {};
     this.componentLockMap = /* @__PURE__ */ new Map();
     this.actionSequence = 0;
@@ -95871,6 +98782,16 @@ var BrowserRenderSDK = class {
     this.surfaceActive = true;
     this.documentHidden = false;
     this.serverDataKeys = /* @__PURE__ */ new Set();
+    this.localInvoker = null;
+    this.stateOwnership = {};
+    this.localExecutionStats = {
+      executed: 0,
+      fallback: 0,
+      notLocal: 0,
+      patchBytes: 0,
+      lastDurationMs: 0,
+      fallbackReasons: {}
+    };
     this.renderRevision = 0;
     this.renderPending = false;
     this.renderFrameHandle = null;
@@ -95947,9 +98868,39 @@ var BrowserRenderSDK = class {
     this.currentVirtualTree = null;
     this.componentContextMap = {};
     this.currentViewExport = void 0;
+    this.viewExportDirty = true;
+    this.viewExportRevision = -1;
+    this.viewExportMutationVersion = -1;
+    this.viewExportTree = null;
+    this.prunedInstanceKeys = null;
     this.instanceComponentMap = {};
     this.componentLockMap.clear();
     this.viewStateStore.initialize(this.config.contractVersion, input.initialStateData ?? {});
+    this.localInvoker = this.config.localExecution === "off" ? null : (0, LocalInvoker_1.createLocalInvoker)({
+      flowIrVersion: input.flowIrVersion,
+      localMethods: input.localMethods,
+      stateOwnership: input.stateOwnership,
+      // `self.get_view_component(id)` reads the live tree. The provider is
+      // lazy: the export is only built when a local method actually asks
+      // for a handle, so a page with no component reads pays nothing.
+      components: {
+        get: (componentId) => this.getViewComponent(componentId)
+      }
+    });
+    this.stateOwnership = {
+      ...input.stateOwnership ?? {}
+    };
+    this.renderKernel.setStateOwnership(this.stateOwnership);
+    this.renderKernel.setEventArgumentMode(this.config.eventArguments);
+    this.renderKernel.setMethodInputs(input.methodInputs);
+    this.localExecutionStats = {
+      executed: 0,
+      fallback: 0,
+      notLocal: 0,
+      patchBytes: 0,
+      lastDurationMs: 0,
+      fallbackReasons: {}
+    };
     this.currentPageNamespace = input.pageNamespace ?? "";
     this.currentStyleText = input.styleText ?? "";
     const { irTree, diagnostics } = await this.compileFacade.compile(input.mclSourceText);
@@ -95971,6 +98922,7 @@ var BrowserRenderSDK = class {
       this.styleRuntime.applyCompiledStyles(this.container, this.currentPageNamespace, this.currentStyleText);
       this.applyDataPhaseAttributes();
       this.renderNow();
+      this.settleDataPhaseIfRenderedLive();
       this.notifyFirstRender();
     }
     return { _status: "Ideal", diagnostics };
@@ -96005,6 +98957,7 @@ var BrowserRenderSDK = class {
     this.latestRenderPatchList = result.renderPatchList;
     this.refreshDerivedRuntimeView(result.virtualTree);
     this.captureSuccessfulSnapshot();
+    this.settleDataPhaseIfRenderedLive();
     this.notifyFirstRender();
   }
   /** Start or end the first-load data phase that drives automatic skeletons. */
@@ -96049,6 +99002,28 @@ var BrowserRenderSDK = class {
     if (render) {
       this.requestRender();
     }
+  }
+  /**
+   * End the data phase without rendering when the placeholder pass produced no
+   * placeholders at all.
+   *
+   * Turning skeleton mode off changes the render signature, so ending the phase
+   * always forced a full second render — even for pages whose data arrived with
+   * the source and whose first paint already was the live tree. When the
+   * placeholder pass emitted zero nodes the live tree is already on screen, so
+   * the second render can only reproduce it.
+   */
+  settleDataPhaseIfRenderedLive() {
+    if (this.dataPhase !== "loading") {
+      return;
+    }
+    if (this.renderKernel.getLastSkeletonNodeCount() > 0) {
+      return;
+    }
+    this.clearSkeletonTimeout();
+    this.dataPhase = "ready";
+    this.renderKernel.setSkeletonMode(false);
+    this.applyDataPhaseAttributes();
   }
   clearSkeletonTimeout() {
     if (this.skeletonTimeoutHandle !== null) {
@@ -96292,8 +99267,231 @@ var BrowserRenderSDK = class {
     this.container.style.overflowX = viewport.allowInternalScroll ? "auto" : "hidden";
     this.container.style.overflowY = viewport.allowInternalScroll ? "auto" : "hidden";
   }
+  /**
+   * Page state a stateless host must send on the next invoke: every root the
+   * server is allowed to see (`shared` + `server`).  `client` roots stay in the
+   * browser.  With an artifact that predates ownership analysis this returns
+   * the whole state, matching the legacy full-upload behaviour.
+   */
+  getSyncState() {
+    const state = this.viewStateStore.getState();
+    if (Object.keys(this.stateOwnership).length === 0) {
+      return { ...state };
+    }
+    const next = {};
+    for (const [root, value] of Object.entries(state)) {
+      if (this.stateOwnership[root] === "client")
+        continue;
+      next[root] = value;
+    }
+    return next;
+  }
+  /**
+   * Full live page state, including `client` roots.  Hosts use this for local
+   * persistence (startup cache / retained pages); it must never be sent to a
+   * stateless cloud invoke — use `getSyncState()` for that.
+   */
+  getPageState() {
+    return { ...this.viewStateStore.getState() };
+  }
+  /** Snapshot the shared roots before a cloud dispatch (write-after baseline). */
+  captureSharedRoots() {
+    const state = this.viewStateStore.getState();
+    const snapshot = {};
+    for (const [root, owner] of Object.entries(this.stateOwnership)) {
+      if (owner !== "shared" || !Object.prototype.hasOwnProperty.call(state, root))
+        continue;
+      const value = state[root];
+      snapshot[root] = value === void 0 ? void 0 : JSON.parse(JSON.stringify(value));
+    }
+    return snapshot;
+  }
+  /**
+   * `shared` roots written locally while a cloud call was in flight win over
+   * the older server patch (design §6.2).  Dropping them from the patch keeps
+   * both the rendered state and the host shadow on the newer local intent.
+   */
+  reconcileSharedRoots(patch, removedKeys, baseline) {
+    const nextPatch = { ...patch };
+    const removed = new Set(removedKeys);
+    const current = this.viewStateStore.getState();
+    const localWon = (root) => this.stateOwnership[root] === "shared" && Object.prototype.hasOwnProperty.call(baseline, root) && !(0, FlowInterpreter_1.deepEqual)(current[root], baseline[root]);
+    for (const root of Object.keys(nextPatch)) {
+      if (localWon(root))
+        delete nextPatch[root];
+    }
+    for (const root of Array.from(removed)) {
+      if (localWon(root))
+        removed.delete(root);
+    }
+    return { patch: nextPatch, removedKeys: Array.from(removed) };
+  }
+  /**
+   * Publish the host-visible half of a local patch.  Hosts mirror page state
+   * for stateless invokes; without this the next service call would send the
+   * value from before the local write (the `dispatch_selected: []` bug).
+   */
+  emitLocalStatePatch(result) {
+    const handler = this.config.onLocalStatePatch;
+    if (!handler)
+      return;
+    const patch = {};
+    const ownership = {};
+    for (const [root, value] of Object.entries(result.stateUpdate ?? {})) {
+      if (this.stateOwnership[root] !== "shared")
+        continue;
+      patch[root] = value;
+      ownership[root] = "shared";
+    }
+    const removedKeys = (result.stateRemovedKeys ?? []).filter((root) => {
+      if (this.stateOwnership[root] !== "shared")
+        return false;
+      ownership[root] = "shared";
+      return true;
+    });
+    if (Object.keys(patch).length === 0 && removedKeys.length === 0)
+      return;
+    try {
+      handler({
+        method: result.method,
+        purity: result.purity,
+        patch,
+        removedKeys,
+        ownership
+      });
+    } catch {
+    }
+  }
+  /**
+   * Try the browser-local path for a pure view method.  Returns null when the
+   * caller should continue to the existing cloud path (not eligible or any
+   * failure, which is a transparent fallback).
+   */
+  tryLocalAction(action, requestId) {
+    const invoker = this.localInvoker;
+    if (!invoker)
+      return null;
+    if (action.componentId === "__page_init__" || action.eventName === "init")
+      return null;
+    const shouldLock = this.shouldLockComponentAction(action.componentId);
+    if (shouldLock && this.componentLockMap.has(action.componentId))
+      return null;
+    const route = { path: this.routePath, query: this.routeQuery };
+    const bridge = this.config.bridgeExecution ? this.config.mcsBridge : void 0;
+    const outcome = invoker.tryInvoke(action, this.viewStateStore.getState(), route, bridge ? [] : void 0);
+    if (outcome.eligible && "pending" in outcome && bridge) {
+      return this.completeBridgedAction(action, requestId, outcome, [], route, bridge);
+    }
+    return this.applyLocalOutcome(outcome, action, requestId);
+  }
+  /**
+   * Resolve the `mcs.*` calls a bridged method asks for, then replay it.
+   * `LocalSelf` is a draft, so every attempt starts from the same page state;
+   * the memo is what makes the replay converge.
+   */
+  async completeBridgedAction(action, requestId, outcome, memo, route, bridge) {
+    const invoker = this.localInvoker;
+    if (!invoker)
+      return null;
+    for (let attempt = 0; attempt < 6 && "pending" in outcome; attempt += 1) {
+      const pending = outcome.pending;
+      let response = null;
+      try {
+        response = await bridge({
+          method: pending.method,
+          args: pending.args,
+          kwargs: pending.kwargs,
+          route: this.routePath
+        });
+      } catch (error) {
+        response = {
+          error: {
+            code: "LOCAL_BRIDGE_FAILED",
+            message: error instanceof Error ? error.message : String(error)
+          }
+        };
+      }
+      if (!response || response.error) {
+        const reason = response?.error?.code ?? "LOCAL_BRIDGE_FAILED";
+        this.localExecutionStats.fallback += 1;
+        this.localExecutionStats.fallbackReasons[reason] = (this.localExecutionStats.fallbackReasons[reason] ?? 0) + 1;
+        perf_1.mclPerf.increment("local.fallback");
+        this.pushDiagnostic({
+          severity: "Information",
+          code: "LOCAL_FALLBACK",
+          message: `${reason}: ${response?.error?.message ?? "remote call failed"}`
+        });
+        return null;
+      }
+      memo.push({
+        method: pending.method,
+        args: pending.args,
+        kwargs: pending.kwargs,
+        returnData: response.returnData
+      });
+      outcome = invoker.tryInvoke(action, this.viewStateStore.getState(), route, memo);
+    }
+    if (outcome.eligible && "pending" in outcome) {
+      this.localExecutionStats.fallback += 1;
+      this.localExecutionStats.fallbackReasons.LOCAL_BRIDGE_ATTEMPTS = (this.localExecutionStats.fallbackReasons.LOCAL_BRIDGE_ATTEMPTS ?? 0) + 1;
+      return null;
+    }
+    return this.applyLocalOutcome(outcome, action, requestId);
+  }
+  /** Apply a finished local outcome (pure view, navigate or bridged replay). */
+  applyLocalOutcome(outcome, action, requestId) {
+    const invoker = this.localInvoker;
+    if (!invoker || !outcome.eligible) {
+      this.localExecutionStats.notLocal += 1;
+      return null;
+    }
+    if ("pending" in outcome)
+      return null;
+    if (!outcome.ok) {
+      this.localExecutionStats.fallback += 1;
+      this.localExecutionStats.fallbackReasons[outcome.reason] = (this.localExecutionStats.fallbackReasons[outcome.reason] ?? 0) + 1;
+      perf_1.mclPerf.increment("local.fallback");
+      this.pushDiagnostic({
+        severity: "Information",
+        code: "LOCAL_FALLBACK",
+        message: `${outcome.reason}: ${outcome.message}`
+      });
+      return null;
+    }
+    const result = outcome.result;
+    const actions = this.viewStateStore.applyStatePatch(result.stateUpdate ?? {}, result.stateRemovedKeys ?? [], "\u811A\u672C\u65B9\u6CD5", requestId, action.componentId);
+    this.maybeBumpViewEpoch(actions);
+    const invalidatedBindingIdList = this.resolveInvalidatedBindings(actions);
+    if (result.navigationActions?.length) {
+      this.dispatchNavigation(result.navigationActions);
+    }
+    this.fallbackManager.transitionTo("Ideal");
+    this.requestRender();
+    this.recordTrace({
+      requestId,
+      eventActionSummary: action,
+      stateChangeActionList: actions,
+      invalidatedBindingIdList,
+      serviceCallSummary: { local: true, method: result.method, purity: result.purity },
+      finalUiState: "Ideal"
+    });
+    this.localExecutionStats.executed += 1;
+    const patchBytes = JSON.stringify(result.stateUpdate ?? {}).length;
+    this.localExecutionStats.patchBytes += patchBytes;
+    this.localExecutionStats.lastDurationMs = outcome.durationMs;
+    perf_1.mclPerf.increment("local.execute");
+    perf_1.mclPerf.increment("local.patchBytes", patchBytes);
+    perf_1.mclPerf.record("local.duration", outcome.durationMs);
+    this.flushRenderNow();
+    this.emitLocalStatePatch(result);
+    return result.stateUpdate ?? {};
+  }
   async triggerAction(action) {
     const requestId = this.nextRequestId();
+    const localOutcome = this.tryLocalAction(action, requestId);
+    const localResult = localOutcome instanceof Promise ? await localOutcome : localOutcome;
+    if (localResult)
+      return localResult;
     const settlesDataPhase = action.componentId === "__page_init__";
     const shouldLock = this.shouldLockComponentAction(action.componentId);
     if (shouldLock && this.componentLockMap.has(action.componentId)) {
@@ -96339,6 +99537,7 @@ var BrowserRenderSDK = class {
         this.viewStateStore.updateState(optimisticState, "\u7528\u6237\u8F93\u5165", requestId, action.componentId, "low");
         this.requestRender(false);
       }
+      const sharedBaseline = this.captureSharedRoots();
       const result = await this.eventBridge.triggerAction(action.componentId, action.eventName, serviceParameters, componentContextMap, requestId, action.originatedFromUserGesture === true, onInterimState);
       if (result.isSuccess) {
         if (result.route && normalizeRoutePath(result.route) !== normalizeRoutePath(this.routePath)) {
@@ -96362,6 +99561,9 @@ var BrowserRenderSDK = class {
           this.rollbackOptimisticIfUnchanged(optimisticState, optimisticPreviousState, result.requestId, action.componentId);
           return result.stateUpdate ?? {};
         }
+        const reconciled = this.reconcileSharedRoots(result.stateUpdate ?? {}, result.stateRemovedKeys ?? [], sharedBaseline);
+        result.stateUpdate = reconciled.patch;
+        result.stateRemovedKeys = reconciled.removedKeys;
         const actions = result.stateUpdate ? this.enableStatePatches ? this.viewStateStore.applyStatePatch(result.stateUpdate, result.stateRemovedKeys ?? [], "\u670D\u52A1\u56DE\u5199", result.requestId, action.componentId) : result.streamed ? this.viewStateStore.replacePageState(result.stateUpdate, "\u670D\u52A1\u56DE\u5199", result.requestId, action.componentId) : this.viewStateStore.updateState(result.stateUpdate, "\u670D\u52A1\u56DE\u5199", result.requestId, action.componentId, "medium") : [];
         this.maybeBumpViewEpoch(actions);
         this.updateAppliedDataVersion(result.dataVersion);
@@ -96512,8 +99714,8 @@ var BrowserRenderSDK = class {
       irTree: this.currentIrTree,
       pollRuntimeMap: this.pollManager.getStateMap(),
       lastSuccessfulSnapshot: this.fallbackManager.getFallbackSnapshot(),
-      componentContextMap: this.buildComponentContextMap(),
-      viewExport: this.currentViewExport,
+      componentContextMap: this.componentContextMap,
+      viewExport: this.ensureViewExport(),
       renderHostSnapshot: this.getHostSnapshot()
     };
   }
@@ -96527,7 +99729,7 @@ var BrowserRenderSDK = class {
     let latest;
     while (Date.now() - startedAt <= timeoutMs) {
       this.flushRenderNow();
-      latest = this.currentViewExport;
+      latest = this.ensureViewExport();
       const busy = this.componentLockMap.size > 0 || this.pollManager.hasInFlightRequest() || this.dataPhase === "loading";
       const hostReady = !this.iframeRenderHost || this.getHostSnapshot()?.state === "ready";
       const signature = latest ? `${this.viewStateStore.getMutationVersion()}:${this.renderRevision}` : "";
@@ -96546,7 +99748,7 @@ var BrowserRenderSDK = class {
       }
       await new Promise((resolve) => setTimeout(resolve, sampleMs));
     }
-    latest = this.currentViewExport ?? {
+    latest = this.ensureViewExport() ?? {
       status: "Error",
       snapshot_id: this.viewStateStore.getSnapshotId(),
       stripped_fields: ["class"],
@@ -96592,10 +99794,25 @@ var BrowserRenderSDK = class {
     return this.renderKernel.getAdapterDebugSnapshot();
   }
   getViewComponent(componentId) {
+    this.buildComponentContextMap();
     return this.componentContextMap[componentId] ?? null;
+  }
+  /**
+   * The rendered component map (built lazily). Hosts use it to answer "does
+   * this page hold unsubmitted input?" before discarding a retained page.
+   */
+  getComponentContextMap() {
+    return this.buildComponentContextMap();
   }
   getDiagnosticsList() {
     return this.diagnosticsList;
+  }
+  /** Local-execution counters for DevTools / mcl.perf observability. */
+  getLocalExecutionStats() {
+    return {
+      ...this.localExecutionStats,
+      fallbackReasons: { ...this.localExecutionStats.fallbackReasons }
+    };
   }
   destroy() {
     this.actionSequence += 1;
@@ -96623,6 +99840,11 @@ var BrowserRenderSDK = class {
     this.currentVirtualTree = null;
     this.componentContextMap = {};
     this.currentViewExport = void 0;
+    this.viewExportDirty = true;
+    this.viewExportRevision = -1;
+    this.viewExportMutationVersion = -1;
+    this.viewExportTree = null;
+    this.prunedInstanceKeys = null;
     this.instanceComponentMap = {};
     this.componentLockMap.clear();
     this.renderHostSnapshot = null;
@@ -96735,6 +99957,7 @@ var BrowserRenderSDK = class {
     });
   }
   shouldLockComponentAction(componentInstanceKey) {
+    this.buildComponentContextMap();
     const component = this.instanceComponentMap[componentInstanceKey];
     return (component?.renderRole ?? component?.componentName) === "button";
   }
@@ -96759,9 +99982,28 @@ var BrowserRenderSDK = class {
     }, "\u811A\u672C\u65B9\u6CD5", requestId, "medium");
     this.requestRender(false);
   }
+  /**
+   * Build the Agent-facing component context map and view export.
+   *
+   * Expensive (a full tree walk plus per-node props sanitizing), so it is only
+   * built when a reader asks for it and the cached result is reused until the
+   * rendered tree or the page state actually changes.
+   */
   buildComponentContextMap() {
-    if (!this.currentVirtualTree) {
+    const mutationVersion = this.viewStateStore.getMutationVersion();
+    const isCurrent = !this.viewExportDirty && this.viewExportRevision === this.renderRevision && this.viewExportMutationVersion === mutationVersion;
+    if (isCurrent && this.currentViewExport) {
+      return this.componentContextMap;
+    }
+    this.viewExportDirty = false;
+    this.viewExportRevision = this.renderRevision;
+    this.viewExportMutationVersion = mutationVersion;
+    const virtualTree = this.currentVirtualTree;
+    if (!virtualTree) {
       this.componentContextMap = {};
+      this.instanceComponentMap = {};
+      this.viewExportTree = null;
+      this.prunedInstanceKeys = null;
       this.currentViewExport = {
         status: this.fallbackManager.getCurrentState() === "Error" ? "Error" : "Partial",
         snapshot_id: this.viewStateStore.getSnapshotId(),
@@ -96771,24 +100013,42 @@ var BrowserRenderSDK = class {
       };
       return this.componentContextMap;
     }
-    const nextMap = {};
-    const nextInstanceMap = {};
-    const viewTree = this.buildViewExportNode(this.currentVirtualTree, nextMap, nextInstanceMap);
-    this.viewStateStore.pruneComponentState(Object.keys(nextInstanceMap));
-    this.componentContextMap = nextMap;
-    this.instanceComponentMap = nextInstanceMap;
+    if (this.viewExportTree !== virtualTree) {
+      const nextMap = {};
+      const nextInstanceMap = {};
+      this.viewExportTree = virtualTree;
+      const viewTree = perf_1.mclPerf.measure("view.export", () => this.buildViewExportNode(virtualTree, nextMap, nextInstanceMap));
+      const instanceKeys = Object.keys(nextInstanceMap);
+      const pruneSignature = instanceKeys.length > 0 ? instanceKeys.join("|") : "";
+      if (this.prunedInstanceKeys !== pruneSignature) {
+        this.prunedInstanceKeys = pruneSignature;
+        this.viewStateStore.pruneComponentState(instanceKeys);
+      }
+      this.componentContextMap = nextMap;
+      this.instanceComponentMap = nextInstanceMap;
+      this.currentViewExport = {
+        status: this.fallbackManager.getCurrentState() === "Error" ? "Error" : this.fallbackManager.getCurrentState() === "Partial" ? "Partial" : "Ideal",
+        snapshot_id: this.viewStateStore.getSnapshotId(),
+        stripped_fields: ["class"],
+        view_tree: viewTree,
+        component_context_map: nextMap
+      };
+      return this.componentContextMap;
+    }
     this.currentViewExport = {
-      status: this.fallbackManager.getCurrentState() === "Error" ? "Error" : this.fallbackManager.getCurrentState() === "Partial" ? "Partial" : "Ideal",
-      snapshot_id: this.viewStateStore.getSnapshotId(),
-      stripped_fields: ["class"],
-      view_tree: viewTree,
-      component_context_map: nextMap
+      ...this.currentViewExport,
+      snapshot_id: this.viewStateStore.getSnapshotId()
     };
     return this.componentContextMap;
   }
   refreshDerivedRuntimeView(virtualTree) {
     this.currentVirtualTree = virtualTree;
+    this.viewExportDirty = true;
+  }
+  /** Build the export if a reader needs it and return the current snapshot. */
+  ensureViewExport() {
     this.buildComponentContextMap();
+    return this.currentViewExport;
   }
   buildViewExportNode(node, componentMap, instanceMap) {
     if (node === null || node === void 0) {
@@ -96965,7 +100225,6 @@ echarts/dist/echarts.js:
   * https://github.com/ecomfe/zrender/blob/master/LICENSE.txt
   *)
 */
-
     })(rendererModule, rendererModule.exports, require)
     const BrowserRenderSDK = rendererModule.exports.BrowserRenderSDK
 
@@ -97032,10 +100291,51 @@ const zh = {
   moreActions: '更多操作',
   back: '返回列表',
   chooseTitle: '选择云端 Space',
+  createSpace: '新建 Space',
+  createBlank: '空白 Space',
+  createFromTemplate: '从模板创建',
+  createSpaceTitle: '创建云端 Space',
+  createSpaceName: 'Space 名称',
+  createSpaceDescription: '描述（可选）',
+  createSpaceAction: '创建 Space',
+  creatingSpace: '正在创建…',
+  cancel: '取消',
+  selectTemplate: '选择模板',
+  noTemplates: '暂无可用模板，将使用空白 Space。',
+  loadingTemplates: '正在加载模板…',
+  templatesFailed: '模板加载失败，请重试。',
+  entitlement: '服务权益',
+  spacesUsed: 'Space 使用量',
+  upgradeService: '开通增值服务',
+  quotaFull: 'Space 额度已用完，请删除 Space 或开通增值服务。',
+  quotaDetails: 'Space 额度已满（{used}/{limit}），请删除 Space 或开通增值服务。',
+  downgradeNotice: '当前 Space 套餐最多保留 {count} 个可写 Space，超出部分已设为只读；请查看套餐或管理现有 Space。',
+  quotaPreflightFailed: '无法读取 Space 权益，创建前请刷新列表。',
+  createSuccess: 'Space 创建成功。',
+  createFailed: '创建 Space 失败',
+  requiredName: '请输入 Space 名称。',
+  blankDescription: '从空白 Space 开始搭建自己的工作空间。',
+  templateDescription: '使用预置模板创建，可立即开始。',
+  unknownTier: '云端 Space',
+  tierFree: '免费版',
+  tierPlus: 'Plus',
+  tierMax: 'Max',
+  termsConsent: '我已阅读并同意《服务条款》和《隐私政策》',
+  consentLead: '我已阅读并同意',
+  termsLabel: '《服务条款》',
+  consentJoiner: '和',
+  privacyLabel: '《隐私政策》',
+  err_QUOTA_EXHAUSTED: 'Space 额度已用完，请删除现有 Space 或开通增值服务。',
+  err_INVALID_REQUEST: '请求的模板不可用，请刷新模板列表后重试。',
+  err_INVALID_NAME: 'Space 名称无效，请检查后重试。',
+  templateLoadFailed: '无法加载模板，请检查网络后重试。',
+  retrySameCreate: '安全重试',
+  createOutcomeUnknown: '请求结果尚未确认，安全重试会使用同一个幂等键；请勿重新填写后重复创建。',
+  openPricing: '查看套餐与权益',
   loading: '加载中…',
   loadingSpaces: '正在加载云端 Space…',
   emptySpaces: '云端还没有 Space。',
-  emptyHint: '在 Mesocosm 中创建一个 Space 后再回来。',
+  emptyHint: '现在可以直接在此创建空白 Space，或从模板开始。',
   openMesocosm: '在 Mesocosm 中打开',
   loadSpacesFailed: '加载云端 Space 失败',
   loginTitle: '登录 Mesocosm',
@@ -97044,6 +100344,11 @@ const zh = {
   loginHint: '账号凭据只发送给本机 DSH 宿主保存，不会保存在浏览器里。',
   modeLogin: '登录',
   modeRegister: '注册',
+  authEyebrow: 'MESOCOSM ACCOUNT',
+  authSubLogin: '登录后继续访问你的云端 Space。',
+  authSubRegister: '创建账号，开始使用 Mesocosm 云端服务。',
+  authSubReset: '输入邮箱，我们会向你发送重置密码的验证码。',
+  registerConsentRequired: '请先阅读并同意服务条款与隐私政策。',
   email: '邮箱',
   password: '密码',
   newPassword: '新密码',
@@ -97118,6 +100423,22 @@ const zh = {
   agentPreset: 'Preset',
   agentPermissions: '本地权限',
   agentLastHeartbeat: '最后心跳',
+  metricsShow: '性能信息',
+  metricsHide: '隐藏性能信息',
+  metricsTitle: '性能',
+  metricsSummary: '{pages} 次打开 · {invokes} 次调用 · 上行 {up} / 下行 {down}',
+  metricsLocal: '本地执行',
+  metricsRemote: '远程执行',
+  metricsRefresh: '刷新',
+  metricsEmpty: '还没有调用记录。',
+  metricsRequests: '{n} 请求',
+  metricsInvokeHead: '最近调用',
+  metricsPageHead: '页面打开',
+  metricsUp: '上行',
+  metricsDown: '下行',
+  metricsCached: '缓存命中',
+  draftKept: '已保留未提交的输入，返回该页面可继续编辑。',
+  draftDiscard: '当前页面有未提交的输入，继续后将丢失。确定继续？',
 }
 
 const en = {
@@ -97132,10 +100453,51 @@ const en = {
   moreActions: 'More actions',
   back: 'Back to list',
   chooseTitle: 'Choose a cloud Space',
+  createSpace: 'New Space',
+  createBlank: 'Blank Space',
+  createFromTemplate: 'From template',
+  createSpaceTitle: 'Create a cloud Space',
+  createSpaceName: 'Space name',
+  createSpaceDescription: 'Description (optional)',
+  createSpaceAction: 'Create Space',
+  creatingSpace: 'Creating…',
+  cancel: 'Cancel',
+  selectTemplate: 'Choose a template',
+  noTemplates: 'No templates available. A blank Space will be created.',
+  loadingTemplates: 'Loading templates…',
+  templatesFailed: 'Could not load templates. Try again.',
+  entitlement: 'Service entitlement',
+  spacesUsed: 'Spaces used',
+  upgradeService: 'Upgrade service',
+  quotaFull: 'Your Space quota is full. Delete a Space or upgrade your service.',
+  quotaDetails: 'Your Space quota is full ({used}/{limit}). Delete a Space or upgrade your service.',
+  downgradeNotice: 'Your current Space plan keeps {count} Space(s) writable; excess Spaces are read-only. Review your plan or manage existing Spaces.',
+  quotaPreflightFailed: 'Could not read Space entitlements. Refresh the list before creating.',
+  createSuccess: 'Space created.',
+  createFailed: 'Could not create Space',
+  requiredName: 'Enter a Space name.',
+  blankDescription: 'Start with a blank Space and shape your own workspace.',
+  templateDescription: 'Start quickly with a ready-to-use template.',
+  unknownTier: 'Cloud Space',
+  tierFree: 'Free',
+  tierPlus: 'Plus',
+  tierMax: 'Max',
+  termsConsent: 'I agree to the Terms of Service and Privacy Policy',
+  consentLead: 'I have read and agree to the',
+  termsLabel: 'Terms of Service',
+  consentJoiner: 'and',
+  privacyLabel: 'Privacy Policy',
+  err_QUOTA_EXHAUSTED: 'Your Space quota is full. Delete an existing Space or upgrade your service.',
+  err_INVALID_REQUEST: 'This template is unavailable. Refresh the template list and try again.',
+  err_INVALID_NAME: 'The Space name is invalid. Check it and try again.',
+  templateLoadFailed: 'Could not load templates. Check your connection and try again.',
+  retrySameCreate: 'Retry safely',
+  createOutcomeUnknown: 'The result is not confirmed. A safe retry reuses the same idempotency key; do not start a new request.',
+  openPricing: 'View plans and entitlements',
   loading: 'Loading…',
   loadingSpaces: 'Loading cloud Spaces…',
   emptySpaces: 'No cloud Spaces yet.',
-  emptyHint: 'Create one in Mesocosm and come back.',
+  emptyHint: 'Create a blank Space here or start from a template.',
   openMesocosm: 'Open in Mesocosm',
   loadSpacesFailed: 'Could not load cloud Spaces',
   loginTitle: 'Sign in to Mesocosm',
@@ -97144,6 +100506,11 @@ const en = {
   loginHint: 'Credentials are sent only to this local DSH Host and are not stored in the browser.',
   modeLogin: 'Sign in',
   modeRegister: 'Register',
+  authEyebrow: 'MESOCOSM ACCOUNT',
+  authSubLogin: 'Sign in to continue to your cloud Spaces.',
+  authSubRegister: 'Create an account to start using Mesocosm cloud services.',
+  authSubReset: 'Enter your email and we will send a password reset code.',
+  registerConsentRequired: 'Accept the Terms of Service and Privacy Policy to continue.',
   email: 'Email',
   password: 'Password',
   newPassword: 'New password',
@@ -97218,6 +100585,22 @@ const en = {
   agentPreset: 'Preset',
   agentPermissions: 'Local permissions',
   agentLastHeartbeat: 'Last heartbeat',
+  metricsShow: 'Performance',
+  metricsHide: 'Hide performance',
+  metricsTitle: 'Performance',
+  metricsSummary: '{pages} opens · {invokes} calls · {up} up / {down} down',
+  metricsLocal: 'Local',
+  metricsRemote: 'Remote',
+  metricsRefresh: 'Refresh',
+  metricsEmpty: 'No calls recorded yet.',
+  metricsRequests: '{n} requests',
+  metricsInvokeHead: 'Recent calls',
+  metricsPageHead: 'Page opens',
+  metricsUp: 'up',
+  metricsDown: 'down',
+  metricsCached: 'cache hit',
+  draftKept: 'Unsubmitted input is kept; return to this page to continue.',
+  draftDiscard: 'This page has unsubmitted input. Continue and it will be lost?',
 }
 
 function prefersChinese() {
@@ -97296,6 +100679,23 @@ function authErrorText(error, t, fallbackKey = 'loginFailed') {
   return t(fallbackKey)
 }
 
+function spaceErrorText(error, t, fallbackKey = 'createFailed') {
+  const code = error && typeof error === 'object' && typeof error.code === 'string' ? error.code : ''
+  if (code === 'QUOTA_EXHAUSTED') {
+    const details = isRecord(error.details) ? error.details : {}
+    const limit = Number(details.limit)
+    const used = Number(details.used)
+    if (Number.isFinite(limit) && Number.isFinite(used)) {
+      return t('quotaDetails').replace('{used}', String(used)).replace('{limit}', String(limit))
+    }
+  }
+  const known = code ? t(`err_${code}`) : ''
+  if (known && known !== `err_${code}`) return known
+  if (code === 'QUOTA_EXHAUSTED' || error?.status === 409) return t('err_QUOTA_EXHAUSTED')
+  if (error && typeof error.message === 'string' && error.message) return error.message
+  return t(fallbackKey)
+}
+
 /* ------------------------------------------------------------------ */
 /* Selection persistence (space id and name only; never credentials). */
 /* ------------------------------------------------------------------ */
@@ -97370,15 +100770,18 @@ function clearTabSelection(sessionId, tabId) {
 /* Host bridge client. No credentials live here.                       */
 /* ------------------------------------------------------------------ */
 
-async function cloudRequest(path, { method = 'GET', body, headers = {}, signal } = {}) {
+async function cloudRequest(path, { method = 'GET', body, headers = {}, signal, measure } = {}) {
   const requestHeaders = { accept: 'application/json', ...headers }
   if (body !== undefined) requestHeaders['content-type'] = 'application/json'
+  const startedAt = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+  const serializedBody = body === undefined ? undefined : JSON.stringify(body)
+  if (measure) measure.bytesUp = serializedBody ? serializedBody.length : 0
   let response
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers: requestHeaders,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: serializedBody,
       signal,
       cache: 'no-store',
     })
@@ -97390,6 +100793,11 @@ async function cloudRequest(path, { method = 'GET', body, headers = {}, signal }
     throw network
   }
   const text = await response.text()
+  if (measure) {
+    measure.bytesDown = text ? text.length : 0
+    const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+    measure.ms = now - startedAt
+  }
   let payload = null
   try {
     payload = text ? JSON.parse(text) : null
@@ -97402,6 +100810,9 @@ async function cloudRequest(path, { method = 'GET', body, headers = {}, signal }
     error.code = payload?.code || ''
     error.retryable = payload?.retryable === true
     error.retryAfter = typeof payload?.retryAfter === 'number' ? payload.retryAfter : null
+    error.details = isRecord(payload?.details) ? payload.details : undefined
+    error.actions = Array.isArray(payload?.actions) ? payload.actions : []
+    error.requestId = typeof payload?.requestId === 'string' ? payload.requestId : ''
     throw error
   }
   return payload ?? {}
@@ -97418,6 +100829,8 @@ function normalizeSpaces(payload) {
       description: typeof item.description === 'string' ? item.description : '',
       status: typeof item.status === 'string' ? item.status : '',
       frozenReason: typeof item.frozen_reason === 'string' ? item.frozen_reason : '',
+      storageBytes: Math.max(0, Number(item.storage_bytes) || 0),
+      dataBytes: Math.max(0, Number(item.data_bytes) || 0),
     }))
 }
 
@@ -97499,6 +100912,219 @@ function resolvePageTarget(currentPath, target) {
     segments.push(part)
   }
   return segments.length ? '/' + segments.join('/') : '/'
+}
+
+/* ------------------------------------------------------------------ */
+/* Page state + component context contract.                            */
+/* Mirrors website/lib/space-state-sync.ts and space-component-       */
+/* context.ts so the panel and the web runtime send the same payload. */
+/* ------------------------------------------------------------------ */
+
+function stateEquals(left, right) {
+  if (left === right) return true
+  if (Array.isArray(left) && Array.isArray(right)) {
+    if (left.length !== right.length) return false
+    for (let index = 0; index < left.length; index += 1) {
+      if (!stateEquals(left[index], right[index])) return false
+    }
+    return true
+  }
+  if (isRecord(left) && isRecord(right)) {
+    const leftKeys = Object.keys(left)
+    const rightKeys = Object.keys(right)
+    if (leftKeys.length !== rightKeys.length) return false
+    for (const key of leftKeys) {
+      if (!Object.prototype.hasOwnProperty.call(right, key)) return false
+      if (!stateEquals(left[key], right[key])) return false
+    }
+    return true
+  }
+  return false
+}
+
+/**
+ * The state a stateless invoke may see: `shared` + `server` roots. `client`
+ * roots never leave the panel. An artifact without ownership analysis keeps
+ * the legacy full-upload behaviour.
+ */
+function filterHostVisibleState(live, ownership) {
+  const state = isRecord(live) ? live : {}
+  if (!isRecord(ownership) || Object.keys(ownership).length === 0) return { ...state }
+  const next = {}
+  for (const [root, value] of Object.entries(state)) {
+    if (ownership[root] === 'client') continue
+    next[root] = value
+  }
+  return next
+}
+
+/** Apply a local `shared`-root patch to the host's mirror. */
+function mergeLocalSharedPatch(shadow, patch, removedKeys, ownership) {
+  const next = isRecord(shadow) ? { ...shadow } : {}
+  for (const [root, value] of Object.entries(isRecord(patch) ? patch : {})) {
+    if (ownership[root] === 'client') continue
+    next[root] = value
+  }
+  for (const root of Array.isArray(removedKeys) ? removedKeys : []) {
+    if (ownership[root] === 'client') continue
+    delete next[root]
+  }
+  return next
+}
+
+/**
+ * §6.2: a `shared` root written locally while the call was in flight is newer
+ * than the response; drop the server's older value for that root only.
+ */
+function reconcileSharedWriteBack(patch, removedKeys, ownership, sentState, liveState) {
+  const nextPatch = { ...(isRecord(patch) ? patch : {}) }
+  const removed = new Set(Array.isArray(removedKeys) ? removedKeys : [])
+  const localWon = root =>
+    ownership[root] === 'shared'
+    && Object.prototype.hasOwnProperty.call(sentState || {}, root)
+    && !stateEquals(liveState ? liveState[root] : undefined, sentState[root])
+  for (const root of Object.keys(nextPatch)) {
+    if (localWon(root)) delete nextPatch[root]
+  }
+  for (const root of Array.from(removed)) {
+    if (localWon(root)) removed.delete(root)
+  }
+  return { patch: nextPatch, removedKeys: Array.from(removed) }
+}
+
+/**
+ * Only the fields the compiled IR cannot reconstruct: a live form value and
+ * the transient button state. `text` is visible content (task bodies, notes)
+ * and is deliberately not uploaded.
+ */
+function compactComponentContext(map) {
+  if (!isRecord(map)) return {}
+  const next = {}
+  for (const [componentId, handle] of Object.entries(map)) {
+    if (!componentId || !isRecord(handle)) continue
+    const entry = {}
+    if (handle.input_context !== undefined) entry.input_context = handle.input_context
+    if (handle.is_disabled === true) entry.is_disabled = true
+    if (handle.is_executing === true) entry.is_executing = true
+    if (typeof handle.last_request_id === 'string' && handle.last_request_id) {
+      entry.last_request_id = handle.last_request_id
+    }
+    if (Object.keys(entry).length > 0) next[componentId] = entry
+  }
+  return next
+}
+
+/**
+ * Does the mounted page hold input the user typed but never submitted?
+ * Retained pages keep those values, so the panel can say so instead of
+ * silently dropping them when the route changes.
+ */
+function pageHasDrafts(sdk) {
+  try {
+    const map = sdk && typeof sdk.getComponentContextMap === 'function'
+      ? sdk.getComponentContextMap()
+      : null
+    if (!isRecord(map)) return false
+    for (const handle of Object.values(map)) {
+      if (!isRecord(handle)) continue
+      const input = handle.input_context
+      if (input === undefined || input === null || input === '') continue
+      const initial = isRecord(handle.attributes) ? handle.attributes.value : undefined
+      if (!stateEquals(input, initial)) return true
+    }
+  } catch {
+    // A draft check must never block navigation.
+  }
+  return false
+}
+
+/** Ask before an action that would destroy a page holding unsubmitted input. */
+function confirmDiscard(sdk, message) {
+  if (!pageHasDrafts(sdk)) return true
+  try {
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      return window.confirm(message)
+    }
+  } catch {
+    // A blocked dialog must not trap the user in the page.
+  }
+  return true
+}
+
+/* ------------------------------------------------------------------ */
+/* Perf counters (T6). The panel shows them in dev mode.               */
+/* ------------------------------------------------------------------ */
+
+const METRICS_LIMIT = 40
+const METRICS_STORAGE_KEY = 'mcl-cloud-space.metrics'
+
+const metricsState = {
+  enabled: false,
+  invokes: [],
+  pages: [],
+  counters: { requests: 0, bytesUp: 0, bytesDown: 0, local: 0, remote: 0 },
+}
+
+function metricsEnabled() {
+  return metricsState.enabled
+}
+
+function setMetricsEnabled(enabled) {
+  metricsState.enabled = Boolean(enabled)
+  try {
+    if (enabled) localStorage.setItem(METRICS_STORAGE_KEY, '1')
+    else localStorage.removeItem(METRICS_STORAGE_KEY)
+  } catch {
+    // Private mode: the in-memory flag still works for this session.
+  }
+}
+
+function restoreMetricsPreference() {
+  try {
+    metricsState.enabled = localStorage.getItem(METRICS_STORAGE_KEY) === '1'
+  } catch {
+    metricsState.enabled = false
+  }
+}
+
+function metricsReset() {
+  metricsState.invokes = []
+  metricsState.pages = []
+  metricsState.counters = { requests: 0, bytesUp: 0, bytesDown: 0, local: 0, remote: 0 }
+}
+
+function metricsRecordInvoke(entry) {
+  metricsState.counters.requests += 1
+  metricsState.counters.bytesUp += entry.bytesUp || 0
+  metricsState.counters.bytesDown += entry.bytesDown || 0
+  if (entry.local) metricsState.counters.local += 1
+  else metricsState.counters.remote += 1
+  if (!metricsEnabled()) return
+  metricsState.invokes.push(entry)
+  if (metricsState.invokes.length > METRICS_LIMIT) metricsState.invokes.shift()
+}
+
+function metricsRecordPage(entry) {
+  if (!metricsEnabled()) return
+  metricsState.pages.push(entry)
+  if (metricsState.pages.length > METRICS_LIMIT) metricsState.pages.shift()
+}
+
+function bytesOf(value) {
+  try {
+    return value === undefined ? 0 : JSON.stringify(value).length
+  } catch {
+    return 0
+  }
+}
+
+function formatBytes(value) {
+  const bytes = Number(value) || 0
+  if (bytes <= 0) return '0 B'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  if (bytes >= 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
 /* ------------------------------------------------------------------ */
@@ -97636,6 +101262,7 @@ function Spinner({ label }) {
 
 function CloudPanel(props) {
   const { useTabInfo, sessionId, t } = props
+  const currentLocale = t('modeLogin') === zh.modeLogin ? 'zh-CN' : 'en-US'
   const tab = typeof useTabInfo === 'function' ? useTabInfo().tab : undefined
   const params = tab?.navigation?.params || {}
   const remembered = React.useMemo(
@@ -97647,9 +101274,12 @@ function CloudPanel(props) {
   const [authError, setAuthError] = React.useState('')
   const [authBusy, setAuthBusy] = React.useState(false)
   const [loginError, setLoginError] = React.useState('')
+  const [accountNotice, setAccountNotice] = React.useState('')
+  const [accountNoticeIsError, setAccountNoticeIsError] = React.useState(false)
   const [authMode, setAuthMode] = React.useState('login')
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
+  const [legalConsent, setLegalConsent] = React.useState(false)
   const [code, setCode] = React.useState('')
   const [sendingCode, setSendingCode] = React.useState(false)
   const [codeCooldown, setCodeCooldown] = React.useState(0)
@@ -97660,8 +101290,21 @@ function CloudPanel(props) {
   const [advancedOpen, setAdvancedOpen] = React.useState(false)
   const [tokenInput, setTokenInput] = React.useState('')
   const [spaces, setSpaces] = React.useState([])
+  const [spaceLimits, setSpaceLimits] = React.useState(null)
+  const [spaceNotice, setSpaceNotice] = React.useState(null)
   const [spacesState, setSpacesState] = React.useState('idle')
   const [spacesError, setSpacesError] = React.useState('')
+  const [createOpen, setCreateOpen] = React.useState(false)
+  const [createBusy, setCreateBusy] = React.useState(false)
+  const [createUncertain, setCreateUncertain] = React.useState(false)
+  const [createError, setCreateError] = React.useState('')
+  const [createName, setCreateName] = React.useState('')
+  const [createDescription, setCreateDescription] = React.useState('')
+  const [createMode, setCreateMode] = React.useState('blank')
+  const [templates, setTemplates] = React.useState([])
+  const [templatesState, setTemplatesState] = React.useState('idle')
+  const [selectedTemplateId, setSelectedTemplateId] = React.useState('')
+  const [lastCreateIdempotencyKey, setLastCreateIdempotencyKey] = React.useState('')
   const [selectedId, setSelectedId] = React.useState(() => params.spaceId || remembered?.id || '')
   const [route, setRoute] = React.useState(ENTRY_ROUTE)
   const [routeQuery, setRouteQuery] = React.useState({})
@@ -97675,9 +101318,31 @@ function CloudPanel(props) {
   const [agentStatus, setAgentStatus] = React.useState(null)
   const [agentError, setAgentError] = React.useState('')
   const [agentDetailsOpen, setAgentDetailsOpen] = React.useState(false)
+  const [metricsOpen, setMetricsOpen] = React.useState(() => {
+    restoreMetricsPreference()
+    return metricsEnabled()
+  })
+  const [hostMetrics, setHostMetrics] = React.useState(null)
+  const [metricsTick, setMetricsTick] = React.useState(0)
+  const [draftNote, setDraftNote] = React.useState(false)
 
   const hostRef = React.useRef(null)
   const menuRef = React.useRef(null)
+  const createDialogRef = React.useRef(null)
+  const createReturnFocusRef = React.useRef(null)
+  const createIdempotencyKeyRef = React.useRef('')
+  const createBusyRef = React.useRef(false)
+  createBusyRef.current = createBusy
+  const createUncertainRef = React.useRef(false)
+  createUncertainRef.current = createUncertain
+  const createFormFingerprint = JSON.stringify([
+    createName.trim(),
+    createDescription.trim(),
+    createMode,
+    createMode === 'template' ? selectedTemplateId : '',
+  ])
+  const lastCreateAttemptMatches = Boolean(lastCreateIdempotencyKey)
+    && createIdempotencyKeyRef.current?.fingerprint === createFormFingerprint
   const agentStatusRef = React.useRef(null)
   const agentDetailsRef = React.useRef(null)
   const sdkRef = React.useRef(null)
@@ -97686,19 +101351,45 @@ function CloudPanel(props) {
   const renderedRef = React.useRef('')
   const dataVersionRef = React.useRef(0)
   const historyRef = React.useRef([])
+  // T4: one mounted renderer per `space|route|query`, kept alive while the user
+  // moves between pages so a return visit is a DOM move (no fetch, no init) and
+  // unsubmitted form values survive. Bounded; the oldest page is destroyed.
+  const pagesRef = React.useRef(new Map())
+  const activePageRef = React.useRef('')
+  const lastReloadNonceRef = React.useRef(0)
+  const PAGE_CACHE_LIMIT = 4
+
+  const destroyPage = React.useCallback(key => {
+    const page = pagesRef.current.get(key)
+    if (!page) return
+    pagesRef.current.delete(key)
+    try { page.controller?.abort() } catch {}
+    try { page.sdk?.destroy() } catch {}
+    try { page.container?.remove() } catch {}
+    if (activePageRef.current === key) activePageRef.current = ''
+  }, [])
+
+  const evictPages = React.useCallback(keepKey => {
+    while (pagesRef.current.size > PAGE_CACHE_LIMIT) {
+      const entries = [...pagesRef.current.entries()]
+        .filter(([key]) => key !== keepKey)
+        .sort((a, b) => (a[1].lastUsed || 0) - (b[1].lastUsed || 0))
+      if (entries.length === 0) break
+      destroyPage(entries[0][0])
+    }
+  }, [destroyPage])
 
   const disposeSdk = React.useCallback(() => {
-    const sdk = sdkRef.current
+    for (const key of [...pagesRef.current.keys()]) destroyPage(key)
+    pagesRef.current.clear()
+    activePageRef.current = ''
     sdkRef.current = null
-    if (sdk) {
-      try { sdk.destroy() } catch {}
-    }
     if (abortRef.current) {
       abortRef.current.abort()
       abortRef.current = null
     }
     if (hostRef.current) hostRef.current.replaceChildren()
-  }, [])
+  }, [destroyPage])
 
   const handleAuthLost = React.useCallback((message) => {
     disposeSdk()
@@ -97707,6 +101398,8 @@ function CloudPanel(props) {
     setAuth({ authenticated: false, user: null })
     setAuthError(message || t('sessionExpired'))
     setSpaces([])
+    setSpaceLimits(null)
+    setSpaceNotice(null)
     setSpacesState('idle')
     setSpacesError('')
     setPageState('idle')
@@ -97714,13 +101407,29 @@ function CloudPanel(props) {
     setBanner('')
   }, [disposeSdk, t])
 
+  // T6: the Host owns request/response byte counts; the module-level counter
+  // owns the local-execution split. `metricsTick` re-reads both.
+  const loadMetrics = React.useCallback(async () => {
+    try {
+      const payload = await cloudRequest('/metrics')
+      setHostMetrics(isRecord(payload) ? payload : null)
+    } catch {
+      setHostMetrics(null)
+    }
+    setMetricsTick(value => value + 1)
+  }, [])
+
   const loadSpaces = React.useCallback(async () => {
     setSpacesState('loading')
     setSpacesError('')
+    setSpaceLimits(null)
+    setSpaceNotice(null)
     try {
       const payload = await cloudRequest('/spaces')
       const list = normalizeSpaces(payload)
       setSpaces(list)
+      setSpaceLimits(isRecord(payload?.limits) ? payload.limits : null)
+      setSpaceNotice(isRecord(payload?.entitlement_notice) ? payload.entitlement_notice : null)
       setSpacesState('ready')
       return list
     } catch (error) {
@@ -97740,9 +101449,14 @@ function CloudPanel(props) {
       setAuth(status)
       setAuthError('')
       if (status.authenticated) {
+        setSpaces([])
+        setSpaceLimits(null)
+        setSpaceNotice(null)
         void loadSpaces()
       } else {
         setSpaces([])
+        setSpaceLimits(null)
+        setSpaceNotice(null)
         setSpacesState('idle')
       }
     } catch (error) {
@@ -97799,11 +101513,12 @@ function CloudPanel(props) {
   React.useEffect(() => () => {
     generationRef.current += 1
     if (abortRef.current) abortRef.current.abort()
-    const sdk = sdkRef.current
-    sdkRef.current = null
-    if (sdk) {
-      try { sdk.destroy() } catch {}
+    for (const page of pagesRef.current.values()) {
+      try { page.controller?.abort() } catch {}
+      try { page.sdk?.destroy() } catch {}
     }
+    pagesRef.current.clear()
+    sdkRef.current = null
   }, [])
 
   React.useEffect(() => {
@@ -97813,6 +101528,38 @@ function CloudPanel(props) {
     }, 1000)
     return () => window.clearTimeout(timer)
   }, [codeCooldown])
+
+  React.useEffect(() => {
+    if (!createOpen || !tab?.visible) return undefined
+    createReturnFocusRef.current = document.activeElement
+    const focusTimer = window.setTimeout(() => {
+      createDialogRef.current?.querySelector('input:not([type="checkbox"]), select, textarea, button')?.focus()
+    }, 0)
+    const onKeyDown = event => {
+      if (event.key === 'Escape' && !createBusyRef.current && !createUncertainRef.current) setCreateOpen(false)
+      if (event.key !== 'Tab' || !createDialogRef.current) return
+      const items = [...createDialogRef.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]')]
+        .filter(item => item.getClientRects().length > 0)
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.clearTimeout(focusTimer)
+      document.removeEventListener('keydown', onKeyDown)
+      if (createReturnFocusRef.current && typeof createReturnFocusRef.current.focus === 'function') {
+        createReturnFocusRef.current.focus()
+      }
+    }
+  }, [createOpen, tab?.visible])
 
   React.useEffect(() => {
     if (!menuOpen) return undefined
@@ -97858,20 +101605,23 @@ function CloudPanel(props) {
   }, [auth?.authenticated])
 
   const switchAuthMode = next => {
-    if (authBusy) return
+    if (authBusy || sendingCode) return
     setAuthMode(next)
-    setLoginError('')
-    setNotice('')
+      setLoginError('')
+      setNotice('')
+      setAccountNotice('')
     setCodeNotice('')
     setDebugCode('')
     setCode('')
     setPassword('')
+    setLegalConsent(false)
   }
 
   const requestCode = async (event) => {
     if (event && typeof event.preventDefault === 'function') event.preventDefault()
     if (sendingCode || codeCooldown > 0 || authBusy) return
     const target = email.trim()
+    const requestedMode = authMode
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
       setLoginError(t('invalidEmail'))
       return
@@ -97884,19 +101634,145 @@ function CloudPanel(props) {
         method: 'POST',
         body: {
           email: target,
-          purpose: authMode === 'register' ? 'register' : 'reset_password',
-          language: prefersChinese() ? 'zh-CN' : 'en-US',
+          purpose: requestedMode === 'register' ? 'register' : 'reset_password',
+          language: currentLocale,
         },
       })
+      if (authMode !== requestedMode || email.trim() !== target) return
       setCodeCooldown(60)
       setCodeNotice(t('codeSent'))
       const debug = typeof payload.debugCode === 'string' ? payload.debugCode : ''
       setDebugCode(debug)
       if (debug) setCode(debug)
     } catch (error) {
-      setLoginError(authErrorText(error, t, 'loginFailed'))
+      if (authMode === requestedMode && email.trim() === target) {
+        setLoginError(authErrorText(error, t, 'loginFailed'))
+      }
     } finally {
       setSendingCode(false)
+    }
+  }
+
+  const openCreate = () => {
+    setCreateError('')
+    setCreateUncertain(false)
+    setCreateName('')
+    setCreateDescription('')
+    setCreateMode('blank')
+    setSelectedTemplateId('')
+    createIdempotencyKeyRef.current = ''
+    setLastCreateIdempotencyKey('')
+    setCreateOpen(true)
+  }
+
+  const loadTemplates = async () => {
+    setTemplatesState('loading')
+    try {
+      const payload = await cloudRequest(`/space-templates?locale=${currentLocale}`)
+      const list = Array.isArray(payload?.templates) ? payload.templates : []
+      setTemplates(list)
+      setSelectedTemplateId(list[0]?.id || '')
+      setTemplatesState('ready')
+      return list
+    } catch (error) {
+      if (error.status === 401 || error.code === 'AUTH_REQUIRED') handleAuthLost(error.message || t('sessionExpired'))
+      setTemplates([])
+      setTemplatesState('error')
+      setCreateError(spaceErrorText(error, t, 'templateLoadFailed'))
+      return null
+    }
+  }
+
+  const createSpace = async (event) => {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault()
+    if (createBusy) return
+    const name = createName.trim()
+    if (!name) {
+      setCreateError(t('requiredName'))
+      return
+    }
+    if (name.length > 120) {
+      setCreateError(t('err_INVALID_NAME'))
+      return
+    }
+    if (!spaceLimits || !Number.isFinite(Number(spaceLimits.max_spaces))) {
+      setCreateError(t('quotaPreflightFailed'))
+      await loadSpaces()
+      return
+    }
+    const maxSpaces = Math.max(0, Number(spaceLimits.max_spaces))
+    if (spaces.length >= maxSpaces) {
+      setCreateError(t('quotaFull'))
+      return
+    }
+    if (createMode === 'template' && !selectedTemplateId) {
+      setCreateError(templatesState === 'error' ? t('templatesFailed') : t('noTemplates'))
+      return
+    }
+    setCreateBusy(true)
+    setCreateError('')
+    const requestFingerprint = JSON.stringify([
+      name,
+      createDescription.trim(),
+      createMode,
+      createMode === 'template' ? selectedTemplateId : '',
+    ])
+    const previousAttempt = createIdempotencyKeyRef.current
+    const idempotencyKey = previousAttempt?.fingerprint === requestFingerprint
+      ? previousAttempt.key
+      : newIdempotencyKey()
+    createIdempotencyKeyRef.current = { key: idempotencyKey, fingerprint: requestFingerprint }
+    setLastCreateIdempotencyKey(idempotencyKey)
+    try {
+      const payload = await cloudRequest('/spaces', {
+        method: 'POST',
+        headers: { 'idempotency-key': idempotencyKey },
+        body: {
+          name,
+          description: createDescription.trim(),
+          ...(createMode === 'template' ? { templateId: selectedTemplateId } : {}),
+        },
+      })
+      const created = isRecord(payload?.space) ? payload.space : payload
+      if (!isRecord(created) || typeof created.id !== 'string') throw new Error(t('createFailed'))
+      const newSpace = {
+        id: created.id,
+        slug: typeof created.slug === 'string' ? created.slug : '',
+        name: typeof created.name === 'string' ? created.name : name,
+        description: typeof created.description === 'string' ? created.description : createDescription.trim(),
+        status: typeof created.status === 'string' ? created.status : 'active',
+        frozenReason: '',
+      }
+      setSpaces(current => [newSpace, ...current.filter(item => item.id !== newSpace.id)])
+      if (isRecord(payload?.limits)) setSpaceLimits(payload.limits)
+      setCreateOpen(false)
+      setCreateUncertain(false)
+      createIdempotencyKeyRef.current = ''
+      setLastCreateIdempotencyKey('')
+      setCreateName('')
+      setCreateDescription('')
+      setNotice(t('createSuccess'))
+      chooseSpace(newSpace)
+      void loadSpaces()
+    } catch (error) {
+      if (error.status === 401 || error.code === 'AUTH_REQUIRED') handleAuthLost(error.message || t('sessionExpired'))
+      else {
+        setCreateError(spaceErrorText(error, t))
+        const uncertain = error.status === 0
+          || Number(error.status) >= 500
+          || error.code === 'CONFLICT'
+          || error.code === 'UPSTREAM_TIMEOUT'
+          || error.code === 'UPSTREAM_UNAVAILABLE'
+          || error.retryable === true
+        setCreateUncertain(uncertain)
+        if (!uncertain) {
+          createIdempotencyKeyRef.current = ''
+          setLastCreateIdempotencyKey('')
+        }
+        if (error.code === 'QUOTA_EXHAUSTED' || error.status === 409) void loadSpaces()
+      }
+    } finally {
+      setCreateBusy(false)
     }
   }
 
@@ -97921,9 +101797,14 @@ function CloudPanel(props) {
         setLoginError(t('err_WEAK_PASSWORD'))
         return
       }
+      if (authMode === 'register' && !legalConsent) {
+        setLoginError(t('registerConsentRequired'))
+        return
+      }
     }
     setAuthBusy(true)
     setLoginError('')
+    setAccountNotice('')
     setNotice('')
     try {
       if (authMode === 'register') {
@@ -97932,6 +101813,7 @@ function CloudPanel(props) {
           body: { email: target, code: code.trim(), password },
         })
         setPassword('')
+        setLegalConsent(false)
         setCode('')
         setCodeCooldown(0)
         setCodeNotice('')
@@ -97946,6 +101828,7 @@ function CloudPanel(props) {
           body: { email: target, code: code.trim(), newPassword: password },
         })
         setPassword('')
+        setLegalConsent(false)
         setCode('')
         setCodeCooldown(0)
         setCodeNotice('')
@@ -98015,12 +101898,17 @@ function CloudPanel(props) {
       historyRef.current = []
       setAuth({ authenticated: false, user: null })
       setAuthError('')
+      setAccountNotice('')
+      setAccountNoticeIsError(false)
       setSpaces([])
+      setSpaceLimits(null)
+      setSpaceNotice(null)
       setSpacesState('idle')
       setSpacesError('')
       setSelectedId('')
       setAuthMode('login')
       setPassword('')
+      setLegalConsent(false)
       setCode('')
       setCodeCooldown(0)
       setCodeNotice('')
@@ -98034,15 +101922,26 @@ function CloudPanel(props) {
       setBanner('')
       clearTabSelection(sessionId, tab?.id)
     } catch (error) {
-      setLoginError(error.message || t('logoutFailed'))
+      setAccountNotice(error.message || t('logoutFailed'))
+      setAccountNoticeIsError(true)
     } finally {
       setAuthBusy(false)
     }
   }
 
+  const closeCreateDialog = () => {
+    if (createBusy || createUncertain) return
+    setCreateOpen(false)
+    setCreateError('')
+    createIdempotencyKeyRef.current = ''
+    setLastCreateIdempotencyKey('')
+  }
+
   const chooseSpace = (space) => {
     if (!space || authBusy) return
+    if (!confirmDiscard(sdkRef.current, t('draftDiscard'))) return
     disposeSdk()
+    setDraftNote(false)
     historyRef.current = []
     renderedRef.current = ''
     setRoute(ENTRY_ROUTE)
@@ -98056,7 +101955,9 @@ function CloudPanel(props) {
   }
 
   const backToChooser = () => {
+    if (!confirmDiscard(sdkRef.current, t('draftDiscard'))) return
     disposeSdk()
+    setDraftNote(false)
     historyRef.current = []
     renderedRef.current = ''
     setSelectedId('')
@@ -98071,12 +101972,51 @@ function CloudPanel(props) {
   const renderPage = async (spaceId, targetRoute, targetQuery) => {
     const host = hostRef.current
     if (!host || !spaceId) return
-    if (abortRef.current) abortRef.current.abort()
-    const previousSdk = sdkRef.current
-    sdkRef.current = null
-    if (previousSdk) {
-      try { previousSdk.destroy() } catch {}
+    const pageStartedAt = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+    let pageRequests = 0
+    // An explicit refresh/retry starts from an empty cache.
+    if (reloadNonce !== lastReloadNonceRef.current) {
+      lastReloadNonceRef.current = reloadNonce
+      for (const key of [...pagesRef.current.keys()]) destroyPage(key)
+      pagesRef.current.clear()
+      activePageRef.current = ''
     }
+    // Only a *loading* page is cancelled; a finished page is retained.
+    if (abortRef.current) {
+      abortRef.current.abort()
+      abortRef.current = null
+    }
+    sdkRef.current = null
+    const pageKey = `${spaceId}|${targetRoute}|${JSON.stringify(targetQuery || {})}`
+    const cachedPage = pagesRef.current.get(pageKey)
+    if (cachedPage) {
+      const previous = activePageRef.current ? pagesRef.current.get(activePageRef.current) : null
+      if (previous && previous !== cachedPage) previous.container.hidden = true
+      if (cachedPage.container.parentNode !== host) host.appendChild(cachedPage.container)
+      cachedPage.container.hidden = false
+      cachedPage.lastUsed = Date.now()
+      activePageRef.current = pageKey
+      sdkRef.current = cachedPage.sdk
+      dataVersionRef.current = cachedPage.dataVersion
+      setPageError('')
+      setPageMissing(false)
+      setBanner('')
+      setPageState('ready')
+      setContentRendered(true)
+      setDraftNote(false)
+      const pageEndedAt = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+      metricsRecordPage({
+        route: targetRoute,
+        requests: 0,
+        ms: Math.round(pageEndedAt - pageStartedAt),
+        at: Date.now(),
+        cached: true,
+      })
+      if (metricsEnabled()) void loadMetrics()
+      return
+    }
+    const previous = activePageRef.current ? pagesRef.current.get(activePageRef.current) : null
+    if (previous) previous.container.hidden = true
     const controller = new AbortController()
     abortRef.current = controller
     const signal = controller.signal
@@ -98089,9 +102029,12 @@ function CloudPanel(props) {
     setPageError('')
     setPageMissing(false)
     setBanner('')
-    host.replaceChildren()
+    const pageContainer = document.createElement('div')
+    pageContainer.className = 'mcl-cloud-page'
+    host.appendChild(pageContainer)
 
     try {
+      pageRequests += 1
       const start = await cloudRequest(
         `/spaces/${encodeURIComponent(spaceId)}/runtime/start?route=${encodeURIComponent(targetRoute)}`,
         { signal },
@@ -98103,7 +102046,17 @@ function CloudPanel(props) {
       let artifact = null
       if (targetRoute === ENTRY_ROUTE && isRecord(start.entry_page) && isRecord(start.entry_page.ir)) {
         artifact = start.entry_page
+      } else if (isRecord(start.page) && isRecord(start.page.ir)) {
+        // T4: the Host hands back the requested route with `runtime/start`
+        // (served from its artifact cache when the tree etag still matches),
+        // so opening a sub-page costs one request instead of two.
+        artifact = start.page
+      } else if (start.page_missing === true) {
+        setPageMissing(true)
+        setPageState('ready')
+        return
       } else {
+        pageRequests += 1
         try {
           artifact = await cloudRequest(
             `/spaces/${encodeURIComponent(spaceId)}/runtime/page?route=${encodeURIComponent(targetRoute)}`,
@@ -98133,6 +102086,30 @@ function CloudPanel(props) {
           : [],
       )
 
+      const ownership = isRecord(artifact.state_ownership) ? artifact.state_ownership : {}
+      // Live renderer state is authoritative; `shadowState` is only a mirror
+      // for artifacts without the ownership analysis.
+      const liveSyncState = () => {
+        const liveSdk = sdkRef.current
+        if (!liveSdk || typeof liveSdk.getSyncState !== 'function') return null
+        try {
+          const state = liveSdk.getSyncState()
+          return isRecord(state) ? state : null
+        } catch {
+          return null
+        }
+      }
+      const livePageState = () => {
+        const liveSdk = sdkRef.current
+        if (!liveSdk || typeof liveSdk.getPageState !== 'function') return null
+        try {
+          const state = liveSdk.getPageState()
+          return isRecord(state) ? state : null
+        } catch {
+          return null
+        }
+      }
+
       const invoke = async (request) => {
         const rawName = String(request?.methodName || '').trim()
         if (!rawName) {
@@ -98145,6 +102122,11 @@ function CloudPanel(props) {
         const method = resolveRuntimeMethodName(rawName, scriptMethods)
         const headers = {}
         if (request?.originatedFromUserGesture === true) headers['idempotency-key'] = newIdempotencyKey()
+        // T2: upload only the roots the cloud may see, and only the component
+        // fields the compiled IR cannot reconstruct.
+        const sentState = liveSyncState() || filterHostVisibleState(shadowState, ownership)
+        const componentContext = compactComponentContext(request?.componentContextMap)
+        const measure = {}
         try {
           const response = await cloudRequest(
             `/spaces/${encodeURIComponent(spaceId)}/runtime/invoke`,
@@ -98152,11 +102134,18 @@ function CloudPanel(props) {
               method: 'POST',
               signal,
               headers,
+              measure,
               body: {
                 method,
                 args: isRecord(request.inputParameters) ? request.inputParameters : {},
                 route: targetRoute,
-                state: shadowState,
+                state: sentState,
+                ...(Object.keys(componentContext).length > 0
+                  ? { component_context_map: componentContext }
+                  : {}),
+                ...(typeof request?.componentId === 'string' && request.componentId
+                  ? { current_component_id: request.componentId }
+                  : {}),
                 // Opaque initiating DSH session id: lets a cloud-triggered
                 // session inherit the workspace of the DSH session that opened
                 // this Cloud Space tab. Never a credential or authorization input.
@@ -98164,7 +102153,7 @@ function CloudPanel(props) {
               },
             },
           )
-          if (!isCurrent() || signal.aborted) {
+          if (signal.aborted) {
             return {
               isSuccess: false,
               structuredError: { code: 'PAGE_SUPERSEDED', message: 'This page is no longer mounted.' },
@@ -98179,23 +102168,47 @@ function CloudPanel(props) {
             ...(Array.isArray(response.state_removed_keys) ? response.state_removed_keys : []),
             ...(Array.isArray(response.removed_roots) ? response.removed_roots : []),
           ].filter(item => typeof item === 'string')
-          for (const key of removed) delete merged[key]
-          shadowState = { ...shadowState, ...merged }
+          // §6.2: a `shared` root written locally while this call was in flight
+          // is newer than the response.
+          const reconciled = reconcileSharedWriteBack(
+            merged,
+            removed,
+            ownership,
+            sentState,
+            liveSyncState() || sentState,
+          )
+          const patch = reconciled.patch
+          const removedKeys = reconciled.removedKeys
+          shadowState = mergeLocalSharedPatch(
+            { ...shadowState, ...patch },
+            {},
+            removedKeys,
+            ownership,
+          )
           for (const key of removed) delete shadowState[key]
           if (typeof response.data_version === 'number') dataVersionRef.current = response.data_version
+          metricsRecordInvoke({
+            method,
+            route: targetRoute,
+            bytesUp: measure.bytesUp || 0,
+            bytesDown: measure.bytesDown || 0,
+            ms: Math.round(measure.ms || 0),
+            local: false,
+            at: Date.now(),
+          })
           setBanner('')
           return {
             isSuccess: true,
-            returnData: merged,
-            statePatch: merged,
-            stateRemovedKeys: removed,
+            returnData: patch,
+            statePatch: patch,
+            stateRemovedKeys: removedKeys,
             dataVersion: dataVersionRef.current,
             methodReturnData: response.method_return_data,
             clientActionList: Array.isArray(response.client_actions) ? response.client_actions : [],
             fallbackActionList: [],
           }
         } catch (error) {
-          if (signal.aborted || !isCurrent()) {
+          if (signal.aborted) {
             return {
               isSuccess: false,
               structuredError: { code: 'PAGE_SUPERSEDED', message: 'This page is no longer mounted.' },
@@ -98233,6 +102246,9 @@ function CloudPanel(props) {
         const targetPath = typeof target.path === 'string' ? target.path : ENTRY_ROUTE
         const next = resolvePageTarget(targetRoute, targetPath)
         if (next === null) return
+        // The outgoing page is retained, so its drafts survive; say so once
+        // instead of silently appearing to discard them.
+        if (pageHasDrafts(sdkRef.current)) setDraftNote(true)
         if (target.replace !== true) historyRef.current.push({ route: targetRoute, query: targetQuery })
         const nextQuery = splitRoute(targetPath).query
         renderedRef.current = ''
@@ -98241,6 +102257,63 @@ function CloudPanel(props) {
       }
 
       if (typeof BrowserRenderSDK !== 'function') throw new Error(t('renderUnavailable'))
+      // A page method whose only remote work is `mcs.*` runs in the panel; the
+      // call is forwarded alone (no page state) and the method replays with the
+      // result. Same contract as the web runtime's `mcsBridge`.
+      const mcsBridge = async ({ method: bridgeMethod, args, kwargs }) => {
+        const measure = {}
+        try {
+          const response = await cloudRequest(
+            `/spaces/${encodeURIComponent(spaceId)}/runtime/invoke`,
+            {
+              method: 'POST',
+              signal,
+              measure,
+              body: {
+                method: bridgeMethod,
+                args: {
+                  __mclPositional: Array.isArray(args) ? args : [],
+                  ...(isRecord(kwargs) ? kwargs : {}),
+                },
+                route: targetRoute,
+                state: {},
+              },
+            },
+          )
+          metricsRecordInvoke({
+            method: bridgeMethod,
+            route: targetRoute,
+            bytesUp: measure.bytesUp || 0,
+            bytesDown: measure.bytesDown || 0,
+            ms: Math.round(measure.ms || 0),
+            local: true,
+            bridged: true,
+            at: Date.now(),
+          })
+          return {
+            returnData: response.method_return_data,
+            spaceData: isRecord(response.space_data_patch) ? response.space_data_patch : undefined,
+          }
+        } catch (error) {
+          metricsRecordInvoke({
+            method: bridgeMethod,
+            route: targetRoute,
+            bytesUp: measure.bytesUp || 0,
+            bytesDown: measure.bytesDown || 0,
+            ms: Math.round(measure.ms || 0),
+            local: false,
+            bridged: true,
+            error: error.code || 'MCS_BRIDGE_FAILED',
+            at: Date.now(),
+          })
+          return {
+            error: {
+              code: error.code || 'MCS_BRIDGE_FAILED',
+              message: error.message || String(error),
+            },
+          }
+        }
+      }
       const sdk = new BrowserRenderSDK({
         spaceId,
         contractVersion: settings.contract_version || start.contract_version || '2.0.0',
@@ -98251,6 +102324,21 @@ function CloudPanel(props) {
         viewIdentityKeys: ['view_mode'],
         enableStatePatches: true,
         localExecution: settings.local_execution === 'off' ? 'off' : 'auto',
+        // Event arguments stay the render scope: the state roots already travel
+        // as `state`, so a click on a task card no longer re-uploads `columns`.
+        eventArguments: 'scope',
+        bridgeExecution: true,
+        mcsBridge,
+        // A local view method mutates `shared` roots without a round trip; the
+        // stateless cloud needs those values on the next invoke.
+        onLocalStatePatch: event => {
+          shadowState = mergeLocalSharedPatch(
+            shadowState,
+            event?.patch,
+            event?.removedKeys,
+            ownership,
+          )
+        },
         autoSkeleton: true,
         initialDataVersion: dataVersion,
         initialRoutePath: targetRoute,
@@ -98280,9 +102368,10 @@ function CloudPanel(props) {
         flowIrVersion: artifact.flow_ir_version,
         localMethods: artifact.local_methods,
         stateOwnership: artifact.state_ownership,
+        methodInputs: artifact.method_inputs,
       })
       if (!isCurrent()) return
-      await sdk.mountToContainer(host)
+      await sdk.mountToContainer(pageContainer)
       if (!isCurrent()) return
       // Idempotent fallback: a page whose first paint never emitted
       // onFirstRender must not leave the loading overlay covering content.
@@ -98300,12 +102389,37 @@ function CloudPanel(props) {
       if (initError && initError.code !== 'METHOD_NOT_FOUND') {
         setBanner(`${t('initFailed')}${initError.message ? `: ${initError.message}` : ''}`)
       }
+      const pageEndedAt = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+      metricsRecordPage({
+        route: targetRoute,
+        requests: pageRequests,
+        ms: Math.round(pageEndedAt - pageStartedAt),
+        at: Date.now(),
+        cached: false,
+      })
+      if (metricsEnabled()) void loadMetrics()
+      // Retain the mounted page: a return visit is a DOM move, not a rebuild.
+      pagesRef.current.set(pageKey, {
+        container: pageContainer,
+        sdk,
+        controller,
+        dataVersion: dataVersionRef.current,
+        shadowState,
+        spaceId,
+        route: targetRoute,
+        query: targetQuery,
+        lastUsed: Date.now(),
+      })
+      activePageRef.current = pageKey
+      if (abortRef.current === controller) abortRef.current = null
+      evictPages(pageKey)
     } catch (error) {
       if (!isCurrent() || signal.aborted) return
       if (error && (error.status === 401 || error.code === 'AUTH_REQUIRED')) {
         handleAuthLost(error.message || t('sessionExpired'))
         return
       }
+      try { pageContainer.remove() } catch {}
       setPageState('error')
       setPageError((error && error.message) || t('pageError'))
     }
@@ -98344,6 +102458,7 @@ function CloudPanel(props) {
 
   const refresh = async () => {
     if (refreshing) return
+    if (!confirmDiscard(sdkRef.current, t('draftDiscard'))) return
     setRefreshing(true)
     try {
       if (!auth?.authenticated) {
@@ -98363,7 +102478,16 @@ function CloudPanel(props) {
 
   const selectSpaceFromList = space => chooseSpace(space)
   const selectedSpace = spaces.find(space => space.id === selectedId)
-  const webOrigin = (auth?.webOrigin || DEFAULT_WEB_ORIGIN).replace(/\/+$/, '')
+  const configuredWebOrigin = (auth?.webOrigin || DEFAULT_WEB_ORIGIN).replace(/\/+$/, '')
+  let webOrigin = DEFAULT_WEB_ORIGIN
+  try {
+    const target = new URL(configuredWebOrigin)
+    if (target.origin === configuredWebOrigin && (target.protocol === 'https:' || target.hostname === 'localhost' || target.hostname === '127.0.0.1')) {
+      webOrigin = target.origin
+    }
+  } catch {
+    webOrigin = DEFAULT_WEB_ORIGIN
+  }
   const deepLink = selectedSpace
     ? `${webOrigin}/spaces/${encodeURIComponent(selectedSpace.id)}`
     : webOrigin
@@ -98444,21 +102568,29 @@ function CloudPanel(props) {
                     role: 'menuitem',
                     disabled: authBusy,
                     onClick: () => { void logout() },
-                  }, authBusy ? t('signingOut') : t('logout')))
+                  }, authBusy ? t('signingOut') : t('logout')),
+                  h('button', {
+                    type: 'button',
+                    className: 'mcl-cloud-menu-item',
+                    role: 'menuitem',
+                    'aria-pressed': metricsOpen ? 'true' : 'false',
+                    onClick: () => {
+                      const next = !metricsOpen
+                      setMetricsOpen(next)
+                      setMetricsEnabled(next)
+                      if (next) void loadMetrics()
+                    },
+                  }, metricsOpen ? t('metricsHide') : t('metricsShow')))
               : null)
         : null))
 
   /* ---------------- unauthenticated ---------------- */
   const authTitle = authMode === 'login' ? t('loginTitle') : authMode === 'register' ? t('registerTitle') : t('resetTitle')
+  const authSubtitle = authMode === 'login' ? t('authSubLogin') : authMode === 'register' ? t('authSubRegister') : t('authSubReset')
   const passwordLabel = authMode === 'login' ? t('password') : t('newPassword')
   const submitLabel = authBusy
     ? (authMode === 'login' ? t('signingIn') : authMode === 'register' ? t('registering') : t('resetting'))
     : (authMode === 'login' ? t('signIn') : authMode === 'register' ? t('register') : t('resetPassword'))
-  const authModes = [
-    ['login', t('modeLogin')],
-    ['register', t('modeRegister')],
-  ]
-
   const loginView = h('div', { className: 'mcl-cloud-login' },
     authMode === 'reset'
       ? h('div', { className: 'mcl-cloud-auth-back' },
@@ -98467,17 +102599,16 @@ function CloudPanel(props) {
             className: 'mcl-cloud-link-button',
             onClick: () => switchAuthMode('login'),
           }, `← ${t('loginLink')}`))
-      : h('div', { className: 'mcl-cloud-auth-tabs', role: 'tablist', 'aria-label': authTitle },
-          authModes.map(([mode, label]) => h('button', {
-            key: mode,
-            type: 'button',
-            role: 'tab',
-            'aria-selected': authMode === mode ? 'true' : 'false',
-            className: 'mcl-cloud-tab-button',
-            disabled: authBusy,
-            onClick: () => switchAuthMode(mode),
-          }, label))),
+      : authMode === 'register'
+        ? h('div', { className: 'mcl-cloud-auth-back' },
+            h('button', {
+              type: 'button',
+              className: 'mcl-cloud-link-button',
+              onClick: () => switchAuthMode('login'),
+            }, `← ${t('loginLink')}`))
+      : h('div', { className: 'mcl-cloud-auth-eyebrow' }, t('authEyebrow')),
     h('div', { className: 'mcl-cloud-login-title' }, authTitle),
+    h('div', { className: 'mcl-cloud-auth-subtitle' }, authSubtitle),
     h('div', { className: 'mcl-cloud-hint' }, t('loginHint')),
     authError ? h('div', { className: 'mcl-cloud-error', role: 'alert' }, authError) : null,
     loginError ? h('div', { className: 'mcl-cloud-error', role: 'alert' }, loginError) : null,
@@ -98492,8 +102623,8 @@ function CloudPanel(props) {
           autoComplete: 'username',
           spellCheck: false,
           required: true,
-          disabled: authBusy,
-          onChange: event => setEmail(event.target.value),
+          disabled: authBusy || sendingCode,
+          onChange: event => { setEmail(event.target.value); setLoginError(''); setCodeNotice(''); setDebugCode(''); setCode('') },
         })),
       authMode === 'login'
         ? null
@@ -98508,7 +102639,7 @@ function CloudPanel(props) {
                 autoComplete: 'one-time-code',
                 maxLength: 6,
                 required: true,
-                disabled: authBusy,
+                disabled: authBusy || sendingCode,
                 onChange: event => setCode(event.target.value.replace(/[^0-9]/g, '').slice(0, 6)),
               }),
               h('button', {
@@ -98534,6 +102665,20 @@ function CloudPanel(props) {
           onChange: event => setPassword(event.target.value),
         })),
       authMode === 'login' ? null : h('div', { className: 'mcl-cloud-hint mcl-cloud-hint-soft' }, t('passwordRule')),
+      authMode === 'register'
+        ? h('label', { className: 'mcl-cloud-consent' },
+            h('input', {
+              type: 'checkbox',
+              checked: legalConsent,
+              disabled: authBusy,
+              onChange: event => setLegalConsent(event.target.checked),
+            }),
+            h('span', null,
+              t('consentLead'), ' ',
+              h('a', { href: `${webOrigin}${currentLocale === 'zh-CN' ? '/zh' : ''}/legal/terms`, target: '_blank', rel: 'noopener noreferrer' }, t('termsLabel')), ' ',
+              t('consentJoiner'), ' ',
+              h('a', { href: `${webOrigin}${currentLocale === 'zh-CN' ? '/zh' : ''}/legal/privacy`, target: '_blank', rel: 'noopener noreferrer' }, t('privacyLabel'))))
+        : null,
       codeNotice ? h('div', { className: 'mcl-cloud-hint mcl-cloud-hint-soft', role: 'status' }, codeNotice) : null,
       debugCode
         ? h('div', { className: 'mcl-cloud-debug', role: 'status' },
@@ -98555,7 +102700,15 @@ function CloudPanel(props) {
             type: 'button',
             className: 'mcl-cloud-link-button',
             onClick: () => switchAuthMode('reset'),
-          }, t('forgotPassword')))
+          }, t('forgotPassword')),
+          h('span', { className: 'mcl-cloud-auth-register' },
+            h('span', { className: 'mcl-cloud-hint' }, t('modeRegister')),
+            h('button', {
+              type: 'button',
+              className: 'mcl-cloud-link-button',
+              disabled: authBusy,
+              onClick: () => switchAuthMode('register'),
+            }, t('register'))))
       : null,
     authMode === 'login' ? h('div', { className: 'mcl-cloud-hint mcl-cloud-hint-soft' }, t('loginOAuthPending')) : null,
     authMode === 'login'
@@ -98589,10 +102742,215 @@ function CloudPanel(props) {
       : null)
 
   /* ---------------- chooser ---------------- */
+  const maxSpaces = Number(spaceLimits?.max_spaces)
+  const spaceLimitKnown = Number.isFinite(maxSpaces) && maxSpaces >= 0
+  const atSpaceLimit = spaceLimitKnown && spaces.length >= maxSpaces
+  const entitlementTier = spaceLimits?.tier_label
+    || (spaceLimits?.tier === 'plus' ? t('tierPlus') : spaceLimits?.tier === 'max' ? t('tierMax') : t('tierFree'))
+  const usedBytes = Number(spaceLimits?.storage_bytes ?? spaceLimits?.used_storage_bytes ?? 0)
+    || spaces.reduce((total, space) => total + Number(space.storageBytes || 0) + Number(space.dataBytes || 0), 0)
+  const maxBytes = Number(spaceLimits?.max_storage_bytes ?? 0)
+  const entitlementSummary = spaceLimitKnown
+    ? `${entitlementTier} · ${t('spacesUsed')}: ${spaces.length}/${maxSpaces}${maxBytes > 0 ? ` · ${formatBytes(usedBytes)} / ${formatBytes(maxBytes)}` : ''}`
+    : t('quotaPreflightFailed')
+  const openPricing = () => {
+    const prefix = currentLocale === 'zh-CN' ? '/zh' : ''
+    const url = `${webOrigin}${prefix}/pricing?cycle=1`
+    try {
+      window.open(url, '_blank', 'noopener,noreferrer')
+    } catch {}
+  }
+  const entitlementCard = h('div', { className: 'mcl-cloud-entitlement' },
+    h('div', { className: 'mcl-cloud-entitlement-copy' },
+      h('span', { className: 'mcl-cloud-entitlement-label' }, t('entitlement')),
+      h('span', { className: 'mcl-cloud-entitlement-summary' }, entitlementSummary)),
+    h('button', {
+      type: 'button',
+      className: 'mcl-cloud-link-button mcl-cloud-upgrade-link',
+      onClick: openPricing,
+    }, t('upgradeService')))
+  const createSpaceModal = createOpen
+    ? h('div', {
+        className: 'mcl-cloud-modal-backdrop',
+        onMouseDown: event => { if (event.target === event.currentTarget) closeCreateDialog() },
+      },
+        h('section', {
+          className: 'mcl-cloud-create-modal',
+          ref: createDialogRef,
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'mcl-cloud-create-title',
+        },
+          h('div', { className: 'mcl-cloud-create-head' },
+            h('h2', { id: 'mcl-cloud-create-title' }, t('createSpaceTitle')),
+            h('button', {
+              type: 'button',
+              className: 'mcl-cloud-icon-button',
+              disabled: createBusy || createUncertain,
+              'aria-label': t('cancel'),
+              onClick: closeCreateDialog,
+            }, '×')),
+          h('div', { className: 'mcl-cloud-create-body' },
+            h('div', { className: 'mcl-cloud-entitlement mcl-cloud-entitlement-modal' },
+              h('div', { className: 'mcl-cloud-entitlement-copy' },
+                h('span', { className: 'mcl-cloud-entitlement-label' }, t('entitlement')),
+                h('span', { className: 'mcl-cloud-entitlement-summary' }, entitlementSummary)),
+              atSpaceLimit ? h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: openPricing }, t('upgradeService')) : null),
+            h('div', { className: 'mcl-cloud-create-modes', role: 'group', 'aria-label': t('createSpace') },
+              h('button', {
+                type: 'button',
+                className: 'mcl-cloud-create-mode',
+                disabled: createBusy || createUncertain,
+                'aria-pressed': createMode === 'blank' ? 'true' : 'false',
+                onClick: () => {
+                  setCreateMode('blank')
+                  setCreateError('')
+                  setCreateUncertain(false)
+                  createIdempotencyKeyRef.current = ''
+                  setLastCreateIdempotencyKey('')
+                },
+              },
+                h('span', { className: 'mcl-cloud-create-mode-title' }, t('createBlank')),
+                h('span', { className: 'mcl-cloud-create-mode-desc' }, t('blankDescription'))),
+              h('button', {
+                type: 'button',
+                className: 'mcl-cloud-create-mode',
+                disabled: createBusy || createUncertain,
+                'aria-pressed': createMode === 'template' ? 'true' : 'false',
+                onClick: () => {
+                  setCreateMode('template')
+                  setCreateError('')
+                  setCreateUncertain(false)
+                  createIdempotencyKeyRef.current = ''
+                  setLastCreateIdempotencyKey('')
+                  if (templatesState === 'idle' || templatesState === 'error') void loadTemplates()
+                },
+              },
+                h('span', { className: 'mcl-cloud-create-mode-title' }, t('createFromTemplate')),
+                h('span', { className: 'mcl-cloud-create-mode-desc' }, t('templateDescription')))),
+            createMode === 'template'
+              ? h('div', { className: 'mcl-cloud-field' },
+                  h('label', { className: 'mcl-cloud-label', htmlFor: 'mcl-cloud-template-select' }, t('selectTemplate')),
+                  templatesState === 'loading'
+                    ? h('div', { className: 'mcl-cloud-hint', role: 'status' }, t('loadingTemplates'))
+                    : templatesState === 'error'
+                      ? h('div', { className: 'mcl-cloud-error', role: 'alert' },
+                          h('span', null, createError || t('templatesFailed')),
+                          h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: () => { setCreateError(''); void loadTemplates() } }, t('retry')))
+                      : templates.length > 0
+                        ? h('select', {
+                            id: 'mcl-cloud-template-select',
+                            className: 'mcl-cloud-input mcl-cloud-select',
+                            value: selectedTemplateId,
+                            disabled: createBusy || createUncertain,
+                            onChange: event => {
+                              setSelectedTemplateId(event.target.value)
+                              setCreateError('')
+                              if (!createUncertain && lastCreateIdempotencyKey) {
+                                createIdempotencyKeyRef.current = ''
+                                setLastCreateIdempotencyKey('')
+                              }
+                            },
+                          }, templates.map(template => h('option', { key: template.id, value: template.id }, template.name)))
+                        : h('div', { className: 'mcl-cloud-hint' }, t('noTemplates')))
+              : null,
+            h('form', { className: 'mcl-cloud-form mcl-cloud-create-form', onSubmit: createSpace },
+              h('label', { className: 'mcl-cloud-field' },
+                h('span', { className: 'mcl-cloud-label' }, t('createSpaceName')),
+                h('input', {
+                  type: 'text',
+                  className: 'mcl-cloud-input',
+                  value: createName,
+                  maxLength: 120,
+                  required: true,
+                  autoFocus: true,
+                  disabled: createBusy || createUncertain,
+                  onChange: event => {
+                    setCreateName(event.target.value)
+                    setCreateError('')
+                    if (createUncertain) {
+                      setCreateUncertain(false)
+                    } else if (lastCreateIdempotencyKey) {
+                      createIdempotencyKeyRef.current = ''
+                      setLastCreateIdempotencyKey('')
+                    }
+                  },
+                })),
+              h('label', { className: 'mcl-cloud-field' },
+                h('span', { className: 'mcl-cloud-label' }, t('createSpaceDescription')),
+                h('textarea', {
+                  className: 'mcl-cloud-input mcl-cloud-textarea',
+                  value: createDescription,
+                  maxLength: 2000,
+                  disabled: createBusy || createUncertain,
+                  onChange: event => {
+                    setCreateDescription(event.target.value)
+                    setCreateError('')
+                    if (createUncertain) {
+                      setCreateUncertain(false)
+                    } else if (lastCreateIdempotencyKey) {
+                      createIdempotencyKeyRef.current = ''
+                      setLastCreateIdempotencyKey('')
+                    }
+                  },
+                })),
+              createError && templatesState !== 'error'
+                ? h('div', { className: 'mcl-cloud-error', role: 'alert' },
+                    h('span', null, createError),
+                    lastCreateAttemptMatches && !atSpaceLimit
+                      ? h('button', {
+                          type: 'button',
+                          className: 'mcl-cloud-link-button',
+                          disabled: createBusy,
+                          onClick: () => { void createSpace() },
+                        }, t('retrySameCreate'))
+                      : null)
+                : null,
+              createUncertain ? h('div', { className: 'mcl-cloud-hint', role: 'status' }, t('createOutcomeUnknown')) : null,
+              atSpaceLimit
+                ? h('div', { className: 'mcl-cloud-quota-alert', role: 'status' },
+                    h('span', null, t('quotaFull')),
+                    h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: openPricing }, t('openPricing')))
+                : null,
+              h('div', { className: 'mcl-cloud-create-actions' },
+                h('button', {
+                  type: 'button',
+                  className: 'mcl-cloud-button',
+                  disabled: createBusy || createUncertain,
+                  onClick: closeCreateDialog,
+                }, t('cancel')),
+                h('button', {
+                  type: 'submit',
+                  className: 'mcl-cloud-button mcl-cloud-primary',
+                  disabled: createBusy || !spaceLimitKnown || atSpaceLimit || (createMode === 'template' && (templatesState !== 'ready' || templates.length === 0)),
+                }, createBusy ? t('creatingSpace') : t('createSpaceAction')))))))
+      : null
+
   const chooser = h('div', { className: 'mcl-cloud-chooser' },
     h('div', { className: 'mcl-cloud-chooser-head' },
       h('span', { className: 'mcl-cloud-chooser-title' }, t('chooseTitle')),
-      spacesState === 'loading' ? h('span', { className: 'mcl-cloud-muted' }, t('loading')) : null),
+      spacesState === 'loading' ? h('span', { className: 'mcl-cloud-muted' }, t('loading')) : null,
+      h('button', {
+        type: 'button',
+        className: 'mcl-cloud-button mcl-cloud-primary mcl-cloud-new-space',
+        onClick: openCreate,
+        disabled: spacesState !== 'ready' || !spaceLimitKnown || atSpaceLimit,
+        title: atSpaceLimit ? t('quotaFull') : t('createSpace'),
+      }, `＋ ${t('createSpace')}`)),
+    entitlementCard,
+    atSpaceLimit
+      ? h('div', { className: 'mcl-cloud-quota-alert', role: 'status' },
+          h('span', null, t('quotaFull')),
+          h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: openPricing }, t('openPricing')))
+      : null,
+    spaceNotice
+      ? h('div', { className: 'mcl-cloud-quota-alert', role: 'status' },
+          h('span', null,
+            spaceNotice.code === 'SPACE_PLAN_DOWNGRADE'
+              ? t('downgradeNotice').replace('{count}', String(Array.isArray(spaceNotice.frozen_space_ids) ? spaceNotice.frozen_space_ids.length : 0))
+              : (spaceNotice.message || t('quotaFull'))),
+          h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: openPricing }, t('openPricing')))
+      : null,
     spacesState === 'error'
       ? h('div', { className: 'mcl-cloud-error', role: 'alert' },
           h('span', null, spacesError || t('loadSpacesFailed')),
@@ -98626,10 +102984,75 @@ function CloudPanel(props) {
               : null),
           space.description
             ? h('span', { className: 'mcl-cloud-option-desc' }, space.description)
+            : null,
+          space.frozenReason
+            ? h('span', { className: 'mcl-cloud-option-frozen' }, `${t('frozen')}: ${space.frozenReason}`)
             : null)))
-      : null)
+      : null,
+    createSpaceModal)
 
   /* ---------------- rendered Space ---------------- */
+  const metricsCounters = isRecord(hostMetrics?.counters) ? hostMetrics.counters : {}
+  const metricsInvokes = (metricsState.invokes.length > 0
+    ? metricsState.invokes
+    : (Array.isArray(hostMetrics?.invokes) ? hostMetrics.invokes : []))
+    .slice()
+    .reverse()
+    .slice(0, 8)
+  const metricsPages = (Array.isArray(hostMetrics?.pages) && hostMetrics.pages.length > 0
+    ? hostMetrics.pages
+    : metricsState.pages)
+    .slice()
+    .reverse()
+    .slice(0, 5)
+  const metricsSummaryText = t('metricsSummary')
+    .replace('{pages}', String(Number(metricsCounters.page || metricsState.pages.length || 0)))
+    .replace('{invokes}', String(Number(metricsCounters.invoke || metricsState.counters.requests || 0)))
+    .replace('{up}', formatBytes(Number(metricsCounters.bytesUp || metricsState.counters.bytesUp || 0)))
+    .replace('{down}', formatBytes(Number(metricsCounters.bytesDown || metricsState.counters.bytesDown || 0)))
+  const metricsPanel = metricsOpen
+    ? h('div', {
+        className: 'mcl-cloud-metrics',
+        key: `mcl-cloud-metrics-${metricsTick}`,
+        role: 'region',
+        'aria-label': t('metricsTitle'),
+      },
+        h('div', { className: 'mcl-cloud-metrics-head' },
+          h('span', { className: 'mcl-cloud-metrics-title' }, t('metricsTitle')),
+          h('span', { className: 'mcl-cloud-muted' },
+            `${t('metricsLocal')} ${metricsState.counters.local} · ${t('metricsRemote')} ${metricsState.counters.remote}`),
+          h('button', {
+            type: 'button',
+            className: 'mcl-cloud-link-button',
+            onClick: () => { void loadMetrics() },
+          }, t('metricsRefresh'))),
+        h('div', { className: 'mcl-cloud-metrics-summary' }, metricsSummaryText),
+        metricsPages.length > 0
+          ? h('div', { className: 'mcl-cloud-metrics-group' },
+              h('div', { className: 'mcl-cloud-metrics-label' }, t('metricsPageHead')),
+              metricsPages.map((entry, index) => h('div', {
+                key: `page-${index}-${entry.route || ''}`,
+                className: 'mcl-cloud-metrics-row',
+              },
+                h('span', { className: 'mcl-cloud-metrics-name' }, String(entry.route || ENTRY_ROUTE)),
+                h('span', { className: 'mcl-cloud-muted' },
+                  `${t('metricsRequests').replace('{n}', String(entry.requests ?? 0))} · ${entry.ms ?? 0} ms · ${formatBytes(entry.bytesDown)}`),
+                entry.cached ? h('span', { className: 'mcl-cloud-pill' }, t('metricsCached')) : null)))
+          : null,
+        metricsInvokes.length > 0
+          ? h('div', { className: 'mcl-cloud-metrics-group' },
+              h('div', { className: 'mcl-cloud-metrics-label' }, t('metricsInvokeHead')),
+              metricsInvokes.map((entry, index) => h('div', {
+                key: `invoke-${index}-${entry.method || ''}`,
+                className: 'mcl-cloud-metrics-row',
+              },
+                h('span', { className: 'mcl-cloud-metrics-name' }, String(entry.method || '')),
+                h('span', { className: 'mcl-cloud-pill' }, entry.local ? t('metricsLocal') : t('metricsRemote')),
+                h('span', { className: 'mcl-cloud-muted' },
+                  `${t('metricsUp')} ${formatBytes(entry.bytesUp)} · ${t('metricsDown')} ${formatBytes(entry.bytesDown)} · ${entry.ms ?? 0} ms`))))
+          : h('div', { className: 'mcl-cloud-muted' }, t('metricsEmpty')))
+    : null
+
   const renderView = selectedSpace
     ? h('div', { className: 'mcl-cloud-render' },
         banner
@@ -98642,6 +103065,9 @@ function CloudPanel(props) {
                 'aria-label': t('dismiss'),
                 title: t('dismiss'),
               }, '×'))
+          : null,
+        draftNote
+          ? h('div', { className: 'mcl-cloud-notice', role: 'status' }, t('draftKept'))
           : null,
         h('div', { className: 'mcl-cloud-surface' },
           h('div', { className: 'mcl-cloud-host', ref: hostRef, 'aria-label': displayName || t('title') }),
@@ -98673,7 +103099,8 @@ function CloudPanel(props) {
                     setReloadNonce(value => value + 1)
                   },
                 }, t('retry')))
-            : null))
+            : null),
+        metricsPanel)
     : null
 
   let body = null
@@ -98715,7 +103142,21 @@ function CloudPanel(props) {
           : null)
     : null
 
-  return h('div', { className: 'mcl-cloud-panel' }, header, agentDetails, agentErrorLine, body)
+  const accountNoticeLine = accountNotice
+    ? h('div', {
+        className: accountNoticeIsError ? 'mcl-cloud-account-error' : 'mcl-cloud-account-notice',
+        role: accountNoticeIsError ? 'alert' : 'status',
+      },
+        h('span', null, accountNotice),
+        h('button', {
+          type: 'button',
+          className: 'mcl-cloud-link-button',
+          'aria-label': t('dismiss'),
+          onClick: () => { setAccountNotice(''); setAccountNoticeIsError(false) },
+        }, '×'))
+    : null
+
+  return h('div', { className: 'mcl-cloud-panel' }, header, accountNoticeLine, agentDetails, agentErrorLine, body)
 }
 
 function CloudTabTitle(props) {
@@ -98812,6 +103253,14 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-agent-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:var(--mcl-cloud-text-2);word-break:break-word}
 .mcl-cloud-agent-permissions,.mcl-cloud-agent-hint{font-size:10.5px;line-height:1.4;color:var(--mcl-cloud-text-2)}
 .mcl-cloud-agent-error{font-size:10.5px;line-height:1.4;color:var(--mcl-cloud-danger);word-break:break-word}
+.mcl-cloud-metrics{flex:0 1 auto;max-height:38%;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:7px 8px;border:1px solid var(--mcl-cloud-border);border-radius:9px;background:var(--mcl-cloud-surface-2)}
+.mcl-cloud-metrics-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mcl-cloud-metrics-title{font-size:11px;font-weight:600;color:var(--mcl-cloud-text)}
+.mcl-cloud-metrics-summary{font-size:10.5px;line-height:1.4;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-metrics-group{display:flex;flex-direction:column;gap:3px}
+.mcl-cloud-metrics-label{font-size:10.5px;font-weight:600;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-metrics-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;font-size:10.5px;line-height:1.4}
+.mcl-cloud-metrics-name{font-weight:600;color:var(--mcl-cloud-text);word-break:break-all}
 .mcl-cloud-heading{flex:1 1 120px;display:flex;align-items:center;gap:6px;min-width:0}
 .mcl-cloud-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--mcl-cloud-border-strong);border-radius:999px;background:var(--mcl-cloud-surface-2);color:var(--mcl-cloud-text-2)}
 .mcl-cloud-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--mcl-cloud-text)}
@@ -98835,34 +103284,64 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-button:disabled{opacity:.5;cursor:default}
 .mcl-cloud-primary{background:var(--mcl-cloud-accent);border-color:var(--mcl-cloud-accent);color:var(--mcl-cloud-bg)}
 .mcl-cloud-primary:hover:not(:disabled){background:var(--mcl-cloud-accent);opacity:.88}
+.mcl-cloud-button.mcl-cloud-primary{background:var(--mcl-cloud-accent);border-color:var(--mcl-cloud-accent);color:var(--mcl-cloud-bg)}
 .mcl-cloud-link{color:var(--mcl-cloud-accent);font-size:12px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .mcl-cloud-link:hover{opacity:.8}
 .mcl-cloud-link-button{padding:0;border:0;background:none;color:var(--mcl-cloud-accent);font:inherit;font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .mcl-cloud-link-button:hover{opacity:.8}
 .mcl-cloud-login{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;padding:4px 2px}
-.mcl-cloud-login-title{font-size:13px;font-weight:600;color:var(--mcl-cloud-text)}
+.mcl-cloud-auth-eyebrow{font-size:9px;font-weight:600;letter-spacing:.12em;color:var(--mcl-cloud-accent);text-transform:uppercase}
+.mcl-cloud-login-title{font-size:16px;font-weight:650;letter-spacing:-.015em;color:var(--mcl-cloud-text)}
+.mcl-cloud-auth-subtitle{margin-top:-4px;font-size:12px;line-height:1.55;color:var(--mcl-cloud-text-2)}
 .mcl-cloud-hint{font-size:12px;line-height:1.5;color:var(--mcl-cloud-text-2);word-break:break-word}
 .mcl-cloud-hint-soft{opacity:.85}
 .mcl-cloud-auth-tabs{display:flex;flex-wrap:wrap;gap:4px}
 .mcl-cloud-auth-back{display:flex;align-items:center}
-.mcl-cloud-tab-button{flex:0 0 auto;min-height:26px;padding:0 9px;border:1px solid var(--mcl-cloud-border);border-radius:999px;background:var(--mcl-cloud-surface);color:var(--mcl-cloud-text-2);font:inherit;font-size:12px;cursor:pointer;transition:border-color .16s ease,color .16s ease,background-color .16s ease}
-.mcl-cloud-tab-button:hover:not(:disabled){border-color:var(--mcl-cloud-border-strong);color:var(--mcl-cloud-text)}
-.mcl-cloud-tab-button[aria-selected="true"]{border-color:var(--mcl-cloud-accent);color:var(--mcl-cloud-accent);background:color-mix(in srgb,var(--mcl-cloud-accent) 10%,transparent)}
-.mcl-cloud-tab-button:disabled{opacity:.5;cursor:default}
 .mcl-cloud-form{display:flex;flex-direction:column;gap:8px}
 .mcl-cloud-field{display:flex;flex-direction:column;gap:4px}
 .mcl-cloud-label{font-size:12px;color:var(--mcl-cloud-text-2)}
-.mcl-cloud-input{min-width:0;width:100%;height:30px;padding:0 8px;border:1px solid var(--mcl-cloud-border-strong);border-radius:8px;background:var(--mcl-cloud-bg);color:inherit;font:inherit}
-.mcl-cloud-input:focus-visible{border-color:var(--mcl-cloud-accent)}
-.mcl-cloud-code-row{display:flex;align-items:center;gap:6px}
+.mcl-cloud-input{min-width:0;width:100%;height:38px;padding:0 10px;border:1px solid var(--mcl-cloud-border-strong);border-radius:6px;background:var(--mcl-cloud-surface);color:inherit;font:inherit;transition:border-color .16s ease,box-shadow .16s ease}
+.mcl-cloud-input:focus-visible{border-color:var(--mcl-cloud-accent);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--mcl-cloud-accent) 25%,transparent)}
+.mcl-cloud-code-row{display:flex;align-items:stretch;gap:6px}
 .mcl-cloud-code-row .mcl-cloud-input{flex:1 1 auto;min-width:0}
+.mcl-cloud-code-row .mcl-cloud-button{max-width:48%;white-space:normal;line-height:1.25;font-size:11px}
+.mcl-cloud-consent{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.5;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-consent input{flex:0 0 auto;margin-top:2px;accent-color:var(--mcl-cloud-accent)}
+.mcl-cloud-consent a{color:var(--mcl-cloud-accent);text-underline-offset:2px}
 .mcl-cloud-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px}
+.mcl-cloud-auth-register{display:flex;align-items:center;gap:5px}
 .mcl-cloud-notice{padding:8px 10px;border:1px solid var(--dsw-alias-state-success-primary);border-radius:8px;color:var(--dsw-alias-state-success-primary);font-size:12px;line-height:1.5;word-break:break-word}
 .mcl-cloud-debug{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 9px;border:1px dashed var(--dsw-alias-state-warn-primary);border-radius:8px;color:var(--dsw-alias-state-warn-primary);font-size:12px;word-break:break-all}
 .mcl-cloud-error{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--mcl-cloud-danger);border-radius:8px;color:var(--mcl-cloud-danger);font-size:12px;word-break:break-word}
+.mcl-cloud-account-error,.mcl-cloud-account-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid var(--mcl-cloud-border-strong);border-radius:8px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.mcl-cloud-account-error{border-color:var(--mcl-cloud-danger);color:var(--mcl-cloud-danger)}
+.mcl-cloud-account-notice{border-color:var(--dsw-alias-state-success-primary);color:var(--dsw-alias-state-success-primary)}
 .mcl-cloud-chooser{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;padding-bottom:2px}
-.mcl-cloud-chooser-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 0}
+.mcl-cloud-chooser-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:2px 2px 0}
 .mcl-cloud-chooser-title{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-new-space{margin-left:auto}
+.mcl-cloud-entitlement{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid var(--mcl-cloud-border);border-radius:9px;background:var(--mcl-cloud-surface-2)}
+.mcl-cloud-entitlement-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mcl-cloud-entitlement-label{font-size:10px;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-entitlement-summary{font-size:11px;font-weight:600;line-height:1.45;color:var(--mcl-cloud-text);overflow-wrap:anywhere}
+.mcl-cloud-upgrade-link{flex:0 0 auto;font-size:11px}
+.mcl-cloud-quota-alert{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid var(--dsw-alias-state-warn-primary);border-radius:8px;color:var(--mcl-cloud-text);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.mcl-cloud-modal-backdrop{position:absolute;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px;background:color-mix(in srgb,var(--mcl-cloud-bg) 72%,transparent)}
+.mcl-cloud-create-modal{display:flex;flex-direction:column;width:min(100%,440px);max-height:calc(100% - 24px);overflow:hidden;border:1px solid var(--mcl-cloud-border-strong);border-radius:12px;background:var(--mcl-cloud-surface);box-shadow:0 14px 38px color-mix(in srgb,var(--mcl-cloud-text) 18%,transparent)}
+.mcl-cloud-create-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--mcl-cloud-border)}
+.mcl-cloud-create-head h2{margin:0;font-size:15px;font-weight:650;color:var(--mcl-cloud-text)}
+.mcl-cloud-create-body{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding:13px}
+.mcl-cloud-entitlement-modal{flex-wrap:wrap}
+.mcl-cloud-create-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mcl-cloud-create-mode{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px;border:1px solid var(--mcl-cloud-border);border-radius:8px;background:var(--mcl-cloud-bg);color:inherit;text-align:left;cursor:pointer}
+.mcl-cloud-create-mode[aria-pressed="true"]{border-color:var(--mcl-cloud-accent);box-shadow:inset 0 0 0 1px var(--mcl-cloud-accent)}
+.mcl-cloud-create-mode-title{font-size:12px;font-weight:650;color:var(--mcl-cloud-text)}
+.mcl-cloud-create-mode-desc{font-size:10.5px;line-height:1.4;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-select{appearance:auto;padding-right:8px}
+.mcl-cloud-textarea{height:76px;min-height:76px;padding:8px;resize:vertical}
+.mcl-cloud-create-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.mcl-cloud-button.mcl-cloud-primary{background:var(--mcl-cloud-accent);border-color:var(--mcl-cloud-accent);color:var(--mcl-cloud-bg)}
+.mcl-cloud-button.mcl-cloud-primary:hover:not(:disabled){background:var(--mcl-cloud-accent);opacity:.88}
 .mcl-cloud-muted{font-size:12px;color:var(--mcl-cloud-text-2)}
 .mcl-cloud-options{display:flex;flex-direction:column;gap:8px}
 .mcl-cloud-option{display:flex;flex-direction:column;gap:4px;width:100%;padding:10px 12px;border:1px solid var(--mcl-cloud-border);border-radius:10px;background:var(--mcl-cloud-surface);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
@@ -98870,6 +103349,7 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .mcl-cloud-option-name{min-width:0;font-weight:600;color:var(--mcl-cloud-text);word-break:break-word}
 .mcl-cloud-option-desc{font-size:12px;line-height:1.5;color:var(--mcl-cloud-text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mcl-cloud-option-frozen{font-size:10.5px;line-height:1.4;color:var(--dsw-alias-state-warn-primary);overflow-wrap:anywhere}
 .mcl-cloud-pill{padding:1px 6px;border:1px solid var(--mcl-cloud-border-strong);border-radius:999px;background:var(--mcl-cloud-surface-2);color:var(--mcl-cloud-text-2);font-size:10px}
 .mcl-cloud-empty{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:10px 2px}
 .mcl-cloud-empty-title{font-weight:600}
@@ -98880,6 +103360,8 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-surface{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;border:1px solid var(--mcl-cloud-border);border-radius:10px;background:var(--mcl-cloud-surface)}
 /* Stay the scroll owner after ThemeInjector adds .mcl-root{overflow:visible}. */
 .mcl-cloud-surface .mcl-cloud-host{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
+.mcl-cloud-page{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
+.mcl-cloud-page[hidden]{display:none}
 .mcl-cloud-loading{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--mcl-cloud-surface);color:var(--mcl-cloud-text-2);font-size:12px}
 .mcl-cloud-spinner{width:22px;height:22px;border-radius:50%;border:2px solid var(--mcl-cloud-border-strong);border-top-color:var(--mcl-cloud-accent);animation:mcl-cloud-spin .8s linear infinite}
 .mcl-cloud-overlay{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:var(--mcl-cloud-surface);color:var(--mcl-cloud-text);font-size:12px}
@@ -98889,10 +103371,20 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-tab-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;color:var(--dsw-alias-label-secondary)}
 .mcl-cloud-tab-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion: reduce){
-.mcl-cloud-button,.mcl-cloud-option,.mcl-cloud-icon-button,.mcl-cloud-tab-button{transition:none}
+.mcl-cloud-button,.mcl-cloud-option,.mcl-cloud-icon-button,.mcl-cloud-input{transition:none}
 .mcl-cloud-icon-button[data-busy="true"] svg{animation:none}
 .mcl-cloud-status-button[data-state="connecting"] svg{animation:none}
 .mcl-cloud-spinner{animation:none}
+}
+@media (max-width:360px){
+.mcl-cloud-chooser-head{align-items:flex-start}
+.mcl-cloud-new-space{width:100%;margin-left:0}
+.mcl-cloud-entitlement{align-items:flex-start;flex-direction:column}
+.mcl-cloud-code-row{flex-wrap:wrap}
+.mcl-cloud-code-row .mcl-cloud-button{max-width:none;width:100%;min-height:34px}
+.mcl-cloud-create-modes{grid-template-columns:minmax(0,1fr)}
+.mcl-cloud-create-actions{flex-direction:column-reverse}
+.mcl-cloud-create-actions .mcl-cloud-button{width:100%;min-height:36px}
 }
 `
 
@@ -99067,7 +103559,6 @@ exports.name = 'mcl-cloud-space-client'
 exports.inject = ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'inputTriggers', 'uiConversation']
 exports.apply = apply
 exports.__internals = { CLOUD_PAGE_RENDER_ADAPTER, resolveRuntimeMethodName, STYLES, CloudPanel, zh, en }
-
 
     return module.exports
   },
