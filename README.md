@@ -1,0 +1,264 @@
+# @mcl/dsh-cloud-plugin
+
+A DeepSeek Harness bundle that adds a **Cloud Space** tab to the right sidebar.
+It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
+real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
+actions through the DSH Host to the cloud runtime.
+
+- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.10.0`
+- DSH engine range: `>=0.2.1-rc.5 <0.4.0-0` (developed against 0.3.0-rc.2 APIs)
+- Cloud credentials live **only** in the Host, stored through `ctx.credentials`
+- No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
+
+## Routes (same-origin, under `/api/cloud-space`)
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/cloud-space/auth/status` | Safe session view: user, expiry, `apiBase`, `webOrigin`, `pendingOAuth` |
+| POST | `/api/cloud-space/auth/login` | `{email, password}` → store session, return safe status |
+| POST | `/api/cloud-space/auth/send-code` | `{email, purpose, language}` → send a `register` / `reset_password` code |
+| POST | `/api/cloud-space/auth/register` | `{email, code, password}` → register and store session |
+| POST | `/api/cloud-space/auth/reset-password` | `{email, code, newPassword}` → reset the password |
+| POST | `/api/cloud-space/auth/token` | `{accessToken}` advanced path; validates `/auth/me` first |
+| POST | `/api/cloud-space/auth/logout` | Delete local record, best-effort cloud logout |
+| GET | `/api/cloud-space/spaces` | List hosted Spaces |
+| GET | `/api/cloud-space/spaces/{id}` | Space detail |
+| POST | `/api/cloud-space/context/space` | `{space}` (id / name / slug) → `{ok, block, etag, exists, space}`; the same trusted SPACE.md block used by `/` references |
+| GET | `/api/cloud-space/spaces/{id}/runtime/start?route=/` | Runtime settings + entry page |
+| GET | `/api/cloud-space/spaces/{id}/runtime/page?route=/x` | Page artifact |
+| POST | `/api/cloud-space/spaces/{id}/runtime/state` | `{route, state}` |
+| POST | `/api/cloud-space/spaces/{id}/runtime/invoke` | `{method,args,route,state,initiator_session_id?}`; forwards `Idempotency-Key` and the Host's plugin-level client proof headers |
+| GET | `/api/cloud-space/agent/status` | Local plugin-level DSH client state: online, accepting, workspace, preset, permissions (never the client secret) |
+| POST | `/api/cloud-space/agent/presence` | One immediate presence/ping when the Cloud Space UI opens or regains focus |
+
+The route is registered with `auth: 'required'`: it speaks for the signed-in
+DSH browser and must not be an anonymous LAN surface while it holds an account
+session. No route accepts a URL or a host name. Space ids must match
+`[A-Za-z0-9][A-Za-z0-9_-]{0,63}`; routes are validated path strings; the
+upstream base is fixed by configuration.
+
+
+## Plugin-level DSH Agent client (0.8.0)
+
+One signed-in DSH Cloud Space plugin instance is one cloud **client**, not one
+per Space or tab. On login/startup the Host registers a stable random
+`agent_client_id` plus a one-time per-client secret (both in `ctx.credentials`);
+the cloud stores only the secret's SHA-256. A single heartbeat timer (30 s
+lease class) plus one claim long-poll loop receive turns for this client. The
+list is account-private and contains no local path, OS user name, token or
+secret.
+
+Two origins share the same cloud `agent_turns` inbox:
+
+* **MCL `trigger_agent_session`** — when a hosted page/service method is invoked
+  through this plugin, `CloudClient` attaches `X-Mesocosm-Agent-Client` and
+  `X-Mesocosm-Agent-Secret` to `runtime/invoke`. The cloud validates that the
+  client belongs to the same account and is online, creates/resumes the cloud
+  session, stores one pending turn and returns immediately with `session_id`
+  (`model_id` and `assistant_message` are empty). The page polls
+  `agent_session_state(session_id)` as before. A direct website proxy or OAuth
+  MCP call has no such proof and still receives `CAPABILITY_NOT_AVAILABLE`.
+* **Mesocosm Web "Send to DSH"** — the user selects one of their own online
+  clients, submits a prompt and receives a stored task id. Tasks are persisted
+  and readable after a page refresh. The plugin accepts Web tasks by default
+  and exposes no switch to turn that off in the panel.
+
+The Host's `host/agent-runner.js` creates/resumes a real DSH Agent session with
+the Host **default model** (a cloud model id is never used), the configured
+`agentPreset` (default `standard`) and a workspace: a page-triggered turn
+inherits the initiating DSH session's workspace; a Web task uses
+`defaultWorkspace` or the DSH default directory. It reports the real
+`dsh_session_id` to the cloud before `followup`, waits for the Agent to become
+idle, and writes back `idle` + `assistant_message` or `failed` + error. The
+prompt receives a small trusted runtime context (Space id + route + tool hint,
+no credentials), and `cloud_space_*` tools default to the bound Space when
+`space` is omitted. Leases are refreshed by heartbeats while a turn runs;
+expired leases become a terminal failure and are never auto-replayed.
+
+Configuration additions (all optional): `agentDisplayName`, `acceptWebTasks`
+(default **true**; deployment-level opt-out only — the panel has no switch),
+`agentPreset`, `defaultWorkspace`, `heartbeatSeconds`, `leaseSeconds`,
+`claimWaitSeconds`, `turnTimeoutMs`. The full defaults and commentary are in
+`cordis.patch.yml`.
+
+## Agent tools
+
+The Host also registers tools for the current DSH Agent. They use the same
+`TokenStore` and `CloudClient` as the sidebar, so a session signed in through
+the Cloud Space tab is immediately available to the Agent (and survives page
+refreshes / plugin reinstall through `ctx.credentials`):
+
+| Tool | Purpose |
+| --- | --- |
+| `cloud_space_list` | List accessible cloud Spaces by id, name, slug and status |
+| `cloud_space_create` | Create a Space (optional initial files/data); a full plan returns `QUOTA_EXHAUSTED` with `limit`, `used` and `tier` |
+| `cloud_space_inspect` | One read/search entry point; `action` is optional (`inspect` default). `inspect`: pages + page methods, MCS methods, diagnostics, files and (optionally) data; `mode: DEVELOPMENT` + `path` reads one text source file. `render`: what the page at `route` (default `/`) actually renders, as plain text — the page artifact mounted with the MCL renderer under jsdom, page `init` run, no stylesheet, style, class or colour; returns blocks, text, invoked methods and any `init` error. `read`: numbered (`N→`), paged source with `offset`/`limit`/`raw` and the file `etag`. `grep`: regex search over the Space's text sources with path/line/column, optional context and `include` glob |
+| `cloud_space_write` | One mutation entry point; `action` is optional (`edit` default). `edit`: anchored replacement (`old_string`/`new_string` or ordered `edits[]`), unique-match rule, `expected_etag` guard, one PUT, compile-on-save. `write`: create or fully replace a source/asset from `content`, same guard and verify step. `delete`: remove one file, never the Space |
+| `cloud_space_invoke` | Invoke an MCS service method or page script method (auto-prefixes `self.` on a matching page route) |
+| `cloud_space_compile` | `action` is optional (`compile` default). `compile`: validate MCL/MCS source (inline `source` or stored `path`; `language` inferred from a `.mcl`/`.mcs` path) without writing the Space, returning diagnostics and the tree etag. `diagnostics`: whole-tree diagnostics; pass `snapshotId` to verify a tree etag (`SNAPSHOT_NOT_CURRENT` when stale) |
+
+These are separate from the local `mcl_*` tools so both local and cloud Spaces
+can be used in one session. Each tool fails with a stable code; in particular
+`AUTH_REQUIRED` means the Cloud Space tab needs a Mesocosm login. Tools are
+registered only when the Host exposes `ctx.tools`; a bare checkout still loads
+the sidebar bridge. The Host calls the account runtime endpoints
+`GET /runtime/inspect`, `POST /runtime/compile`, and
+`GET /runtime/diagnostics` directly (not through the browser bridge).
+Creation and file edits use the account APIs `POST /spaces` and
+`PUT|DELETE /spaces/{id}/files/{path}`. A quota failure is preserved as a tool
+error, not swallowed: `QUOTA_EXHAUSTED` includes `limit`, `used`, `tier` and an
+upgrade/delete hint.
+
+### Reading and editing hosted source
+
+The Mesocosm client edits a Space in a workbench with a file tree and a code
+editor. An Agent has no local checkout, so the six tools cover the same loop;
+the three groups that overlap are merged behind an `action` selector so the
+tool list stays short:
+
+```text
+cloud_space_inspect  action: inspect | render | read | grep
+cloud_space_write    action: edit | write | delete
+cloud_space_compile  action: compile | diagnostics
+```
+
+0. `cloud_space_inspect` `action: "render"` shows what the page actually shows
+   — plain text with headings, buttons, inputs, conditions, loops and open
+   dialogs, after the page `init` has run, with every style removed. It never
+   reads source code for this; it mounts the same page artifact the sidebar
+   renders.
+1. `cloud_space_inspect` `action: "grep"` finds the file and line
+   (`include: "*.mcl"` and so on).
+2. `cloud_space_inspect` `action: "read"` returns numbered lines plus the file
+   `etag`; long files are paged with `offset`/`limit` and `nextOffset`.
+3. `cloud_space_write` `action: "edit"` replaces an exact `old_string` with
+   `new_string`. A zero match fails `EDIT_NOT_FOUND` with nearby-line hints;
+   more than one fails `EDIT_AMBIGUOUS` with the line numbers unless
+   `replace_all` is set. Several edits in one call apply in order to one
+   in-memory copy and are written with a single PUT, so a failing later edit
+   leaves the cloud copy untouched. `action: "write"` creates or fully replaces
+   a file; `action: "delete"` removes one file.
+
+Rendering needs the renderer and jsdom: the plugin resolves
+`@mcl/browser-renderer` and `jsdom` from its own `node_modules` first, then the
+sibling SDK checkout or the Mesocosm web workspace (`MCL_RENDERER_ENTRY` /
+`MCL_SDK_DIR` override). Without them `render` answers `available: false` with
+a reason and the rest of the tool is unchanged.
+
+`expected_etag` makes an edit, write or delete refuse a stale base
+(`FILE_CHANGED` with `current_etag`). The cloud API has no conditional PUT, so
+this is a read-then-write check that narrows, but does not close, the race
+window. `.mcl`/`.mcs` edits and writes compile themselves by default
+(`verify: false` to skip) and return `verify.diagnostics`, mirroring the
+workbench's save-then-check loop.
+
+## Bundled skill
+
+The bundle ships one authoring skill and registers it into the Harness skill
+registry from `host/skills.js` on load, so installing the plugin is the only
+step:
+
+| Skill | Purpose |
+| --- | --- |
+| `skills/cloud-space-mcl-code-editor/SKILL.md` | A short syntax framework for hosted MCL pages and MCS services: where code lives, a minimal page, which `cloud_space_*` tool to use for editing/searching/viewing, hard rules, reference index and verification loop. Detailed syntax contracts live in `references/` (`pages.md`, `forms-and-actions.md`, `data-views.md`, `services-and-data.md`, `troubleshooting.md`), each with a **Read when** line and an **In this file** section map — like the local `mcl-mcs-code-editor` skill. Tool arguments, return shapes and error codes belong to the tool schemas, not the skill. |
+
+It is the cloud counterpart of `mcl-mcs-code-editor` from `@mcl/dsh-plugin`
+(which targets local Spaces and `mcl_*`). Both can be installed at once; the
+names differ, and each body names the tools it applies to. A profile without
+`@deepseek-ai/dsh-skill` never exposes the skill and still loads the sidebar and
+tools. Adding a skill means creating `skills/<kebab-name>/SKILL.md` (with
+`name`, `description`, and a body) and relying on the existing `skills/**` entry
+in `files`; `test/skills.test.mjs` checks the frontmatter, the directory name
+and that the tool names in the body exist.
+
+## Configuration
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `apiBase` | `https://api.mesocosm.im/api/cloud/v1` | Account + Cloud Space API root. `http` is allowed only for loopback unless `allowInsecureHttp` is true. |
+| `webOrigin` | `https://www.mesocosm.im` | Mesocosm website origin for "Open in Mesocosm" (`/spaces/{id}`). Empty also means this product site; it is never the DSH listener origin. |
+| `clientVersion` | `dsh-cloud-plugin/0.10.0` | Sent as `X-Mesocosm-Client-Version`. |
+| `timeoutMs` | `30000` | Per-attempt upstream timeout (1000..300000). |
+| `allowInsecureHttp` | `false` | Permit a non-loopback plain-http `apiBase` (tests/trusted LAN only). |
+| `renderSdkDir` | empty | Optional absolute path to a local `mesocosm/mcl_sdk` checkout. Enables `cloud_space_inspect action="render"` by locating `browser/dist/index.js` and its `jsdom` dependency. `MCL_SDK_DIR` overrides this at process level. |
+
+`stateDir` does not exist: tokens are stored in the DSH credentials service, so
+no plugin-owned state directory is needed. See [docs/auth.md](docs/auth.md).
+
+## Behaviour
+
+- **Auth**: email/password login (default), registration with an email
+  verification code, password reset through an email code, or a pasted account
+  access token (advanced). No fake OAuth: the browser OAuth callback is pending
+  upstream. Passwords are sent to the cloud as the client-side SHA-256 hex
+  digest (the same contract as the website and both desktop frontends); the
+  plaintext never leaves the Host.
+- **Local debug**: the DSH login form shows the verification code inline when
+  the configured cloud API is started with
+  `MESOCOSM_DEBUG_VERIFICATION_CODES=1`. The API only returns `debug_code`
+  under that explicit flag; production responses omit it. See the workspace
+  script `scripts/start-local-cloud-api.py` and the dev config bundle README.
+- **Local persistence**: the session lives in `ctx.credentials`, not in the
+  browser. Refresh tokens are renewed by the Host, and the local dev launcher
+  keeps its SQLite DB/JWT under `~/.dsh/mcl-cloud-dev/`, so page refreshes,
+  plugin reinstalls and DSH/API restarts do not require another login.
+- **Rendering**: iframe adapter (fixed overlays and `vw/vh` stay inside the MCL
+  panel), `@mcl/browser-renderer`; page init action; subpage navigation via
+  `runtime/page`; service bridge calls mapped to
+  `POST /runtime/invoke` with `self.*` for page methods and `mcs` names
+  otherwise, plus a state shadow matching the website runtime.
+- **`/` reference**: the DSH input source `cloud-space` lists cloud Spaces from
+  the Host bridge; picking one opens another Cloud Space sidebar tab and inserts
+  a `/cloud-space-<id>` reference chip. Typed references also render as chips
+  through `conversation.user.text.node`.
+- **`/` reference → SPACE.md context (0.10.0)**: on submit, the Host reads the
+  claimed user message in the `agent/pre-step` waterfall. For every
+  `/cloud-space-<id>` chip it resolves the Space, reads `SPACE.md` through the
+  existing Space file API, and appends one durable `user/message` with
+  `source.kind: 'mcl-cloud-space'` (the Chat view renders it as a collapsed
+  context row). The block is ≤ 8,192 chars and carries the space / slug / id,
+  SPACE.md etag + read time, the host, and “本会话引用的是 X”. Same session +
+  Space + etag is injected once while the chip stays in the message; an etag
+  change or a re-reference after removing the chip injects again. The same
+  step calls `SessionSpaceBindings.bind(sessionId, spaceId)` so later
+  `cloud_space_*` calls can omit `space`. See
+  [docs/space-context.md](docs/space-context.md).
+- **Detail header**: the rendered Space header shows the Space name with an
+  external-link icon that opens the Mesocosm website; there is no
+  “back to list” button in the detail view.
+- **Header actions**: refresh is a direct icon button; sign-out is a
+  de-emphasized item inside the “more actions” SVG menu instead of a text
+  button.
+- **Writes**: no automatic retries of invoke/state requests. A user-gesture
+  invoke from the renderer gets a fresh `Idempotency-Key`; the Host replays only
+  after a 401 refresh.
+- **Isolation**: each sidebar tab owns its own renderer instance, route, and
+  state shadow; selection is remembered per session+tab (id and name only).
+
+## Build and test
+
+```sh
+# Renderer bundle (uses ../../browser/dist/index.js, or MCL_RENDERER_ENTRY)
+node scripts/build-client.mjs
+# or: npm run build:client
+
+# Host + client tests, no DSH installation required
+node --test test/*.test.mjs
+# or: npm test
+```
+
+`client/client.js` is generated and committed. `esbuild` is the only dev
+dependency; `MCL_RENDERER_ENTRY` and `ESBUILD_BIN` override discovery.
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [Install and integration](docs/install.md)
+- [Authentication and token lifecycle](docs/auth.md)
+- [Limitations and non-goals](docs/limitations.md)
+- [Verification record](docs/verification.md)
+
+## License
+
+MIT. The bundled renderer's third-party licences are listed in
+[client/THIRD_PARTY_NOTICES.md](client/THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,46 @@
+# MCL Cloud Space bundle.
+#
+# The Host half registers the same-origin /api/cloud-space bridge and owns the
+# Mesocosm account session in ctx.credentials. The browser half declares
+# dsh.client in package.json and adds the right-sidebar "Cloud Space" tab.
+#
+# Defaults are listed for discoverability; all fields are optional.
+- insert:
+    - id: mcl-cloud
+      name: '@mcl/dsh-cloud-plugin'
+      config:
+        # Account + Cloud Space API root. Must be http(s); plain http is only
+        # accepted for loopback (or with allowInsecureHttp: true).
+        apiBase: 'https://api.mesocosm.im/api/cloud/v1'
+        # Mesocosm website origin for the "Open in Mesocosm" link (/spaces/{id}).
+        # Empty means https://www.mesocosm.im; this is the product site, not the
+        # DSH web listener.
+        webOrigin: 'https://www.mesocosm.im'
+        # Sent as X-Mesocosm-Client-Version.
+        clientVersion: 'dsh-cloud-plugin/0.9.0'
+        # Per-attempt upstream timeout in milliseconds (1000..300000).
+        timeoutMs: 30000
+        # Allow a non-loopback plain-http apiBase (tests / trusted LAN only).
+        allowInsecureHttp: false
+        # Plugin-level DSH Agent worker: ONE client connection per DSH Host,
+        # never per Space or per tab. Only the display name/platform/version/
+        # capability list is sent to the cloud; no local path or token.
+        agentDisplayName: 'DeepSeek Harness'
+        # Whether the Mesocosm website may send tasks to this DSH. On by
+        # default; the Cloud Space panel has no switch and the setting is not
+        # persisted per user. Set false only for a restricted deployment.
+        acceptWebTasks: true
+        # DSH Agent preset used for cloud-triggered sessions.
+        agentPreset: 'standard'
+        # Workspace for Web-origin sessions. Empty uses the initiating DSH
+        # session's workspace for page triggers and the DSH default directory
+        # for Web tasks. Must be an absolute path when set.
+        defaultWorkspace: ''
+        # Optional local mcl_sdk checkout for the read-only `render` action.
+        # Empty keeps the action unavailable; set an absolute path such as
+        # /path/to/mesocosm/mcl_sdk to load browser/dist + jsdom.
+        renderSdkDir: ''
+        heartbeatSeconds: 25
+        leaseSeconds: 90
+        claimWaitSeconds: 15
+        turnTimeoutMs: 1800000
