@@ -4,6 +4,7 @@ import { once } from 'node:events'
 import test from 'node:test'
 
 import { CloudBridgeError } from '../host/errors.js'
+import { CloudClient } from '../host/cloud-client.js'
 import { createCloudHandler } from '../host/routes.js'
 
 async function withBridge(client, run) {
@@ -106,7 +107,18 @@ test('GET space templates selects locale and returns a safe compact catalog', as
     listSpaceTemplates: async locale => {
       requestedLocale = locale
       return [
-        { id: 'tpl-1', name: 'Research', description: 'Start research.' },
+        {
+          id: 'tpl-1',
+          name: 'Research',
+          description: 'Start research.',
+          screenshot_urls: ['https://cdn.example.test/research.png', 'https://cdn.example.test/second.png'],
+        },
+        {
+          id: 'tpl-2',
+          name: 'Unsafe preview',
+          screenshot_urls: ['javascript:alert(1)', '/relative/preview.png', 'https://cdn.example.test/safe.png'],
+        },
+        { id: 'tpl-3', name: 'No preview' },
         { id: 'malformed', description: 'Name missing.' },
         'not-a-template',
       ]
@@ -117,7 +129,103 @@ test('GET space templates selects locale and returns a safe compact catalog', as
     assert.equal(response.status, 200)
     assert.equal(requestedLocale, 'zh-CN')
     assert.deepEqual(await response.json(), {
-      templates: [{ id: 'tpl-1', name: 'Research', description: 'Start research.' }],
+      templates: [
+        {
+          id: 'tpl-1',
+          name: 'Research',
+          description: 'Start research.',
+          previewUrl: 'https://cdn.example.test/research.png',
+        },
+        {
+          id: 'tpl-2',
+          name: 'Unsafe preview',
+          description: '',
+          previewUrl: 'https://cdn.example.test/safe.png',
+        },
+        { id: 'tpl-3', name: 'No preview', description: '', previewUrl: '' },
+      ],
     })
   })
+})
+
+test('CloudClient create uses Host credentials, forwards its idempotency key, and never retries uncertain writes', async () => {
+  const calls = []
+  const client = new CloudClient({
+    apiBase: 'https://api.example.test/api/cloud/v1',
+    clientVersion: 'test-client',
+    timeoutMs: 1_000,
+    tokens: {
+      read: async () => ({ accessToken: 'unused-session-token' }),
+      accessToken: async () => 'host-owned-token',
+    },
+    fetchImpl: async (url, init) => {
+      calls.push({ url: String(url), init })
+      return new Response(JSON.stringify({ id: 'space-created', name: 'Research' }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      })
+    },
+  })
+  const created = await client.createSpace({ name: 'Research', templateId: 'tpl-1' }, 'create-once')
+  assert.equal(created.id, 'space-created')
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, 'https://api.example.test/api/cloud/v1/spaces')
+  assert.equal(calls[0].init.headers.authorization, 'Bearer host-owned-token')
+  assert.equal(calls[0].init.headers['idempotency-key'], 'create-once')
+  assert.deepEqual(JSON.parse(calls[0].init.body), {
+    name: 'Research',
+    description: '',
+    slug: '',
+    runtime_mode: 'compat',
+    files: {},
+    data: {},
+    template_id: 'tpl-1',
+  })
+
+  let attempts = 0
+  const uncertainClient = new CloudClient({
+    apiBase: 'https://api.example.test/api/cloud/v1',
+    clientVersion: 'test-client',
+    timeoutMs: 1_000,
+    tokens: {
+      read: async () => ({ accessToken: 'unused-session-token' }),
+      accessToken: async () => 'host-owned-token',
+    },
+    fetchImpl: async () => {
+      attempts += 1
+      const error = new Error('timed out')
+      error.name = 'TimeoutError'
+      throw error
+    },
+  })
+  await assert.rejects(
+    uncertainClient.createSpace({ name: 'Ambiguous' }, 'create-ambiguous'),
+    error => error.code === 'UPSTREAM_TIMEOUT' && error.details?.outcome === 'unknown',
+  )
+  assert.equal(attempts, 1)
+})
+
+test('CloudClient loads the public published-template catalog without a template scope', async () => {
+  let request
+  const client = new CloudClient({
+    apiBase: 'https://api.example.test/api/cloud/v1',
+    clientVersion: 'test-client',
+    timeoutMs: 1_000,
+    tokens: {
+      read: async () => ({ accessToken: 'host-token' }),
+      accessToken: async () => 'host-token',
+    },
+    fetchImpl: async (url, init) => {
+      request = { url: String(url), init }
+      return new Response(JSON.stringify([
+        { id: 'published-template-id', public_slug: 'research-starter', name: 'Research starter', description: 'Ready to research.' },
+      ]), { status: 200, headers: { 'content-type': 'application/json' } })
+    },
+  })
+
+  const templates = await client.listSpaceTemplates('zh-CN')
+  assert.equal(request.url, 'https://api.example.test/api/cloud/v1/space-templates/public?locale=zh-CN')
+  assert.equal(request.init.headers.authorization, undefined)
+  assert.equal(templates[0].id, 'published-template-id')
+  assert.equal(templates[0].public_slug, 'research-starter')
 })

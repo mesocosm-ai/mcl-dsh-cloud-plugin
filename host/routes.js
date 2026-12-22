@@ -72,6 +72,29 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
+const MAX_TEMPLATE_PREVIEW_URL = 2048
+
+/** Public template cards carry screenshots; forward one absolute http(s) image
+ * URL so the picker can show a preview, and drop anything else (relative
+ * paths, data URLs, control characters, oversized values). */
+function templatePreviewUrl(item) {
+  const candidates = [
+    ...(Array.isArray(item.screenshot_urls) ? item.screenshot_urls : []),
+    item.preview_url,
+    item.cover_url,
+    item.image_url,
+  ]
+  for (const candidate of candidates) {
+    if (typeof candidate !== 'string') continue
+    const value = candidate.trim()
+    if (!value || value.length > MAX_TEMPLATE_PREVIEW_URL) continue
+    if (!/^https?:\/\//i.test(value)) continue
+    if (/[\u0000-\u0020\u007f]/.test(value)) continue
+    return value
+  }
+  return ''
+}
+
 async function readJson(req) {
   const chunks = []
   let size = 0
@@ -431,6 +454,7 @@ export function createCloudHandler({ client, tokens, config, resolveWebOrigin, c
             id: item.id,
             name: item.name,
             description: typeof item.description === 'string' ? item.description : '',
+            previewUrl: templatePreviewUrl(item),
           }))
         return sendJson(res, 200, { templates })
       }

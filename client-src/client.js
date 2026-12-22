@@ -65,13 +65,22 @@ const zh = {
   createBlank: '空白 Space',
   createFromTemplate: '从模板创建',
   createSpaceTitle: '创建云端 Space',
-  createSpaceName: 'Space 名称',
-  createSpaceDescription: '描述（可选）',
+  createEyebrow: 'MESOCOSM CLOUD',
+  createSubtitle: '命名并选择起点，创建后即可开始。',
+  createSpaceName: '名称',
+  createSpaceDescription: '描述',
+  optional: '可选',
+  namePlaceholder: '例如：产品调研空间',
+  descriptionPlaceholder: '一句话说明它用来做什么',
   createSpaceAction: '创建 Space',
   creatingSpace: '正在创建…',
   cancel: '取消',
-  selectTemplate: '选择模板',
-  noTemplates: '暂无可用模板，将使用空白 Space。',
+  selectTemplate: '模板',
+  templateListLabel: '可用模板',
+  templateCount: '{n} 个模板',
+  spaceQuotaShort: 'Space {used}/{limit}',
+  noTemplateDescription: '这个模板还没有介绍。',
+  noTemplates: '暂无可用模板，可改用空白 Space 创建。',
   loadingTemplates: '正在加载模板…',
   templatesFailed: '模板加载失败，请重试。',
   entitlement: '服务权益',
@@ -84,8 +93,8 @@ const zh = {
   createSuccess: 'Space 创建成功。',
   createFailed: '创建 Space 失败',
   requiredName: '请输入 Space 名称。',
-  blankDescription: '从空白 Space 开始搭建自己的工作空间。',
-  templateDescription: '使用预置模板创建，可立即开始。',
+  blankDescription: '从一张干净的画布开始。',
+  templateDescription: '用预置页面和数据结构快速起步。',
   unknownTier: '云端 Space',
   tierFree: '免费版',
   tierPlus: 'Plus',
@@ -227,13 +236,22 @@ const en = {
   createBlank: 'Blank Space',
   createFromTemplate: 'From template',
   createSpaceTitle: 'Create a cloud Space',
-  createSpaceName: 'Space name',
-  createSpaceDescription: 'Description (optional)',
+  createEyebrow: 'MESOCOSM CLOUD',
+  createSubtitle: 'Name it and pick a starting point — you can refine it afterwards.',
+  createSpaceName: 'Name',
+  createSpaceDescription: 'Description',
+  optional: 'Optional',
+  namePlaceholder: 'e.g. Product research',
+  descriptionPlaceholder: 'One line about what this Space is for',
   createSpaceAction: 'Create Space',
   creatingSpace: 'Creating…',
   cancel: 'Cancel',
-  selectTemplate: 'Choose a template',
-  noTemplates: 'No templates available. A blank Space will be created.',
+  selectTemplate: 'Template',
+  templateListLabel: 'Available templates',
+  templateCount: '{n} templates',
+  spaceQuotaShort: '{used}/{limit} Spaces',
+  noTemplateDescription: 'No description yet.',
+  noTemplates: 'No templates available. Create a blank Space instead.',
   loadingTemplates: 'Loading templates…',
   templatesFailed: 'Could not load templates. Try again.',
   entitlement: 'Service entitlement',
@@ -246,8 +264,8 @@ const en = {
   createSuccess: 'Space created.',
   createFailed: 'Could not create Space',
   requiredName: 'Enter a Space name.',
-  blankDescription: 'Start with a blank Space and shape your own workspace.',
-  templateDescription: 'Start quickly with a ready-to-use template.',
+  blankDescription: 'Start from a clean canvas.',
+  templateDescription: 'Begin with a ready-made layout and data model.',
   unknownTier: 'Cloud Space',
   tierFree: 'Free',
   tierPlus: 'Plus',
@@ -409,6 +427,49 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
+// A blank Space is seeded with a scaffold page whose only job is to tell the
+// owner to edit `main.mcl`. That is cloud content, not the Space's UI, so the
+// panel replaces it with an honest empty state. Product copy is fixed English
+// here on purpose: the seed page it replaces is English too.
+const BLANK_SPACE_TEXT = 'This Space runs on Mesocosm Cloud. Edit main.mcl to build your page.'
+const EMPTY_SPACE_TITLE = 'The current space is empty.'
+const EMPTY_SPACE_HINT = 'You can ask Agent to develop or modify this space.'
+const BLANK_SPACE_COMPONENTS = new Set(['page', 'heading', 'text'])
+
+function isBlankSpacePage(artifact) {
+  if (!isRecord(artifact) || !isRecord(artifact.ir)) return false
+  if (Array.isArray(artifact.script_methods) && artifact.script_methods.length > 0) return false
+  if (isRecord(artifact.local_methods) && Object.keys(artifact.local_methods).length > 0) return false
+  let contentComponents = 0
+  let marker = false
+  let foreign = false
+  const visit = node => {
+    if (!isRecord(node) || foreign) return
+    if (node.node_type === 'component') {
+      const name = String(node.component_name || '')
+      if (!BLANK_SPACE_COMPONENTS.has(name)) {
+        foreign = true
+        return
+      }
+      if (name === 'heading' || name === 'text') contentComponents += 1
+      const text = String(node.textContent || '').trim()
+      if (name === 'text') {
+        if (text === BLANK_SPACE_TEXT) marker = true
+        else foreign = true
+      } else if (name === 'heading' && text === '') {
+        foreign = true
+      }
+    }
+    const children = Array.isArray(node.children) ? node.children : []
+    for (const child of children) visit(child)
+  }
+  visit(artifact.ir)
+  if (foreign) return false
+  // An empty `view` is blank too, not just the exact seeded scaffold.
+  if (contentComponents === 0) return true
+  return marker && contentComponents <= 2
+}
+
 function isStrongPassword(value) {
   return (
     typeof value === 'string'
@@ -464,6 +525,26 @@ function spaceErrorText(error, t, fallbackKey = 'createFailed') {
   if (code === 'QUOTA_EXHAUSTED' || error?.status === 409) return t('err_QUOTA_EXHAUSTED')
   if (error && typeof error.message === 'string' && error.message) return error.message
   return t(fallbackKey)
+}
+
+/**
+ * Whether the "开通增值服务" entry should be offered.
+ *
+ * A paid Space entitlement (client plan or Space-only subscription) already
+ * covers the account, so an upgrade entry next to the entitlement summary is
+ * noise while the quota still has room. It reappears when the quota is full,
+ * where a higher tier is the actionable next step.
+ */
+function shouldShowUpgradeEntry(limits, spaceCount) {
+  const maxSpaces = Number(limits?.max_spaces)
+  const spaceLimitKnown = Number.isFinite(maxSpaces) && maxSpaces >= 0
+  const atSpaceLimit = spaceLimitKnown && Number(spaceCount) >= maxSpaces
+  const sources = Array.isArray(limits?.entitlement_sources) ? limits.entitlement_sources : []
+  const hasPaidSpaceService = sources.length > 0
+    || limits?.tier === 'plus'
+    || limits?.tier === 'max'
+    || limits?.stacked === true
+  return !hasPaidSpaceService || atSpaceLimit
 }
 
 /* ------------------------------------------------------------------ */
@@ -969,6 +1050,94 @@ function MoreIcon() {
   h('circle', { key: 'c', cx: 12, cy: 19, r: 1.6 }))
 }
 
+function CloseIcon() {
+  return h('svg', {
+    viewBox: '0 0 24 24',
+    width: 14,
+    height: 14,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.9,
+    strokeLinecap: 'round',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  },
+  h('path', { key: 'a', d: 'M6 6l12 12' }),
+  h('path', { key: 'b', d: 'M18 6L6 18' }))
+}
+
+function ChevronDownIcon() {
+  return h('svg', {
+    viewBox: '0 0 24 24',
+    width: 14,
+    height: 14,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  },
+  h('path', { key: 'a', d: 'm6 9 6 6 6-6' }))
+}
+
+function CheckIcon() {
+  return h('svg', {
+    viewBox: '0 0 24 24',
+    width: 15,
+    height: 15,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2.2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  },
+  h('path', { key: 'a', d: 'm4 12.5 5 5L20 6.5' }))
+}
+
+function BlankModeIcon() {
+  return h('svg', {
+    viewBox: '0 0 24 24',
+    width: 15,
+    height: 15,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  },
+  h('rect', { key: 'a', x: 3, y: 3, width: 18, height: 18, rx: 4.5 }),
+  h('path', { key: 'b', d: 'M12 8.5v7M8.5 12h7' }))
+}
+
+function TemplateModeIcon() {
+  return h('svg', {
+    viewBox: '0 0 24 24',
+    width: 15,
+    height: 15,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  },
+  h('rect', { key: 'a', x: 3.5, y: 3.5, width: 7, height: 7, rx: 2 }),
+  h('rect', { key: 'b', x: 13.5, y: 3.5, width: 7, height: 7, rx: 2 }),
+  h('rect', { key: 'c', x: 3.5, y: 13.5, width: 7, height: 7, rx: 2 }),
+  h('rect', { key: 'd', x: 13.5, y: 13.5, width: 7, height: 7, rx: 2 }))
+}
+
+function templateLetter(name) {
+  const text = String(name || '').trim()
+  return text ? text.slice(0, 1).toUpperCase() : '·'
+}
+
 function AgentStatusIcon({ state }) {
   if (state === 'online') {
     return h('svg', {
@@ -1074,13 +1243,15 @@ function CloudPanel(props) {
   const [templates, setTemplates] = React.useState([])
   const [templatesState, setTemplatesState] = React.useState('idle')
   const [selectedTemplateId, setSelectedTemplateId] = React.useState('')
-  const [lastCreateIdempotencyKey, setLastCreateIdempotencyKey] = React.useState('')
+  const [templatePickerOpen, setTemplatePickerOpen] = React.useState(false)
+  const [lastCreateIdempotencyKey, setLastCreateIdempotencyKey] = React.useState(null)
   const [selectedId, setSelectedId] = React.useState(() => params.spaceId || remembered?.id || '')
   const [route, setRoute] = React.useState(ENTRY_ROUTE)
   const [routeQuery, setRouteQuery] = React.useState({})
   const [pageState, setPageState] = React.useState('idle')
   const [pageError, setPageError] = React.useState('')
   const [pageMissing, setPageMissing] = React.useState(false)
+  const [pageEmpty, setPageEmpty] = React.useState(false)
   const [contentRendered, setContentRendered] = React.useState(false)
   const [banner, setBanner] = React.useState('')
   const [reloadNonce, setReloadNonce] = React.useState(0)
@@ -1099,6 +1270,9 @@ function CloudPanel(props) {
   const hostRef = React.useRef(null)
   const menuRef = React.useRef(null)
   const createDialogRef = React.useRef(null)
+  const templateTriggerRef = React.useRef(null)
+  const templatePickerRef = React.useRef(null)
+  const templateListRef = React.useRef(null)
   const createReturnFocusRef = React.useRef(null)
   const createIdempotencyKeyRef = React.useRef('')
   const createBusyRef = React.useRef(false)
@@ -1111,8 +1285,8 @@ function CloudPanel(props) {
     createMode,
     createMode === 'template' ? selectedTemplateId : '',
   ])
-  const lastCreateAttemptMatches = Boolean(lastCreateIdempotencyKey)
-    && createIdempotencyKeyRef.current?.fingerprint === createFormFingerprint
+  const lastCreateAttemptMatches = isRecord(lastCreateIdempotencyKey)
+    && lastCreateIdempotencyKey.fingerprint === createFormFingerprint
   const agentStatusRef = React.useRef(null)
   const agentDetailsRef = React.useRef(null)
   const sdkRef = React.useRef(null)
@@ -1167,6 +1341,8 @@ function CloudPanel(props) {
     renderedRef.current = ''
     setAuth({ authenticated: false, user: null })
     setAuthError(message || t('sessionExpired'))
+    setAccountNotice('')
+    setAccountNoticeIsError(false)
     setSpaces([])
     setSpaceLimits(null)
     setSpaceNotice(null)
@@ -1174,6 +1350,7 @@ function CloudPanel(props) {
     setSpacesError('')
     setPageState('idle')
     setPageError('')
+    setPageEmpty(false)
     setBanner('')
   }, [disposeSdk, t])
 
@@ -1303,7 +1480,11 @@ function CloudPanel(props) {
     if (!createOpen || !tab?.visible) return undefined
     createReturnFocusRef.current = document.activeElement
     const focusTimer = window.setTimeout(() => {
-      createDialogRef.current?.querySelector('input:not([type="checkbox"]), select, textarea, button')?.focus()
+      const dialog = createDialogRef.current
+      if (!dialog) return
+      const target = dialog.querySelector('input:not([type="checkbox"]):not(:disabled), textarea:not(:disabled)')
+        || dialog.querySelector('button:not(:disabled)')
+      target?.focus()
     }, 0)
     const onKeyDown = event => {
       if (event.key === 'Escape' && !createBusyRef.current && !createUncertainRef.current) setCreateOpen(false)
@@ -1330,6 +1511,41 @@ function CloudPanel(props) {
       }
     }
   }, [createOpen, tab?.visible])
+
+  // The template list stays inside the dialog flow (not a fixed popover) so the
+  // narrow sidebar never clips it; it still behaves like a listbox: focus moves
+  // into the list, Escape returns to the trigger, and outside clicks close it.
+  const closeTemplatePicker = (returnFocus) => {
+    setTemplatePickerOpen(false)
+    if (returnFocus) {
+      window.setTimeout(() => { templateTriggerRef.current?.focus() }, 0)
+    }
+  }
+
+  React.useEffect(() => {
+    if (!templatePickerOpen) return undefined
+    const focusTimer = window.setTimeout(() => {
+      const list = templateListRef.current
+      if (!list) return
+      const target = list.querySelector('[role="option"][aria-selected="true"]')
+        || list.querySelector('[role="option"]')
+      if (target) target.focus()
+    }, 0)
+    const onPointerDown = event => {
+      if (templatePickerRef.current && !templatePickerRef.current.contains(event.target)) {
+        setTemplatePickerOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    return () => {
+      window.clearTimeout(focusTimer)
+      document.removeEventListener('mousedown', onPointerDown)
+    }
+  }, [templatePickerOpen])
+
+  React.useEffect(() => {
+    if (!createOpen || createMode !== 'template') setTemplatePickerOpen(false)
+  }, [createOpen, createMode])
 
   React.useEffect(() => {
     if (!menuOpen) return undefined
@@ -1431,7 +1647,7 @@ function CloudPanel(props) {
     setCreateMode('blank')
     setSelectedTemplateId('')
     createIdempotencyKeyRef.current = ''
-    setLastCreateIdempotencyKey('')
+    setLastCreateIdempotencyKey(null)
     setCreateOpen(true)
   }
 
@@ -1518,10 +1734,11 @@ function CloudPanel(props) {
       setCreateOpen(false)
       setCreateUncertain(false)
       createIdempotencyKeyRef.current = ''
-      setLastCreateIdempotencyKey('')
+      setLastCreateIdempotencyKey(null)
       setCreateName('')
       setCreateDescription('')
-      setNotice(t('createSuccess'))
+      setAccountNotice(t('createSuccess'))
+      setAccountNoticeIsError(false)
       chooseSpace(newSpace)
       void loadSpaces()
     } catch (error) {
@@ -1537,7 +1754,7 @@ function CloudPanel(props) {
         setCreateUncertain(uncertain)
         if (!uncertain) {
           createIdempotencyKeyRef.current = ''
-          setLastCreateIdempotencyKey('')
+          setLastCreateIdempotencyKey(null)
         }
         if (error.code === 'QUOTA_EXHAUSTED' || error.status === 409) void loadSpaces()
       }
@@ -1689,6 +1906,7 @@ function CloudPanel(props) {
       setPageState('idle')
       setPageError('')
       setPageMissing(false)
+      setPageEmpty(false)
       setBanner('')
       clearTabSelection(sessionId, tab?.id)
     } catch (error) {
@@ -1704,7 +1922,7 @@ function CloudPanel(props) {
     setCreateOpen(false)
     setCreateError('')
     createIdempotencyKeyRef.current = ''
-    setLastCreateIdempotencyKey('')
+    setLastCreateIdempotencyKey(null)
   }
 
   const chooseSpace = (space) => {
@@ -1719,6 +1937,7 @@ function CloudPanel(props) {
     setPageState('idle')
     setPageError('')
     setPageMissing(false)
+    setPageEmpty(false)
     setBanner('')
     setSelectedId(space.id)
     rememberTabSelection(sessionId, tab?.id, space)
@@ -1736,6 +1955,7 @@ function CloudPanel(props) {
     setPageState('idle')
     setPageError('')
     setPageMissing(false)
+    setPageEmpty(false)
     setBanner('')
   }
 
@@ -1770,6 +1990,7 @@ function CloudPanel(props) {
       dataVersionRef.current = cachedPage.dataVersion
       setPageError('')
       setPageMissing(false)
+      setPageEmpty(false)
       setBanner('')
       setPageState('ready')
       setContentRendered(true)
@@ -1798,6 +2019,7 @@ function CloudPanel(props) {
     setPageState('loading')
     setPageError('')
     setPageMissing(false)
+    setPageEmpty(false)
     setBanner('')
     const pageContainer = document.createElement('div')
     pageContainer.className = 'mcl-cloud-page'
@@ -1848,6 +2070,30 @@ function CloudPanel(props) {
         return
       }
 
+      // The seeded scaffold is not content the owner wrote: show the panel's
+      // empty state instead of mounting it (and skip its missing `init`).
+      if (targetRoute === ENTRY_ROUTE && isBlankSpacePage(artifact)) {
+        try { pageContainer.remove() } catch {}
+        pagesRef.current.delete(pageKey)
+        if (!isCurrent()) return
+        if (abortRef.current === controller) abortRef.current = null
+        setPageEmpty(true)
+        setDraftNote(false)
+        setBanner('')
+        setPageState('ready')
+        setContentRendered(true)
+        const blankEndedAt = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+        metricsRecordPage({
+          route: targetRoute,
+          requests: pageRequests,
+          ms: Math.round(blankEndedAt - pageStartedAt),
+          at: Date.now(),
+          cached: false,
+        })
+        if (metricsEnabled()) void loadMetrics()
+        return
+      }
+
       dataVersionRef.current = dataVersion
       let shadowState = isRecord(artifact.initial_state) ? { ...artifact.initial_state } : {}
       const scriptMethods = new Set(
@@ -1882,6 +2128,9 @@ function CloudPanel(props) {
 
       const invoke = async (request) => {
         const rawName = String(request?.methodName || '').trim()
+        // The renderer runs `init` through this bridge. A page that simply has
+        // no `init` is not an error the owner should see.
+        const isPageInit = rawName === 'init' || request?.componentId === '__page_init__'
         if (!rawName) {
           return {
             isSuccess: false,
@@ -1987,7 +2236,7 @@ function CloudPanel(props) {
           }
           if (error.status === 401 || error.code === 'AUTH_REQUIRED') {
             handleAuthLost(error.message || t('sessionExpired'))
-          } else {
+          } else if (!(isPageInit && error.code === 'METHOD_NOT_FOUND')) {
             setBanner(`${t('invokeFailed')}: ${error.message || error.code || t('pageError')}`)
           }
           return {
@@ -2149,11 +2398,16 @@ function CloudPanel(props) {
       try { sdk.setRoute(targetRoute, isRecord(targetQuery) ? targetQuery : {}) } catch {}
       setPageState('ready')
       let initError = null
-      try {
-        const result = await sdk.triggerAction({ componentId: '__page_init__', eventName: 'init' })
-        if (result && result._error && isRecord(result._error)) initError = result._error
-      } catch (error) {
-        initError = { code: 'RUNTIME_ERROR', message: error instanceof Error ? error.message : String(error) }
+      // Do not ask the runtime for an `init` the page does not declare: the
+      // hosted executor would answer METHOD_NOT_FOUND for a perfectly valid
+      // static page. Older artifacts with no method list still get the call.
+      if (!Array.isArray(artifact.script_methods) || scriptMethods.has('init')) {
+        try {
+          const result = await sdk.triggerAction({ componentId: '__page_init__', eventName: 'init' })
+          if (result && result._error && isRecord(result._error)) initError = result._error
+        } catch (error) {
+          initError = { code: 'RUNTIME_ERROR', message: error instanceof Error ? error.message : String(error) }
+        }
       }
       if (!isCurrent()) return
       if (initError && initError.code !== 'METHOD_NOT_FOUND') {
@@ -2223,6 +2477,7 @@ function CloudPanel(props) {
     setPageState('idle')
     setPageError('')
     setPageMissing(false)
+    setPageEmpty(false)
     setBanner('')
   }, [spaces, spacesState, selectedId, disposeSdk])
 
@@ -2515,6 +2770,7 @@ function CloudPanel(props) {
   const maxSpaces = Number(spaceLimits?.max_spaces)
   const spaceLimitKnown = Number.isFinite(maxSpaces) && maxSpaces >= 0
   const atSpaceLimit = spaceLimitKnown && spaces.length >= maxSpaces
+  const showUpgradeEntry = shouldShowUpgradeEntry(spaceLimits, spaces.length)
   const entitlementTier = spaceLimits?.tier_label
     || (spaceLimits?.tier === 'plus' ? t('tierPlus') : spaceLimits?.tier === 'max' ? t('tierMax') : t('tierFree'))
   const usedBytes = Number(spaceLimits?.storage_bytes ?? spaceLimits?.used_storage_bytes ?? 0)
@@ -2534,11 +2790,159 @@ function CloudPanel(props) {
     h('div', { className: 'mcl-cloud-entitlement-copy' },
       h('span', { className: 'mcl-cloud-entitlement-label' }, t('entitlement')),
       h('span', { className: 'mcl-cloud-entitlement-summary' }, entitlementSummary)),
-    h('button', {
-      type: 'button',
-      className: 'mcl-cloud-link-button mcl-cloud-upgrade-link',
-      onClick: openPricing,
-    }, t('upgradeService')))
+    showUpgradeEntry
+      ? h('button', {
+          type: 'button',
+          className: 'mcl-cloud-link-button mcl-cloud-upgrade-link',
+          onClick: openPricing,
+        }, t('upgradeService'))
+      : null)
+  const selectedTemplate = templates.find(item => item.id === selectedTemplateId) || null
+  const templateCountLabel = templates.length > 0 ? t('templateCount').replace('{n}', String(templates.length)) : ''
+
+  const selectTemplate = (templateId) => {
+    setSelectedTemplateId(templateId)
+    setCreateError('')
+    closeTemplatePicker(true)
+    if (!createUncertain && lastCreateIdempotencyKey) {
+      createIdempotencyKeyRef.current = ''
+      setLastCreateIdempotencyKey(null)
+    }
+  }
+
+  const onTemplateTriggerKeyDown = (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (templates.length > 0 && !createBusy && !createUncertain) setTemplatePickerOpen(true)
+    } else if (event.key === 'Escape' && templatePickerOpen) {
+      event.preventDefault()
+      event.stopPropagation()
+      closeTemplatePicker(false)
+    }
+  }
+
+  const onTemplateOptionKeyDown = (event) => {
+    const list = templateListRef.current
+    const options = list ? [...list.querySelectorAll('[role="option"]')] : []
+    if (options.length === 0) return
+    const current = options.indexOf(event.currentTarget)
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      event.stopPropagation()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      options[(current + step + options.length) % options.length]?.focus()
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault()
+      event.stopPropagation()
+      options[event.key === 'Home' ? 0 : options.length - 1]?.focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      closeTemplatePicker(true)
+    } else if (event.key === 'Tab') {
+      setTemplatePickerOpen(false)
+    }
+  }
+
+  const templateThumb = template => h('span', { className: 'mcl-cloud-template-thumb', 'aria-hidden': 'true' },
+    h('span', { className: 'mcl-cloud-template-thumb-letter' }, templateLetter(template.name)),
+    typeof template.previewUrl === 'string' && template.previewUrl
+      ? h('img', {
+          className: 'mcl-cloud-template-thumb-image',
+          src: template.previewUrl,
+          alt: '',
+          loading: 'lazy',
+          decoding: 'async',
+          referrerPolicy: 'no-referrer',
+          onError: event => { event.currentTarget.style.visibility = 'hidden' },
+        })
+      : null)
+
+  const templateCopy = template => h('span', { className: 'mcl-cloud-template-copy' },
+    h('span', { className: 'mcl-cloud-template-name' }, template.name),
+    h('span', { className: 'mcl-cloud-template-desc' },
+      template.description ? template.description : t('noTemplateDescription')))
+
+  const templateField = createMode === 'template'
+    ? h('div', { className: 'mcl-cloud-field mcl-cloud-template-field' },
+        h('div', { className: 'mcl-cloud-field-head' },
+          h('label', { className: 'mcl-cloud-label', htmlFor: 'mcl-cloud-template-select' }, t('selectTemplate')),
+          templatesState === 'ready' && templates.length > 0
+            ? h('span', { className: 'mcl-cloud-field-meta' }, templateCountLabel)
+            : null),
+        templatesState === 'loading'
+          ? h('div', { className: 'mcl-cloud-template-skeleton', role: 'status', 'aria-label': t('loadingTemplates') },
+              [0, 1, 2].map(index => h('div', { key: index, className: 'mcl-cloud-template-skeleton-row', 'aria-hidden': 'true' },
+                h('span', { className: 'mcl-cloud-template-skeleton-thumb' }),
+                h('span', { className: 'mcl-cloud-template-skeleton-lines' },
+                  h('span', null),
+                  h('span', null)))))
+          : templatesState === 'error'
+            ? h('div', { className: 'mcl-cloud-create-inline-error', role: 'alert' },
+                h('span', null, createError || t('templatesFailed')),
+                h('button', {
+                  type: 'button',
+                  className: 'mcl-cloud-link-button',
+                  onClick: () => { setCreateError(''); void loadTemplates() },
+                }, t('retry')))
+            : templates.length === 0
+              ? h('div', { className: 'mcl-cloud-create-empty' }, t('noTemplates'))
+              : h('div', { className: 'mcl-cloud-template-picker', ref: templatePickerRef },
+                  h('button', {
+                    type: 'button',
+                    id: 'mcl-cloud-template-select',
+                    ref: templateTriggerRef,
+                    className: 'mcl-cloud-template-trigger',
+                    'data-open': templatePickerOpen ? 'true' : 'false',
+                    'aria-haspopup': 'listbox',
+                    'aria-expanded': templatePickerOpen ? 'true' : 'false',
+                    'aria-controls': templatePickerOpen ? 'mcl-cloud-template-listbox' : undefined,
+                    disabled: createBusy || createUncertain,
+                    onClick: () => {
+                      if (createBusy || createUncertain) return
+                      setTemplatePickerOpen(open => !open)
+                    },
+                    onKeyDown: onTemplateTriggerKeyDown,
+                  },
+                    selectedTemplate
+                      ? h('span', { className: 'mcl-cloud-template-trigger-main' },
+                          templateThumb(selectedTemplate),
+                          templateCopy(selectedTemplate))
+                      : h('span', { className: 'mcl-cloud-template-trigger-main mcl-cloud-template-placeholder' }, t('selectTemplate')),
+                    h('span', { className: 'mcl-cloud-template-chevron', 'aria-hidden': 'true' }, h(ChevronDownIcon))),
+                  templatePickerOpen
+                    ? h('div', { className: 'mcl-cloud-template-popover' },
+                        h('div', {
+                          className: 'mcl-cloud-template-list',
+                          id: 'mcl-cloud-template-listbox',
+                          ref: templateListRef,
+                          role: 'listbox',
+                          tabIndex: -1,
+                          'aria-label': t('templateListLabel'),
+                          onKeyDown: onTemplateOptionKeyDown,
+                        },
+                          templates.map(template => {
+                            const active = template.id === selectedTemplateId
+                            return h('button', {
+                              key: template.id,
+                              type: 'button',
+                              role: 'option',
+                              className: 'mcl-cloud-template-option',
+                              'aria-selected': active ? 'true' : 'false',
+                              tabIndex: active ? 0 : -1,
+                              disabled: createBusy || createUncertain,
+                              onClick: () => selectTemplate(template.id),
+                              onKeyDown: onTemplateOptionKeyDown,
+                            },
+                              templateThumb(template),
+                              templateCopy(template),
+                              active
+                                ? h('span', { className: 'mcl-cloud-template-check', 'aria-hidden': 'true' }, h(CheckIcon))
+                                : null)
+                          })))
+                    : null))
+    : null
+
   const createSpaceModal = createOpen
     ? h('div', {
         className: 'mcl-cloud-modal-backdrop',
@@ -2550,87 +2954,70 @@ function CloudPanel(props) {
           role: 'dialog',
           'aria-modal': 'true',
           'aria-labelledby': 'mcl-cloud-create-title',
+          'aria-describedby': 'mcl-cloud-create-subtitle',
         },
-          h('div', { className: 'mcl-cloud-create-head' },
-            h('h2', { id: 'mcl-cloud-create-title' }, t('createSpaceTitle')),
+          h('header', { className: 'mcl-cloud-create-head' },
+            h('div', { className: 'mcl-cloud-create-heading' },
+              h('span', { className: 'mcl-cloud-create-eyebrow' }, t('createEyebrow')),
+              h('h2', { id: 'mcl-cloud-create-title' }, t('createSpaceTitle')),
+              h('p', { id: 'mcl-cloud-create-subtitle', className: 'mcl-cloud-create-subtitle' }, t('createSubtitle'))),
             h('button', {
               type: 'button',
-              className: 'mcl-cloud-icon-button',
+              className: 'mcl-cloud-create-close',
               disabled: createBusy || createUncertain,
               'aria-label': t('cancel'),
+              title: t('cancel'),
               onClick: closeCreateDialog,
-            }, '×')),
+            }, h(CloseIcon))),
           h('div', { className: 'mcl-cloud-create-body' },
-            h('div', { className: 'mcl-cloud-entitlement mcl-cloud-entitlement-modal' },
-              h('div', { className: 'mcl-cloud-entitlement-copy' },
-                h('span', { className: 'mcl-cloud-entitlement-label' }, t('entitlement')),
-                h('span', { className: 'mcl-cloud-entitlement-summary' }, entitlementSummary)),
-              atSpaceLimit ? h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: openPricing }, t('upgradeService')) : null),
-            h('div', { className: 'mcl-cloud-create-modes', role: 'group', 'aria-label': t('createSpace') },
-              h('button', {
-                type: 'button',
-                className: 'mcl-cloud-create-mode',
-                disabled: createBusy || createUncertain,
-                'aria-pressed': createMode === 'blank' ? 'true' : 'false',
-                onClick: () => {
-                  setCreateMode('blank')
-                  setCreateError('')
-                  setCreateUncertain(false)
-                  createIdempotencyKeyRef.current = ''
-                  setLastCreateIdempotencyKey('')
+            h('form', {
+              className: 'mcl-cloud-create-form',
+              id: 'mcl-cloud-create-form',
+              onSubmit: createSpace,
+            },
+              h('div', { className: 'mcl-cloud-create-modes', role: 'group', 'aria-label': t('createSpace') },
+                h('button', {
+                  type: 'button',
+                  className: 'mcl-cloud-create-mode',
+                  disabled: createBusy || createUncertain,
+                  'aria-pressed': createMode === 'blank' ? 'true' : 'false',
+                  onClick: () => {
+                    setCreateMode('blank')
+                    setTemplatePickerOpen(false)
+                    setCreateError('')
+                    setCreateUncertain(false)
+                    createIdempotencyKeyRef.current = ''
+                    setLastCreateIdempotencyKey(null)
+                  },
                 },
-              },
-                h('span', { className: 'mcl-cloud-create-mode-title' }, t('createBlank')),
-                h('span', { className: 'mcl-cloud-create-mode-desc' }, t('blankDescription'))),
-              h('button', {
-                type: 'button',
-                className: 'mcl-cloud-create-mode',
-                disabled: createBusy || createUncertain,
-                'aria-pressed': createMode === 'template' ? 'true' : 'false',
-                onClick: () => {
-                  setCreateMode('template')
-                  setCreateError('')
-                  setCreateUncertain(false)
-                  createIdempotencyKeyRef.current = ''
-                  setLastCreateIdempotencyKey('')
-                  if (templatesState === 'idle' || templatesState === 'error') void loadTemplates()
+                  h('span', { className: 'mcl-cloud-create-mode-icon', 'aria-hidden': 'true' }, h(BlankModeIcon)),
+                  h('span', { className: 'mcl-cloud-create-mode-title' }, t('createBlank'))),
+                h('button', {
+                  type: 'button',
+                  className: 'mcl-cloud-create-mode',
+                  disabled: createBusy || createUncertain,
+                  'aria-pressed': createMode === 'template' ? 'true' : 'false',
+                  onClick: () => {
+                    setCreateMode('template')
+                    setCreateError('')
+                    setCreateUncertain(false)
+                    createIdempotencyKeyRef.current = ''
+                    setLastCreateIdempotencyKey(null)
+                    if (templatesState === 'idle' || templatesState === 'error') void loadTemplates()
+                  },
                 },
-              },
-                h('span', { className: 'mcl-cloud-create-mode-title' }, t('createFromTemplate')),
-                h('span', { className: 'mcl-cloud-create-mode-desc' }, t('templateDescription')))),
-            createMode === 'template'
-              ? h('div', { className: 'mcl-cloud-field' },
-                  h('label', { className: 'mcl-cloud-label', htmlFor: 'mcl-cloud-template-select' }, t('selectTemplate')),
-                  templatesState === 'loading'
-                    ? h('div', { className: 'mcl-cloud-hint', role: 'status' }, t('loadingTemplates'))
-                    : templatesState === 'error'
-                      ? h('div', { className: 'mcl-cloud-error', role: 'alert' },
-                          h('span', null, createError || t('templatesFailed')),
-                          h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: () => { setCreateError(''); void loadTemplates() } }, t('retry')))
-                      : templates.length > 0
-                        ? h('select', {
-                            id: 'mcl-cloud-template-select',
-                            className: 'mcl-cloud-input mcl-cloud-select',
-                            value: selectedTemplateId,
-                            disabled: createBusy || createUncertain,
-                            onChange: event => {
-                              setSelectedTemplateId(event.target.value)
-                              setCreateError('')
-                              if (!createUncertain && lastCreateIdempotencyKey) {
-                                createIdempotencyKeyRef.current = ''
-                                setLastCreateIdempotencyKey('')
-                              }
-                            },
-                          }, templates.map(template => h('option', { key: template.id, value: template.id }, template.name)))
-                        : h('div', { className: 'mcl-cloud-hint' }, t('noTemplates')))
-              : null,
-            h('form', { className: 'mcl-cloud-form mcl-cloud-create-form', onSubmit: createSpace },
+                  h('span', { className: 'mcl-cloud-create-mode-icon', 'aria-hidden': 'true' }, h(TemplateModeIcon)),
+                  h('span', { className: 'mcl-cloud-create-mode-title' }, t('createFromTemplate')))),
+              h('p', { className: 'mcl-cloud-create-mode-hint' },
+                createMode === 'template' ? t('templateDescription') : t('blankDescription')),
+              templateField,
               h('label', { className: 'mcl-cloud-field' },
                 h('span', { className: 'mcl-cloud-label' }, t('createSpaceName')),
                 h('input', {
                   type: 'text',
                   className: 'mcl-cloud-input',
                   value: createName,
+                  placeholder: t('namePlaceholder'),
                   maxLength: 120,
                   required: true,
                   autoFocus: true,
@@ -2642,15 +3029,18 @@ function CloudPanel(props) {
                       setCreateUncertain(false)
                     } else if (lastCreateIdempotencyKey) {
                       createIdempotencyKeyRef.current = ''
-                      setLastCreateIdempotencyKey('')
+                      setLastCreateIdempotencyKey(null)
                     }
                   },
                 })),
               h('label', { className: 'mcl-cloud-field' },
-                h('span', { className: 'mcl-cloud-label' }, t('createSpaceDescription')),
+                h('span', { className: 'mcl-cloud-label-row' },
+                  h('span', { className: 'mcl-cloud-label' }, t('createSpaceDescription')),
+                  h('span', { className: 'mcl-cloud-optional' }, t('optional'))),
                 h('textarea', {
                   className: 'mcl-cloud-input mcl-cloud-textarea',
                   value: createDescription,
+                  placeholder: t('descriptionPlaceholder'),
                   maxLength: 2000,
                   disabled: createBusy || createUncertain,
                   onChange: event => {
@@ -2660,12 +3050,12 @@ function CloudPanel(props) {
                       setCreateUncertain(false)
                     } else if (lastCreateIdempotencyKey) {
                       createIdempotencyKeyRef.current = ''
-                      setLastCreateIdempotencyKey('')
+                      setLastCreateIdempotencyKey(null)
                     }
                   },
                 })),
               createError && templatesState !== 'error'
-                ? h('div', { className: 'mcl-cloud-error', role: 'alert' },
+                ? h('div', { className: 'mcl-cloud-create-inline-error', role: 'alert' },
                     h('span', null, createError),
                     lastCreateAttemptMatches && !atSpaceLimit
                       ? h('button', {
@@ -2676,24 +3066,34 @@ function CloudPanel(props) {
                         }, t('retrySameCreate'))
                       : null)
                 : null,
-              createUncertain ? h('div', { className: 'mcl-cloud-hint', role: 'status' }, t('createOutcomeUnknown')) : null,
+              createUncertain
+                ? h('div', { className: 'mcl-cloud-create-hint', role: 'status' }, t('createOutcomeUnknown'))
+                : null,
               atSpaceLimit
                 ? h('div', { className: 'mcl-cloud-quota-alert', role: 'status' },
                     h('span', null, t('quotaFull')),
                     h('button', { type: 'button', className: 'mcl-cloud-link-button', onClick: openPricing }, t('openPricing')))
-                : null,
-              h('div', { className: 'mcl-cloud-create-actions' },
-                h('button', {
-                  type: 'button',
-                  className: 'mcl-cloud-button',
-                  disabled: createBusy || createUncertain,
-                  onClick: closeCreateDialog,
-                }, t('cancel')),
-                h('button', {
-                  type: 'submit',
-                  className: 'mcl-cloud-button mcl-cloud-primary',
-                  disabled: createBusy || !spaceLimitKnown || atSpaceLimit || (createMode === 'template' && (templatesState !== 'ready' || templates.length === 0)),
-                }, createBusy ? t('creatingSpace') : t('createSpaceAction')))))))
+                : null)),
+          h('footer', { className: 'mcl-cloud-create-actions' },
+            h('span', {
+              className: 'mcl-cloud-create-quota',
+              'data-full': atSpaceLimit ? 'true' : 'false',
+            }, spaceLimitKnown
+              ? `${entitlementTier} · ${t('spaceQuotaShort').replace('{used}', String(spaces.length)).replace('{limit}', String(maxSpaces))}`
+              : t('quotaPreflightFailed')),
+            h('span', { className: 'mcl-cloud-create-buttons' },
+              h('button', {
+                type: 'button',
+                className: 'mcl-cloud-button mcl-cloud-create-cancel',
+                disabled: createBusy || createUncertain,
+                onClick: closeCreateDialog,
+              }, t('cancel')),
+              h('button', {
+                type: 'submit',
+                form: 'mcl-cloud-create-form',
+                className: 'mcl-cloud-button mcl-cloud-primary mcl-cloud-create-submit',
+                disabled: createBusy || !spaceLimitKnown || atSpaceLimit || (createMode === 'template' && (templatesState !== 'ready' || templates.length === 0)),
+              }, createBusy ? t('creatingSpace') : t('createSpaceAction'))))))
       : null
 
   const chooser = h('div', { className: 'mcl-cloud-chooser' },
@@ -2869,6 +3269,11 @@ function CloudPanel(props) {
                     setReloadNonce(value => value + 1)
                   },
                 }, t('retry')))
+            : null,
+          pageEmpty
+            ? h('div', { className: 'mcl-cloud-overlay mcl-cloud-empty-overlay', role: 'status' },
+                h('div', { className: 'mcl-cloud-overlay-title' }, EMPTY_SPACE_TITLE),
+                h('div', { className: 'mcl-cloud-hint' }, EMPTY_SPACE_HINT))
             : null),
         metricsPanel)
     : null
@@ -3096,20 +3501,91 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-entitlement-summary{font-size:11px;font-weight:600;line-height:1.45;color:var(--mcl-cloud-text);overflow-wrap:anywhere}
 .mcl-cloud-upgrade-link{flex:0 0 auto;font-size:11px}
 .mcl-cloud-quota-alert{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid var(--dsw-alias-state-warn-primary);border-radius:8px;color:var(--mcl-cloud-text);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
-.mcl-cloud-modal-backdrop{position:absolute;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px;background:color-mix(in srgb,var(--mcl-cloud-bg) 72%,transparent)}
-.mcl-cloud-create-modal{display:flex;flex-direction:column;width:min(100%,440px);max-height:calc(100% - 24px);overflow:hidden;border:1px solid var(--mcl-cloud-border-strong);border-radius:12px;background:var(--mcl-cloud-surface);box-shadow:0 14px 38px color-mix(in srgb,var(--mcl-cloud-text) 18%,transparent)}
-.mcl-cloud-create-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--mcl-cloud-border)}
-.mcl-cloud-create-head h2{margin:0;font-size:15px;font-weight:650;color:var(--mcl-cloud-text)}
-.mcl-cloud-create-body{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding:13px}
-.mcl-cloud-entitlement-modal{flex-wrap:wrap}
-.mcl-cloud-create-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.mcl-cloud-create-mode{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px;border:1px solid var(--mcl-cloud-border);border-radius:8px;background:var(--mcl-cloud-bg);color:inherit;text-align:left;cursor:pointer}
-.mcl-cloud-create-mode[aria-pressed="true"]{border-color:var(--mcl-cloud-accent);box-shadow:inset 0 0 0 1px var(--mcl-cloud-accent)}
-.mcl-cloud-create-mode-title{font-size:12px;font-weight:650;color:var(--mcl-cloud-text)}
-.mcl-cloud-create-mode-desc{font-size:10.5px;line-height:1.4;color:var(--mcl-cloud-text-2)}
-.mcl-cloud-select{appearance:auto;padding-right:8px}
-.mcl-cloud-textarea{height:76px;min-height:76px;padding:8px;resize:vertical}
-.mcl-cloud-create-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.mcl-cloud-create-modal,.mcl-cloud-create-modal *{box-sizing:border-box}
+.mcl-cloud-modal-backdrop{position:absolute;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:10px;background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.24));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:mcl-cloud-fade-in .16s ease both}
+.mcl-cloud-create-modal{position:relative;display:flex;flex-direction:column;width:min(100%,420px);max-height:calc(100% - 12px);overflow:hidden;border:1px solid var(--mcl-cloud-border-strong);border-radius:var(--dsw-radius-lg,16px);background:var(--mcl-cloud-surface);box-shadow:0 24px 60px -18px var(--dsw-alias-bg-mask-3,rgba(0,0,0,.48)),0 8px 20px -12px var(--dsw-alias-bg-mask-2,rgba(0,0,0,.2));animation:mcl-cloud-dialog-in .2s cubic-bezier(.2,.7,.2,1) both}
+.mcl-cloud-create-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 13px;border-bottom:1px solid var(--mcl-cloud-border)}
+.mcl-cloud-create-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mcl-cloud-create-eyebrow{font-size:9px;font-weight:650;letter-spacing:.14em;color:var(--mcl-cloud-text-2);text-transform:uppercase}
+.mcl-cloud-create-head h2{margin:0;font-size:16.5px;line-height:1.3;font-weight:650;letter-spacing:-.018em;color:var(--mcl-cloud-text)}
+.mcl-cloud-create-subtitle{margin:1px 0 0;font-size:11.5px;line-height:1.55;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-create-close{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:1px -4px 0 0;padding:0;border:0;border-radius:7px;background:transparent;color:var(--mcl-cloud-text-2);cursor:pointer;transition:color .16s ease,background-color .16s ease}
+.mcl-cloud-create-close:hover:not(:disabled){color:var(--mcl-cloud-text);background:color-mix(in srgb,var(--mcl-cloud-text) 8%,transparent)}
+.mcl-cloud-create-close:disabled{opacity:.45;cursor:default}
+.mcl-cloud-create-close svg{display:block}
+.mcl-cloud-create-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:15px 20px 16px}
+.mcl-cloud-create-form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mcl-cloud-create-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--mcl-cloud-border);border-radius:10px;background:color-mix(in srgb,var(--mcl-cloud-text) 4%,transparent)}
+.mcl-cloud-create-mode{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:32px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--mcl-cloud-text-2);font-size:12px;font-weight:600;cursor:pointer;transition:color .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
+.mcl-cloud-create-mode:hover:not(:disabled):not([aria-pressed="true"]){color:var(--mcl-cloud-text);background:color-mix(in srgb,var(--mcl-cloud-text) 5%,transparent)}
+.mcl-cloud-create-mode[aria-pressed="true"]{border-color:var(--mcl-cloud-border);background:var(--mcl-cloud-surface);color:var(--mcl-cloud-text);box-shadow:0 1px 2px var(--dsw-alias-bg-mask-2,rgba(0,0,0,.12))}
+.mcl-cloud-create-mode:disabled{opacity:.5;cursor:default}
+.mcl-cloud-create-mode-icon{display:inline-flex;color:currentColor;opacity:.85}
+.mcl-cloud-create-mode-icon svg{display:block}
+.mcl-cloud-create-mode-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcl-cloud-create-mode-hint{margin:-6px 0 0;font-size:11px;line-height:1.5;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-create-form .mcl-cloud-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mcl-cloud-create-form .mcl-cloud-label{font-size:11.5px;font-weight:600;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-field-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mcl-cloud-field-meta{font-size:10px;color:var(--mcl-cloud-text-2);font-variant-numeric:tabular-nums}
+.mcl-cloud-label-row{display:flex;align-items:baseline;gap:6px}
+.mcl-cloud-optional{font-size:10px;color:var(--mcl-cloud-text-2);opacity:.75}
+.mcl-cloud-create-form .mcl-cloud-input{height:36px;padding:0 10px;border-radius:8px;background:var(--mcl-cloud-surface);border-color:var(--mcl-cloud-border-strong);font-size:12.5px}
+.mcl-cloud-create-form .mcl-cloud-input::placeholder{color:var(--mcl-cloud-text-2);opacity:.7}
+.mcl-cloud-create-form .mcl-cloud-input:hover:not(:disabled):not(:focus-visible){border-color:var(--dsw-alias-border-l3,color-mix(in srgb,var(--mcl-cloud-text) 16%,transparent))}
+.mcl-cloud-create-form .mcl-cloud-input:focus-visible{border-color:var(--mcl-cloud-accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--mcl-cloud-accent) 14%,transparent)}
+.mcl-cloud-template-field{position:relative}
+.mcl-cloud-template-picker{position:relative;display:flex;flex-direction:column;min-width:0}
+.mcl-cloud-template-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:7px;border:1px solid var(--mcl-cloud-border-strong);border-radius:10px;background:var(--mcl-cloud-surface);color:var(--mcl-cloud-text);text-align:left;cursor:pointer;transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease}
+.mcl-cloud-template-trigger:hover:not(:disabled){border-color:var(--dsw-alias-border-l3,color-mix(in srgb,var(--mcl-cloud-text) 16%,transparent));background:color-mix(in srgb,var(--mcl-cloud-text) 2.5%,var(--mcl-cloud-surface))}
+.mcl-cloud-template-trigger[data-open="true"]{border-color:var(--mcl-cloud-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--mcl-cloud-accent) 10%,transparent)}
+.mcl-cloud-template-trigger:disabled{opacity:.55;cursor:default}
+.mcl-cloud-template-trigger-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.mcl-cloud-template-placeholder{font-size:12px;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-template-thumb{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:46px;height:46px;overflow:hidden;border:1px solid var(--mcl-cloud-border);border-radius:8px;background:linear-gradient(145deg,color-mix(in srgb,var(--mcl-cloud-text) 10%,transparent),color-mix(in srgb,var(--mcl-cloud-text) 4%,transparent));color:var(--mcl-cloud-text-2)}
+.mcl-cloud-template-thumb-letter{font-size:16px;font-weight:650;letter-spacing:-.02em;opacity:.7}
+.mcl-cloud-template-thumb-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.mcl-cloud-template-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+.mcl-cloud-template-name{font-size:12.5px;font-weight:600;line-height:1.35;color:var(--mcl-cloud-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcl-cloud-template-desc{font-size:10.5px;line-height:1.45;color:var(--mcl-cloud-text-2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.mcl-cloud-template-chevron{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--mcl-cloud-text-2);transition:transform .18s cubic-bezier(.2,.7,.2,1)}
+.mcl-cloud-template-trigger[data-open="true"] .mcl-cloud-template-chevron{transform:rotate(180deg)}
+.mcl-cloud-template-chevron svg{display:block}
+.mcl-cloud-template-popover{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:6;overflow:hidden;border:1px solid var(--mcl-cloud-border-strong);border-radius:10px;background:var(--mcl-cloud-surface);box-shadow:0 16px 36px -18px var(--dsw-alias-bg-mask-3,rgba(0,0,0,.4)),0 4px 12px -8px var(--dsw-alias-bg-mask-2,rgba(0,0,0,.18));animation:mcl-cloud-pop-in .16s cubic-bezier(.2,.7,.2,1) both}
+.mcl-cloud-template-list{display:flex;flex-direction:column;gap:2px;max-height:174px;overflow:auto;overscroll-behavior:contain;padding:4px}
+.mcl-cloud-template-option{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--mcl-cloud-text);text-align:left;cursor:pointer;transition:background-color .14s ease,border-color .14s ease}
+.mcl-cloud-template-option:hover:not(:disabled){background:color-mix(in srgb,var(--mcl-cloud-text) 6%,transparent)}
+.mcl-cloud-template-option[aria-selected="true"]{border-color:color-mix(in srgb,var(--mcl-cloud-accent) 22%,transparent);background:color-mix(in srgb,var(--mcl-cloud-accent) 7%,transparent)}
+.mcl-cloud-template-option:disabled{opacity:.55;cursor:default}
+.mcl-cloud-template-option .mcl-cloud-template-thumb{width:52px;height:40px;border-radius:6px}
+.mcl-cloud-template-option .mcl-cloud-template-thumb-letter{font-size:14px}
+.mcl-cloud-template-option .mcl-cloud-template-name{font-size:12px}
+.mcl-cloud-template-check{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:var(--mcl-cloud-accent);color:var(--mcl-cloud-surface)}
+.mcl-cloud-template-check svg{display:block}
+.mcl-cloud-template-skeleton{display:flex;flex-direction:column;gap:4px}
+.mcl-cloud-template-skeleton-row{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--mcl-cloud-border);border-radius:8px;animation:mcl-cloud-pulse 1.4s ease-in-out infinite}
+.mcl-cloud-template-skeleton-thumb{flex:0 0 auto;width:52px;height:40px;border-radius:6px;background:color-mix(in srgb,var(--mcl-cloud-text) 7%,transparent)}
+.mcl-cloud-template-skeleton-lines{display:flex;flex-direction:column;gap:6px;flex:1 1 auto}
+.mcl-cloud-template-skeleton-lines>span{height:8px;border-radius:999px;background:color-mix(in srgb,var(--mcl-cloud-text) 6%,transparent)}
+.mcl-cloud-template-skeleton-lines>span:first-child{width:46%}
+.mcl-cloud-template-skeleton-lines>span:last-child{width:78%}
+.mcl-cloud-create-inline-error{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--mcl-cloud-danger) 30%,transparent);border-radius:8px;background:color-mix(in srgb,var(--mcl-cloud-danger) 7%,transparent);color:var(--mcl-cloud-danger);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.mcl-cloud-create-inline-error .mcl-cloud-link-button{flex:0 0 auto;color:inherit;font-weight:600}
+.mcl-cloud-create-hint{font-size:11px;line-height:1.5;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-create-empty{padding:10px;border:1px dashed var(--mcl-cloud-border-strong);border-radius:8px;color:var(--mcl-cloud-text-2);font-size:11px;line-height:1.5;text-align:center}
+.mcl-cloud-textarea{height:72px;min-height:72px;padding:8px 10px;line-height:1.5;resize:none}
+.mcl-cloud-create-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:11px 20px;border-top:1px solid var(--mcl-cloud-border);background:color-mix(in srgb,var(--mcl-cloud-text) 2%,var(--mcl-cloud-surface))}
+.mcl-cloud-create-quota{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-create-quota[data-full="true"]{color:var(--mcl-cloud-danger)}
+.mcl-cloud-create-buttons{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+.mcl-cloud-create-actions .mcl-cloud-button{min-height:32px;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:600}
+.mcl-cloud-create-actions .mcl-cloud-create-cancel{border-color:transparent;background:transparent;color:var(--mcl-cloud-text-2)}
+.mcl-cloud-create-actions .mcl-cloud-create-cancel:hover:not(:disabled){background:color-mix(in srgb,var(--mcl-cloud-text) 7%,transparent);color:var(--mcl-cloud-text)}
+.mcl-cloud-create-actions .mcl-cloud-create-submit{min-width:96px}
+@keyframes mcl-cloud-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes mcl-cloud-dialog-in{from{opacity:0;transform:translateY(6px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes mcl-cloud-pop-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes mcl-cloud-pulse{0%,100%{opacity:.55}50%{opacity:1}}
 .mcl-cloud-button.mcl-cloud-primary{background:var(--mcl-cloud-accent);border-color:var(--mcl-cloud-accent);color:var(--mcl-cloud-bg)}
 .mcl-cloud-button.mcl-cloud-primary:hover:not(:disabled){background:var(--mcl-cloud-accent);opacity:.88}
 .mcl-cloud-muted{font-size:12px;color:var(--mcl-cloud-text-2)}
@@ -3136,12 +3612,16 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-spinner{width:22px;height:22px;border-radius:50%;border:2px solid var(--mcl-cloud-border-strong);border-top-color:var(--mcl-cloud-accent);animation:mcl-cloud-spin .8s linear infinite}
 .mcl-cloud-overlay{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:var(--mcl-cloud-surface);color:var(--mcl-cloud-text);font-size:12px}
 .mcl-cloud-overlay-title{font-weight:600}
+.mcl-cloud-empty-overlay{gap:6px}
+.mcl-cloud-empty-overlay .mcl-cloud-overlay-title{font-size:13px;letter-spacing:-.01em}
+.mcl-cloud-empty-overlay .mcl-cloud-hint{max-width:36ch}
 .mcl-cloud-tab-title{display:flex;align-items:center;gap:5px;min-width:0;color:inherit;font:inherit}
 .mcl-cloud-chip{padding:1px 6px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:inherit;cursor:pointer;font:inherit}
 .mcl-cloud-tab-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;color:var(--dsw-alias-label-secondary)}
 .mcl-cloud-tab-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion: reduce){
-.mcl-cloud-button,.mcl-cloud-option,.mcl-cloud-icon-button,.mcl-cloud-input{transition:none}
+.mcl-cloud-button,.mcl-cloud-option,.mcl-cloud-icon-button,.mcl-cloud-input,.mcl-cloud-create-mode,.mcl-cloud-template-trigger,.mcl-cloud-template-option{transition:none}
+.mcl-cloud-modal-backdrop,.mcl-cloud-create-modal,.mcl-cloud-template-popover,.mcl-cloud-template-skeleton-row{animation:none}
 .mcl-cloud-icon-button[data-busy="true"] svg{animation:none}
 .mcl-cloud-status-button[data-state="connecting"] svg{animation:none}
 .mcl-cloud-spinner{animation:none}
@@ -3152,9 +3632,12 @@ font:13px/1.45 var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-ser
 .mcl-cloud-entitlement{align-items:flex-start;flex-direction:column}
 .mcl-cloud-code-row{flex-wrap:wrap}
 .mcl-cloud-code-row .mcl-cloud-button{max-width:none;width:100%;min-height:34px}
-.mcl-cloud-create-modes{grid-template-columns:minmax(0,1fr)}
-.mcl-cloud-create-actions{flex-direction:column-reverse}
-.mcl-cloud-create-actions .mcl-cloud-button{width:100%;min-height:36px}
+.mcl-cloud-create-head{padding:16px 16px 12px}
+.mcl-cloud-create-body{padding:14px 16px 16px}
+.mcl-cloud-create-actions{padding:10px 16px}
+.mcl-cloud-create-actions .mcl-cloud-button{flex:1 1 0;min-height:34px}
+.mcl-cloud-template-thumb{width:42px;height:42px}
+.mcl-cloud-template-option .mcl-cloud-template-thumb{width:46px;height:36px}
 }
 `
 

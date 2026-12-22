@@ -452,8 +452,11 @@ export class CloudClient {
 
   async listSpaceTemplates(locale = 'en-US') {
     const language = locale === 'zh-CN' ? 'zh-CN' : 'en-US'
-    const upstream = await this.request('/space-templates', {
-      authorized: true,
+    // The published marketplace catalog is intentionally public. The legacy
+    // `/space-templates` endpoint requires `template:read`, which older DSH
+    // account grants may not carry; the public cards still use the published
+    // template id accepted by POST /spaces.
+    const upstream = await this.request('/space-templates/public', {
       query: { locale: language },
     })
     return Array.isArray(upstream)

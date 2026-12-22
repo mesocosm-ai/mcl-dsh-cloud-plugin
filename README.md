@@ -5,10 +5,37 @@ It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
 real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
 actions through the DSH Host to the cloud runtime.
 
-- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.11.0`
+- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.12.0`
 - DSH engine range: `>=0.2.1-rc.5 <0.4.0-0` (developed against 0.3.0-rc.2 APIs)
 - Cloud credentials live **only** in the Host, stored through `ctx.credentials`
 - No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
+
+### 0.12.0
+
+- **Create-Space dialog redesign**: the create flow now uses a compact
+  segmented start-point control, a quota line in the footer instead of a second
+  entitlement card, DSH radius/shadow tokens, a 20 px spacing rhythm, and
+  hairline dividers. Open, hover, focus, disabled, loading, error and empty
+  states are all styled; reduced-motion disables the entrance animations.
+- **Template picker with previews**: the native `<select>` is replaced by a
+  listbox whose trigger and options show the template preview image, name and
+  description. Arrow/Home/End/Escape navigation, outside-click dismissal and a
+  focus return to the trigger are supported; missing or broken previews fall
+  back to a monogram tile.
+- `GET /api/cloud-space/space-templates` now also returns `previewUrl` (the
+  first absolute http(s) screenshot URL from the published card, else `""`).
+  Relative paths, data URLs, control characters and oversized values are
+  dropped before the value reaches the browser.
+
+### 0.11.1
+
+- **Blank Space state**: a newly seeded Space no longer renders the cloud
+  scaffold ("This Space runs on Mesocosm Cloud. Edit main.mcl…"). The panel
+  shows `The current space is empty.` / `You can ask Agent to develop or modify
+  this space.` instead, and does not mount or initialise the scaffold page.
+- **No false init error**: a valid static page without an `init` method no
+  longer produces `操作失败: …没有方法 init`; `init` is requested only when the
+  page declares it, and a missing-init response never raises the action banner.
 
 ### 0.11.0
 
@@ -23,6 +50,10 @@ actions through the DSH Host to the cloud runtime.
   are back in the tree, so `client/client.js` is generated again instead of
   hand-edited. Build with `MCL_RENDERER_ENTRY=<mesocosm>/mcl_sdk/browser/dist/index.js node scripts/build-client.mjs`.
 - Includes the Space creation / template / legal-consent work from the 0.10.x line.
+- **Entitlement-aware upgrade entry**: the “开通增值服务” link beside the Space
+  entitlement summary is hidden while the account already holds a paid Space
+  plan (client plan or Space subscription) and still has quota left. It returns
+  only for accounts without a paid plan, or when the Space quota is full.
 
 ## Routes (same-origin, under `/api/cloud-space`)
 
@@ -37,7 +68,7 @@ actions through the DSH Host to the cloud runtime.
 | POST | `/api/cloud-space/auth/logout` | Delete local record, best-effort cloud logout |
 | GET | `/api/cloud-space/spaces` | List hosted Spaces and current `limits` / `entitlement_notice` |
 | POST | `/api/cloud-space/spaces` | `{name, description?, templateId?}` → create a blank or published-template Space; forwards an `Idempotency-Key`, never auto-retries an uncertain write |
-| GET | `/api/cloud-space/space-templates?locale=en-US|zh-CN` | Read the published legacy Space-template catalog used by the creation flow |
+| GET | `/api/cloud-space/space-templates?locale=en-US|zh-CN` | Read published public-market cards (`id`, `name`, `description`, `previewUrl`); card `id` is the published template id accepted by Space creation |
 | GET | `/api/cloud-space/spaces/{id}` | Space detail |
 | POST | `/api/cloud-space/context/space` | `{space}` (id / name / slug) → `{ok, block, etag, exists, space}`; the same trusted SPACE.md block used by `/` references |
 | GET | `/api/cloud-space/spaces/{id}/runtime/start?route=/` | Runtime settings + entry page |
@@ -193,7 +224,7 @@ and that the tool names in the body exist.
 | --- | --- | --- |
 | `apiBase` | `https://api.mesocosm.im/api/cloud/v1` | Account + Cloud Space API root. `http` is allowed only for loopback unless `allowInsecureHttp` is true. |
 | `webOrigin` | `https://www.mesocosm.im` | Mesocosm website origin for "Open in Mesocosm" (`/spaces/{id}`). Empty also means this product site; it is never the DSH listener origin. |
-| `clientVersion` | `dsh-cloud-plugin/0.11.0` | Sent as `X-Mesocosm-Client-Version`. |
+| `clientVersion` | `dsh-cloud-plugin/0.12.0` | Sent as `X-Mesocosm-Client-Version`. |
 | `timeoutMs` | `30000` | Per-attempt upstream timeout (1000..300000). |
 | `allowInsecureHttp` | `false` | Permit a non-loopback plain-http `apiBase` (tests/trusted LAN only). |
 | `renderSdkDir` | empty | Optional absolute path to a local `mesocosm/mcl_sdk` checkout. Enables `cloud_space_inspect action="render"` by locating `browser/dist/index.js` and its `jsdom` dependency. `MCL_SDK_DIR` overrides this at process level. |
