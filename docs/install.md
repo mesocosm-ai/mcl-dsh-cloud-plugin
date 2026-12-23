@@ -12,7 +12,7 @@ published plugin index and its install matrix.
 | Discover | Plugins → **Custom plugin indexes** → Add index source → `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json` | Experimental bundle; installs the recommended version after a confirmation. Move to npm entries once T1 publishes them. |
 | Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.13.0` | Available after the `v0.13.0` tag publishes it; before that the registry returns `404`. |
 | Git commit | Add plugin → `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>` | No registry involved; the spec is printed by `npm run market:verify`. |
-| Website tarball | `https://www.mesocosm.im/downloads/mesocosm-dsh-cloud-plugin-0.13.0.tgz` | Fallback when neither registry nor GitHub is reachable. |
+| Website tarball | `https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.0.tgz` | Fallback when neither registry nor GitHub is reachable. |
 
 Any channel installs the same package: the Host half, the client bundle, the
 patch row and the skill are identical, so capabilities do not differ by channel.
