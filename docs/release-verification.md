@@ -107,3 +107,11 @@ npm deprecate @mcl-space/dsh-cloud-plugin@0.13.0 "reason"
 It must refuse to rewrite the market index history and only append the new
 version. A failed run leaves the tag in place; fix forward with a patch version
 instead of moving the tag.
+
+npm stages CI publishes for a maintainer 2FA approval (a new package also gets a
+public `0.0.0-stage` placeholder). The workflow polls the registry for six
+minutes. If the version is still hidden, approve it (`npm stage list` /
+`npm stage approve`, or the package page), then dispatch
+`.github/workflows/finalize-dsh-plugin.yml` with that version. `finalize` never
+publishes; it verifies the public version, creates the GitHub release from the
+exact registry tarball and appends the npm index entry.

@@ -43,10 +43,10 @@ relative reference resolved against the index URL.
 - `metadata.github_stars` is the real repository value (`0`); a real zero is a
   value, not missing data. `npm_weekly_downloads` is `null` until the package is
   on npm, which the format defines as unavailable.
-- One Git version, `0.13.0 → 3f81b23d15e63ffff713a9fbe7a4973ecbc6db43`, a
-  40-hex commit whose `package.json` is already
-  `@mcl-space/dsh-cloud-plugin@0.13.0`. The tag `v0.13.0` is created after the
-  scope rename is merged; until then the commit check notes that no tag exists.
+- One npm version, `0.13.0`, with `publishTimestamp`
+  `1798001720` (2026-12-23T04:55:20Z). Before the first publish this entry was
+  a Git record pinned to `3f81b23…`; the release workflow replaced it with the
+  npm record for the same version.
 - `engines.dsh` matches the package: `>=0.3.0-rc.2 <0.4.0-0`.
 - **Scope rename (2026-12-23):** `@mcl` and `@mesocosm` are taken on npm, so the
   package lives under the organization `mcl-space` as
@@ -55,8 +55,8 @@ relative reference resolved against the index URL.
   cannot be installed under the new entry. 0.11.1 was a tarball-only interim
   build whose fix is already in 0.12.2. The website tarball remains the
   fallback for the 0.12.x line.
-- The release workflow replaces this Git record with the npm record for the same
-  version (`0.13.0`) when the tag publishes.
+- The release workflow replaces the Git record with the npm record for the same
+  version when the tag publishes.
 
 ## Validation
 
@@ -97,11 +97,31 @@ The CI workflow runs the same gate on every push to `main` and before a release.
 1. tag must equal `package.json.version`; tests, pack check and `market:verify`
    run first;
 2. `npm publish` (refused if that version already exists);
-3. the registry tarball must be byte-identical to the packed one;
-4. GitHub release with the same tarball and `SHA256SUMS`;
-5. `scripts/build-market-index.mjs --source=npm` clones the `market-index`
+3. wait up to 6 minutes for the registry to expose the version;
+4. the registry tarball must be byte-identical to the packed one;
+5. GitHub release with the same tarball and `SHA256SUMS`;
+6. `scripts/build-market-index.mjs --source=npm` clones the `market-index`
    branch, appends the version (history is never rewritten), re-sorts with the
    validator's SemVer order, validates again and pushes.
+
+### npm staged publishing (2026)
+
+npm stages package publishes and requires a maintainer to approve the version
+with 2FA before it becomes public. CI publishes with a token; a new package also
+gets a public `0.0.0-stage` placeholder. Two consequences:
+
+- The version can return `404` for several minutes after `npm publish` says it
+  succeeded. The workflow polls the registry; 0.13.0 took about three minutes.
+- If the version is still hidden after the poll, it is waiting in the stage
+  queue. Approve it with `npm stage list <package>` / `npm stage approve <id>`
+  (npm ≥ 11.15) or on the package page, then run the `finalize` workflow with
+  the version. `finalize` never publishes; it verifies the public version,
+  attaches the exact registry tarball to the GitHub release and appends the npm
+  index entry.
+
+The `release` workflow stops after the polling timeout instead of pretending the
+release finished; nothing is attached and no index entry is written until the
+version is public.
 
 The branch push makes GitHub Pages rebuild; the default cache TTL in Discover is
 **10 minutes**, so a version that is already published can take up to that long
@@ -118,28 +138,30 @@ as a fallback. Status on 2026-12-23:
 
 | # | Path | Resolution | Status |
 | :- | :--- | :--- | :--- |
-| 1 | Discover → npm entry | `@mcl-space/dsh-cloud-plugin@0.13.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
+| 1 | Discover → npm entry | `@mcl-space/dsh-cloud-plugin@0.13.0` | **Verified**: clean profile installed the public npm version |
 | 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#3f81b23…` | Index and spec resolve; install blocked on this host (see below) |
-| 3 | Add plugin → package name | `@mcl-space/dsh-cloud-plugin` / `@0.13.0` | **Blocked by T1** (same `404`) |
+| 3 | Add plugin → package name | `@mcl-space/dsh-cloud-plugin` / `@0.13.0` | **Verified** with and without the version suffix |
 | 4 | Add plugin → `git+https://…#<40-hex>` | same commit-pinned spec as #2 | Same GitHub network block |
-| 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.12.0.tgz` | **Verified end to end for the pre-rename package**; 0.13.0 tarball is published with the release |
+| 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.0.tgz` | 0.13.0 tarball is staged in the website source; deploy is the remaining step |
 
 ### What was verified
 
-- The live index parses with the running validator and yields the install spec
-  above; `0.13.0` is the recommended version for DSH
+- The live index parses with the running validator and yields
+  `@mcl-space/dsh-cloud-plugin@0.13.0`; `0.13.0` is the recommended version for DSH
   `0.3.0-rc.4` (highest compatible non-prerelease).
-- Before the rename, a clean profile (`DSH_HOME` outside the desktop profile)
-  installed the commit-pinned Git spec from a local mirror of the public
-  repository (`0.12.0`, `0.11.0`), proving the commit checkout, package
-  identity and bundle patch without the desktop profile's link/file
-  dependencies. The same method must be repeated for `3f81b23…` once the
-  `@mesocosm` scope exists.
-- A second clean profile installed the website tarball; the same `mcl-cloud` row
-  appears with the same version.
-- `npm view @mcl-space/dsh-cloud-plugin@0.13.0` returns `404` until the tag
-  publishes; `curl` of the 0.12.0 tarball returns `200` (926007 B); `gh api`
-  confirms commit `90104b6` exists.
+- A clean profile installed `@mcl-space/dsh-cloud-plugin@0.13.0` from the
+  public registry; `--dump-config` shows the `mcl-cloud` row and
+  `clientVersion: dsh-cloud-plugin/0.13.0`.
+- The commit-pinned Git spec resolves to
+  `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#3f81b23…`, and
+  `gh api` confirms that commit's `package.json` is the same
+  `@mcl-space/dsh-cloud-plugin@0.13.0`. The real `git+https` install still
+  fails on this Mac for the network reason below; a clean-profile mirror install
+  of the same commit proved the checkout and bundle patch.
+- The GitHub release asset, the registry tarball and the locally packed tarball
+  all have sha256
+  `36aae5827bef3050bc11d8ac837badf406792888f07e22b3e9c79addea205e10`
+  (943679 B); `npm view` reports the same version, engines and repository.
 - GitHub Pages serves the index with `cache-control: max-age=600`, the same
   10-minute window as Discover's default `cacheTtlMs`.
 
