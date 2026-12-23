@@ -5,23 +5,31 @@ It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
 real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
 actions through the DSH Host to the cloud runtime.
 
-- Host + Client halves, package `@mcl-space/dsh-cloud-plugin` `0.13.0`
+- Host + Client halves, package `@mcl-space/dsh-cloud-plugin` `0.13.1`
 - DSH engine range: `>=0.3.0-rc.2 <0.4.0-0` (verified on 0.3.0-rc.2 and 0.3.0-rc.4)
 - Cloud credentials live **only** in the Host, stored through `ctx.credentials`
 - No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
+
+## Demo
+
+![Cloud Space in the DSH right sidebar: the Space list, a rendered MCL page and an Agent editing a block](https://www.mesocosm.im/hero/dsh-space-hero-en.gif)
+
+The animation shows the **Cloud Space** tab in the right sidebar: pick a hosted
+Space, render its real MCL page, and let Agent edit the page while the Host
+keeps the Mesocosm session.
 
 ## Install
 
 ```sh
 # npm registry (recommended; updates through `dsh plugin update`)
-dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin@0.13.0
+dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin@0.13.1
 
 # GitHub, pinned to the 40-hex commit of a tag (no registry needed)
-git ls-remote --tags https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin | grep 'v0.13.0$'
+git ls-remote --tags https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin | grep 'v0.13.1$'
 dsh plugin --profile desktop add "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex-commit>"
 
-# fallback: the tarball attached to each GitHub release and mirrored on the website
-dsh plugin --profile desktop add https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.0.tgz
+# fallback: the tarball attached to each GitHub release (the website mirror follows)
+dsh plugin --profile desktop add https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
 ```
 
 Then open the right sidebar and pick **Cloud Space**. Signing in once is enough:
@@ -33,6 +41,12 @@ the same package is listed in the plugin index that Discover reads:
 - Index URL: `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json`
 
 ## Changelog
+
+### 0.13.1
+
+- **README demo**: the GitHub and npm introductions now show the Cloud Space
+  panel in action, served from `https://www.mesocosm.im/hero/dsh-space-hero-en.gif`.
+  Runtime code is unchanged from 0.13.0.
 
 ### 0.13.0
 
