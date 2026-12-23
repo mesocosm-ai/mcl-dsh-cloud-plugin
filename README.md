@@ -5,10 +5,28 @@ It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
 real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
 actions through the DSH Host to the cloud runtime.
 
-- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.12.0`
+- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.12.2`
 - DSH engine range: `>=0.2.1-rc.5 <0.4.0-0` (developed against 0.3.0-rc.2 APIs)
 - Cloud credentials live **only** in the Host, stored through `ctx.credentials`
 - No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
+
+### 0.12.2
+
+- **A trigger from the panel lands in the caller's workspace again**: every
+  Space invoke now carries the initiating DSH session id. The page bridge and
+  the local-execution (`mcs`) bridge share one request builder
+  (`runtimeInvoke`), and every Host-side invoke goes through
+  `invokeSpaceMethod`, so `trigger_agent_session` creates its Agent session in
+  the workspace the user triggered from instead of the Host default directory.
+  `cloud_space_invoke` / `render` pass the dispatching Agent's session id the
+  same way. The transport now refuses an invoke that does not state its
+  initiator, the Host logs a warning when a page/service trigger still falls
+  back to another workspace source, and `test/invoke-contract.test.mjs` +
+  `test/agent-workspace.test.mjs` pin the contract.
+- **Workspace attach is membership-first**: a new session attaches to the
+  initiator's own Workspace even when the header `cwd` and the registered path
+  differ in spelling (symlink / `/private` prefix); the path lookup remains the
+  fallback.
 
 ### 0.12.0
 
@@ -224,7 +242,7 @@ and that the tool names in the body exist.
 | --- | --- | --- |
 | `apiBase` | `https://api.mesocosm.im/api/cloud/v1` | Account + Cloud Space API root. `http` is allowed only for loopback unless `allowInsecureHttp` is true. |
 | `webOrigin` | `https://www.mesocosm.im` | Mesocosm website origin for "Open in Mesocosm" (`/spaces/{id}`). Empty also means this product site; it is never the DSH listener origin. |
-| `clientVersion` | `dsh-cloud-plugin/0.12.0` | Sent as `X-Mesocosm-Client-Version`. |
+| `clientVersion` | `dsh-cloud-plugin/0.12.2` | Sent as `X-Mesocosm-Client-Version`. |
 | `timeoutMs` | `30000` | Per-attempt upstream timeout (1000..300000). |
 | `allowInsecureHttp` | `false` | Permit a non-loopback plain-http `apiBase` (tests/trusted LAN only). |
 | `renderSdkDir` | empty | Optional absolute path to a local `mesocosm/mcl_sdk` checkout. Enables `cloud_space_inspect action="render"` by locating `browser/dist/index.js` and its `jsdom` dependency. `MCL_SDK_DIR` overrides this at process level. |
