@@ -1,0 +1,76 @@
+name: channel-test
+
+# Clean-profile install test for the two input channels. Run it by hand when a
+# release lands; it installs the published npm version and a commit-pinned Git
+# spec into separate DSH homes and checks the resulting composition.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published version, for example 0.13.0'
+        required: true
+        default: '0.13.0'
+        type: string
+      commit:
+        description: '40-hex commit used by the Git channel'
+        required: true
+        default: '3f81b23d15e63ffff713a9fbe7a4973ecbc6db43'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: npm and Git channels in clean profiles
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE_NAME: '@mcl-space/dsh-cloud-plugin'
+      DSH_VERSION: '0.3.0-rc.4'
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the DSH CLI and pnpm
+        run: |
+          npm install --global "@deepseek-ai/dsh@${DSH_VERSION}" pnpm@10
+          dsh --version
+          pnpm --version
+
+      - name: npm channel
+        run: |
+          set -euo pipefail
+          export DSH_HOME="${RUNNER_TEMP}/dsh-npm"
+          dsh plugin --profile npm-channel add "${PACKAGE_NAME}@${{ inputs.version }}"
+          dsh --profile npm-channel --dump-config > "${RUNNER_TEMP}/npm-config.yml"
+          grep -A3 'id: mcl-cloud' "${RUNNER_TEMP}/npm-config.yml"
+          grep -q "clientVersion: dsh-cloud-plugin/${{ inputs.version }}" "${RUNNER_TEMP}/npm-config.yml"
+          node -e '
+            const p = require(process.env.DSH_HOME + "/profiles/npm-channel/node_modules/@mcl-space/dsh-cloud-plugin/package.json")
+            if (p.version !== process.argv[1]) throw new Error(`version ${p.version}`)
+            console.log(`npm channel installed ${p.name}@${p.version}`)
+          ' "${{ inputs.version }}"
+
+      - name: Git channel
+        run: |
+          set -euo pipefail
+          export DSH_HOME="${RUNNER_TEMP}/dsh-git"
+          spec="git+https://github.com/${GITHUB_REPOSITORY}.git#${{ inputs.commit }}"
+          dsh plugin --profile git-channel add "${spec}"
+          dsh --profile git-channel --dump-config > "${RUNNER_TEMP}/git-config.yml"
+          grep -A3 'id: mcl-cloud' "${RUNNER_TEMP}/git-config.yml"
+          grep -q "clientVersion: dsh-cloud-plugin/${{ inputs.version }}" "${RUNNER_TEMP}/git-config.yml"
+          node -e '
+            const p = require(process.env.DSH_HOME + "/profiles/git-channel/node_modules/@mcl-space/dsh-cloud-plugin/package.json")
+            if (p.version !== process.argv[1]) throw new Error(`version ${p.version}`)
+            console.log(`Git channel installed ${p.name}@${p.version} from ${{ inputs.commit }}`)
+          ' "${{ inputs.version }}"
+
+      - name: Both profiles name the same bundle row
+        run: |
+          set -euo pipefail
+          for profile in npm-channel git-channel; do
+            grep -q "@mcl-space/dsh-cloud-plugin" "${RUNNER_TEMP}/dsh-${profile}/profiles/${profile}/package.json"
+            echo "${profile}: bundle listed in dsh.profile.bundles"
+          done
