@@ -1,5 +1,5 @@
 /**
- * @mcl/dsh-cloud-plugin — Host half.
+ * @mesocosm/dsh-cloud-plugin — Host half.
  *
  * Registers the same-origin `/api/cloud-space/*` bridge used by the right
  * sidebar tab. The Host is the only place Mesocosm account credentials live:

@@ -13,7 +13,7 @@
  * have exactly one function to use and `initiator` is a required argument, so a
  * new call site either names its initiator or fails the invoke contract test.
  *
- * @module @mcl/dsh-cloud-plugin/host/space-invoke
+ * @module @mesocosm/dsh-cloud-plugin/host/space-invoke
  */
 
 /** Warn at most once a minute: a missing id is a contract bug, not a user error. */

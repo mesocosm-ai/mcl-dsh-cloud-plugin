@@ -1,5 +1,5 @@
 {
-  "name": "@mcl/dsh-cloud-plugin",
+  "name": "@mesocosm/dsh-cloud-plugin",
   "description": "DeepSeek Harness bundle: a right-sidebar tab that signs in to Mesocosm, lists hosted cloud Spaces, renders their MCL pages through the Host bridge, and ships the cloud Space authoring skill.",
   "version": "0.13.0",
   "type": "module",

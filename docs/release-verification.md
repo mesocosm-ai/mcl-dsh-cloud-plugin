@@ -32,8 +32,8 @@ contain `.tgz`, `node_modules`, `.env`, local paths or credential-shaped strings
 ## 3. Registry gates (after `npm publish`)
 
 ```sh
-npm view @mcl/dsh-cloud-plugin@0.13.0 version dist.tarball engines --json
-npm view @mcl/dsh-cloud-plugin dist-tags
+npm view @mesocosm/dsh-cloud-plugin@0.13.0 version dist.tarball engines --json
+npm view @mesocosm/dsh-cloud-plugin dist-tags
 ```
 
 - `version` / `engines.dsh` / `repository` match the tagged `package.json`.
@@ -49,7 +49,7 @@ previously installed copy:
 ```sh
 export DSH_HOME="$(mktemp -d)/dsh"
 # 1) npm
-dsh plugin --profile verify add @mcl/dsh-cloud-plugin@0.13.0
+dsh plugin --profile verify add @mesocosm/dsh-cloud-plugin@0.13.0
 # 2) GitHub, 40-hex commit from the tag
 dsh plugin --profile verify add "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>"
 # 3) website tarball
@@ -60,7 +60,7 @@ For each channel:
 
 1. `dsh --profile verify --dump-config` contains `id: mcl-cloud` with
    `clientVersion: dsh-cloud-plugin/0.13.0`.
-2. The package version read from `node_modules/@mcl/dsh-cloud-plugin/package.json`
+2. The package version read from `node_modules/@mesocosm/dsh-cloud-plugin/package.json`
    is `0.13.0` and the bundle row is listed in `dsh.profile.bundles`.
 3. Reset the profile between channels; the three installs must not share files.
 
@@ -73,7 +73,7 @@ cloud page must be claimed by this DSH (Agent client online).
 
 | Artifact | Expected |
 | :--- | :--- |
-| npm tarball | `@mcl/dsh-cloud-plugin@0.13.0`, same SHA-256 as the packed tarball |
+| npm tarball | `@mesocosm/dsh-cloud-plugin@0.13.0`, same SHA-256 as the packed tarball |
 | GitHub release asset | same tarball + `SHA256SUMS` |
 | Website `/downloads/…0.13.0.tgz` | same SHA-256; `DSH_PLUGIN_VERSION` / range updated |
 | Market index entry | appended by the tag workflow, same version and commit |
@@ -83,14 +83,14 @@ cloud page must be claimed by this DSH (Agent client online).
 
 | Installed by | Upgrade | Notes |
 | :--- | :--- | :--- |
-| npm | `dsh plugin add @mcl/dsh-cloud-plugin@<new>` | registry keeps older versions; `updateBundle` can move to the latest compatible |
+| npm | `dsh plugin add @mesocosm/dsh-cloud-plugin@<new>` | registry keeps older versions; `updateBundle` can move to the latest compatible |
 | Git | change the 40-hex commit in the spec | branch / tag / range specs are not recognized as updatable |
 | tarball | reinstall with the new tarball URL | DSH does not treat tarball installs as updatable |
 
 A bad version is deprecated, not deleted:
 
 ```sh
-npm deprecate @mcl/dsh-cloud-plugin@0.13.0 "reason"
+npm deprecate @mesocosm/dsh-cloud-plugin@0.13.0 "reason"
 # then publish 0.13.1 from a new tag
 ```
 

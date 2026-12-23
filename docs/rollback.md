@@ -16,8 +16,8 @@ version, never by deleting or rewriting a release.
 ## 2. Deprecate the bad npm version
 
 ```sh
-npm deprecate @mcl/dsh-cloud-plugin@<bad> "Broken <reason>; install <good> instead"
-npm view @mcl/dsh-cloud-plugin@<bad> deprecated
+npm deprecate @mesocosm/dsh-cloud-plugin@<bad> "Broken <reason>; install <good> instead"
+npm view @mesocosm/dsh-cloud-plugin@<bad> deprecated
 ```
 
 Do not unpublish: consumers with a lockfile must still resolve the version, and
@@ -40,7 +40,7 @@ appends the version to the market index.
 
 ## 4. Pin users back
 
-- **npm**: `dsh plugin --profile desktop add @mcl/dsh-cloud-plugin@<good>`.
+- **npm**: `dsh plugin --profile desktop add @mesocosm/dsh-cloud-plugin@<good>`.
 - **Git**: use the 40-hex commit of `<good>`; moving a branch or tag does not
   change an installed spec.
 - **tarball**: install the `<good>` tarball URL; the old version is replaced.
@@ -79,7 +79,7 @@ Pages serves the new file with `max-age=600`; Discover's default cache is also
 
 ## 7. Verify recovery
 
-- `npm view @mcl/dsh-cloud-plugin@<good> version engines repository`
+- `npm view @mesocosm/dsh-cloud-plugin@<good> version engines repository`
 - `curl -f https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-<good>.tgz`
 - the market index parses and lists `<good>` as the recommended version
 - a clean profile installs `<good>` and `--dump-config` shows the expected

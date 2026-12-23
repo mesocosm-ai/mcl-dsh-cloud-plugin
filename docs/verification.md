@@ -72,13 +72,13 @@ driven through the real DOM.
 
 ## Desktop profile install
 
-- `@mcl/dsh-cloud-plugin` `0.5.0` installed from the tarball into the `desktop`
+- `@mesocosm/dsh-cloud-plugin` `0.5.0` installed from the tarball into the `desktop`
   profile.
 - `@local/dsh-cloud-space-dev-config` (configuration-only bundle) installed
   after it, pointing `apiBase` at the local Cloud API and `webOrigin` at the
   local website. Remove that bundle to fall back to the production defaults.
 - The live client registration is present: the right-sidebar slot
-  `sidebar.right.pane.tab` lists `@mcl/dsh-cloud-plugin/space`, active.
+  `sidebar.right.pane.tab` lists `@mesocosm/dsh-cloud-plugin/space`, active.
 - The running desktop Host was not restarted; host-side route verification
   after the last reinstall, and the tarball's `Config` schema projection,
   require a DSH restart.

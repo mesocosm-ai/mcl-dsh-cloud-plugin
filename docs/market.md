@@ -37,7 +37,7 @@ relative reference resolved against the index URL.
 - Root `metadata.categories` declares `cloud`; `labels` declares `official`,
   `hosted`, `agent-tools`, `sidebar`; `sortKeys` declares `github_stars` and
   `npm_weekly_downloads` with `order: desc`.
-- The single plugin entry is `name: "@mcl/dsh-cloud-plugin"`, with localized
+- The single plugin entry is `name: "@mesocosm/dsh-cloud-plugin"`, with localized
   title/description, `icon: icons/cloud-space.svg`, `author: Mesocosm`,
   `homepage` (the website integration page) and `repository`.
 - `metadata.github_stars` is the real repository value (`0`); a real zero is a
@@ -116,9 +116,9 @@ as a fallback. Status on 2026-12-23:
 
 | # | Path | Resolution | Status |
 | :- | :--- | :--- | :--- |
-| 1 | Discover → npm entry | `@mcl/dsh-cloud-plugin@0.12.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
+| 1 | Discover → npm entry | `@mesocosm/dsh-cloud-plugin@0.12.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
 | 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#b5dc0b4…` | Index and spec resolve; install blocked on this host (see below) |
-| 3 | Add plugin → package name | `@mcl/dsh-cloud-plugin` / `@0.12.0` | **Blocked by T1** (same `404`) |
+| 3 | Add plugin → package name | `@mesocosm/dsh-cloud-plugin` / `@0.12.0` | **Blocked by T1** (same `404`) |
 | 4 | Add plugin → `git+https://…#<40-hex>` | same commit-pinned spec as #2 | Same GitHub network block |
 | 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.12.0.tgz` | **Verified end to end** |
 
@@ -129,7 +129,7 @@ as a fallback. Status on 2026-12-23:
   `0.3.0-rc.4` (highest compatible non-prerelease).
 - A clean profile (`DSH_HOME` outside the desktop profile) installed the
   commit-pinned Git spec from a local mirror of the public repository:
-  `@mcl/dsh-cloud-plugin@0.12.0`, and `dsh --profile … --dump-config` shows the
+  `@mesocosm/dsh-cloud-plugin@0.12.0`, and `dsh --profile … --dump-config` shows the
   `mcl-cloud` row with `clientVersion: dsh-cloud-plugin/0.12.0`. That proves the
   commit checkout, package identity and bundle patch, without the desktop
   profile's link/file dependencies.
@@ -139,7 +139,7 @@ as a fallback. Status on 2026-12-23:
   installable when a user picks it from the Versions list.
 - A second clean profile installed the website tarball; the same `mcl-cloud` row
   appears with the same version.
-- `npm view @mcl/dsh-cloud-plugin@0.12.0` returns `404`; `curl` of the tarball
+- `npm view @mesocosm/dsh-cloud-plugin@0.12.0` returns `404`; `curl` of the tarball
   returns `200` (926007 B); `gh api` confirms commit `b5dc0b4` exists.
 - GitHub Pages serves the index with `cache-control: max-age=600`, the same
   10-minute window as Discover's default `cacheTtlMs`.
@@ -193,7 +193,7 @@ single.
 
 ## Remaining work (handoff)
 
-- **T1**: publish `@mcl/dsh-cloud-plugin@0.13.0` to npm, then let the tag
+- **T1**: publish `@mesocosm/dsh-cloud-plugin@0.13.0` to npm, then let the tag
   workflow append the npm entry (or run
   `node scripts/build-market-index.mjs --source=npm` against the `market-index`
   branch). After that, paths #1 and #3 can be tested and the `npm_weekly_downloads`
