@@ -101,11 +101,11 @@
       "versions": [
         {
           "version": "0.13.0",
-          "publishTimestamp": 1798000063,
+          "publishTimestamp": 1798000693,
           "source": {
             "type": "git",
             "url": "https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin",
-            "commit": "90104b69fc2a8450da348ae75b4d15ad761e72df"
+            "commit": "3f81b23d15e63ffff713a9fbe7a4973ecbc6db43"
           },
           "engines": {
             "dsh": ">=0.3.0-rc.2 <0.4.0-0"
