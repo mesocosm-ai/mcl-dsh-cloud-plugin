@@ -1,5 +1,9 @@
 # Verification record
 
+> Historical record of the 0.5.0 line. Current release gates, clean-profile
+> installs and channel checks live in
+> [release-verification.md](release-verification.md).
+
 Date: 2026-12-19. Node `v22.23.3`. Running DSH: `0.3.0-rc.2` (desktop profile).
 Cloud: local Cloud API at `http://127.0.0.1:8010/api/cloud/v1`, local website at
 `http://127.0.0.1:3012`, SQLite database `/tmp/mesocosm-cloud-test.db`.

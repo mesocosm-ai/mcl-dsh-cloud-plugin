@@ -77,7 +77,7 @@ Set overrides under the inserted row:
   config:
     apiBase: 'https://api.mesocosm.im/api/cloud/v1'
     webOrigin: 'https://www.mesocosm.im'
-    clientVersion: 'dsh-cloud-plugin/0.12.2'
+    clientVersion: 'dsh-cloud-plugin/0.13.0'
     timeoutMs: 30000
     allowInsecureHttp: false
 ```
