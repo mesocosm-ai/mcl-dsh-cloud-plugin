@@ -7,7 +7,7 @@
 # Defaults are listed for discoverability; all fields are optional.
 - insert:
     - id: mcl-cloud
-      name: '@mesocosm/dsh-cloud-plugin'
+      name: '@mcl-space/dsh-cloud-plugin'
       config:
         # Account + Cloud Space API root. Must be http(s); plain http is only
         # accepted for loopback (or with allowInsecureHttp: true).

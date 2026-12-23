@@ -10,7 +10,7 @@ published plugin index and its install matrix.
 | Channel | Command / entry | Notes |
 | :--- | :--- | :--- |
 | Discover | Plugins → **Custom plugin indexes** → Add index source → `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json` | Experimental bundle; installs the recommended version after a confirmation. Move to npm entries once T1 publishes them. |
-| Package name | Add plugin → `@mesocosm/dsh-cloud-plugin@0.13.0` | Available after the `v0.13.0` tag publishes it; before that the registry returns `404`. |
+| Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.13.0` | Available after the `v0.13.0` tag publishes it; before that the registry returns `404`. |
 | Git commit | Add plugin → `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>` | No registry involved; the spec is printed by `npm run market:verify`. |
 | Website tarball | `https://www.mesocosm.im/downloads/mesocosm-dsh-cloud-plugin-0.13.0.tgz` | Fallback when neither registry nor GitHub is reachable. |
 
@@ -23,7 +23,7 @@ After installing, choose **Enable now** when prompted; the bundle is listed in
 
 | Installed by | Upgrade | Remove |
 | :--- | :--- | :--- |
-| npm | `dsh plugin --profile desktop add @mesocosm/dsh-cloud-plugin@<new>`; the registry keeps older versions installable | `dsh plugin --profile desktop remove @mesocosm/dsh-cloud-plugin` |
+| npm | `dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin@<new>`; the registry keeps older versions installable | `dsh plugin --profile desktop remove @mcl-space/dsh-cloud-plugin` |
 | Git commit | change the 40-hex commit in the spec; branch, tag and range specs are not recognized as updatable by DSH 0.3.0-rc.4 | same remove command, then remove the bundle entry if it remains |
 | Tarball | install the new tarball URL (DSH does not treat tarball installs as updatable) | same remove command |
 
@@ -39,7 +39,7 @@ deprecated and superseded by a patch release, never deleted — see
 - Client entry: `client/client.js`, declared by `package.json` `dsh.client`
   and `exports["./client"]`.
 - Bundle patch: `cordis.patch.yml` inserts the row `id: mcl-cloud`,
-  `name: '@mesocosm/dsh-cloud-plugin'`.
+  `name: '@mcl-space/dsh-cloud-plugin'`.
 - Skill: `skills/cloud-space-mcl-code-editor/SKILL.md`, published to
   `ctx.skills` by `host/skills.js` on load (no separate skill package).
 - Metadata: `icon.svg`, `locale/zh.json`, `locale/en.json`,
@@ -50,7 +50,7 @@ deprecated and superseded by a patch release, never deleted — see
 1. Make the package resolvable to the profile, for example by `npm pack` in
    this directory and installing the tarball as a profile dependency, or by a
    `file:`/`link:` dependency for local development.
-2. `dsh plugin add` and the Plugins page add `@mesocosm/dsh-cloud-plugin` to the
+2. `dsh plugin add` and the Plugins page add `@mcl-space/dsh-cloud-plugin` to the
    profile's `dsh.profile.bundles` list automatically. Only a `link:`/`file:`
    development install needs the entry added by hand (the bundle's
    `dsh.bundle.patch` adds the Host row and its client half).

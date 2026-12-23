@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PACKAGE_NAME: '@mesocosm/dsh-cloud-plugin'
+  PACKAGE_NAME: '@mcl-space/dsh-cloud-plugin'
 
 jobs:
   release:
