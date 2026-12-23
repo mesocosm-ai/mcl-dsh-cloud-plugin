@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Install, upgrade and rollback
+    url: https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/blob/main/docs/install.md
+    about: The three install channels and what upgrading or removing means for each.
+  - name: Known limitations
+    url: https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/blob/main/docs/limitations.md
+    about: What the bundle deliberately does not do.

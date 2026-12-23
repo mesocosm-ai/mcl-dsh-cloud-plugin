@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: tests and release gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dev tooling
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Host and client tests
+        run: npm test
+      - name: Packed file list and identity
+        run: npm run check:pack
+      - name: Plugin index
+        run: npm run market:verify

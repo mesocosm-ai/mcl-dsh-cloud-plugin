@@ -1,0 +1,138 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: '@mcl/dsh-cloud-plugin'
+
+jobs:
+  release:
+    name: publish npm, GitHub release and index
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag matches package.json
+        id: version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json ${version}; refusing to publish"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Require an npm automation token
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "${NPM_TOKEN}" ]; then
+            echo "::error::NPM_TOKEN is not configured for this repository. Add an npm automation token with publish rights for the @mcl scope under Settings → Secrets and variables → Actions, then re-run this tag. Nothing was published."
+            exit 1
+          fi
+
+      - name: Install dev tooling
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Host and client tests
+        run: npm test
+
+      - name: Packed file list and identity
+        run: npm run check:pack
+
+      - name: Plugin index
+        run: npm run market:verify
+
+      - name: Refuse to republish a version
+        run: |
+          if npm view "${PACKAGE_NAME}@${{ steps.version.outputs.version }}" version >/dev/null 2>&1; then
+            echo "::error::${PACKAGE_NAME}@${{ steps.version.outputs.version }} already exists; publish a patch version instead"
+            exit 1
+          fi
+
+      - name: Pack the tarball once
+        id: pack
+        run: |
+          npm pack --ignore-scripts
+          tarball="$(ls -1 mcl-dsh-cloud-plugin-*.tgz | head -1)"
+          sha256sum "${tarball}" > SHA256SUMS
+          echo "tarball=${tarball}" >> "$GITHUB_OUTPUT"
+          cat SHA256SUMS
+
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance
+
+      - name: The registry serves the same bytes
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          tarball="${{ steps.pack.outputs.tarball }}"
+          url="$(npm view "${PACKAGE_NAME}@${version}" dist.tarball)"
+          curl -fsSL "${url}" -o /tmp/registry.tgz
+          local_sum="$(sha256sum "${tarball}" | cut -d' ' -f1)"
+          registry_sum="$(sha256sum /tmp/registry.tgz | cut -d' ' -f1)"
+          echo "repository ${local_sum}"
+          echo "registry   ${registry_sum}"
+          if [ "${local_sum}" != "${registry_sum}" ]; then
+            echo "::error::the registry tarball differs from the packed tarball"
+            exit 1
+          fi
+
+      - name: GitHub release with the same tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          tarball="${{ steps.pack.outputs.tarball }}"
+          notes="docs/release-notes/${version}.md"
+          if [ -f "${notes}" ]; then
+            gh release create "v${version}" "${tarball}" SHA256SUMS \
+              --title "v${version}" --notes-file "${notes}"
+          else
+            gh release create "v${version}" "${tarball}" SHA256SUMS \
+              --title "v${version}" --generate-notes
+          fi
+
+      - name: Append the version to the published market index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          work="$(mktemp -d)"
+          if ! git clone --quiet --depth 1 --branch market-index "${remote}" "${work}" 2>/dev/null; then
+            git -C "${work}" init --quiet
+            git -C "${work}" checkout --quiet -b market-index
+            git -C "${work}" remote add origin "${remote}"
+          fi
+          if [ -f "${work}/index.json" ]; then
+            cp "${work}/index.json" index.json
+          fi
+          node scripts/build-market-index.mjs --source=npm --published-at="$(date +%s)"
+          mkdir -p "${work}/icons"
+          cp index.json "${work}/index.json"
+          cp icons/cloud-space.svg "${work}/icons/cloud-space.svg"
+          git -C "${work}" add -A
+          git -C "${work}" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m "market: v${version}"
+          git -C "${work}" push --quiet origin market-index

@@ -1,7 +1,36 @@
 # Install and integration
 
-This checkout produces the bundle contents; it is **not** installed into the
-running DSH profile by this work.
+This checkout produces the bundle contents. The release workflow publishes the
+same package to npm; until then the website tarball and the commit-pinned Git
+URL are the supported public channels. See [market.md](market.md) for the
+published plugin index and its install matrix.
+
+## Channels
+
+| Channel | Command / entry | Notes |
+| :--- | :--- | :--- |
+| Discover | Plugins → **Custom plugin indexes** → Add index source → `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json` | Experimental bundle; installs the recommended version after a confirmation. Move to npm entries once T1 publishes them. |
+| Package name | Add plugin → `@mcl/dsh-cloud-plugin@0.13.0` | Requires the npm release; currently `404`. |
+| Git commit | Add plugin → `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>` | No registry involved; the spec is printed by `npm run market:verify`. |
+| Website tarball | `https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.13.0.tgz` | Fallback when neither registry nor GitHub is reachable. |
+
+Any channel installs the same package: the Host half, the client bundle, the
+patch row and the skill are identical, so capabilities do not differ by channel.
+After installing, choose **Enable now** when prompted; the bundle is listed in
+`dsh.profile.bundles` by the plugin manager.
+
+## Upgrade, removal and rollback
+
+| Installed by | Upgrade | Remove |
+| :--- | :--- | :--- |
+| npm | `dsh plugin --profile desktop add @mcl/dsh-cloud-plugin@<new>`; the registry keeps older versions installable | `dsh plugin --profile desktop remove @mcl/dsh-cloud-plugin` |
+| Git commit | change the 40-hex commit in the spec; branch, tag and range specs are not recognized as updatable by DSH 0.3.0-rc.4 | same remove command, then remove the bundle entry if it remains |
+| Tarball | install the new tarball URL (DSH does not treat tarball installs as updatable) | same remove command |
+
+Removing the bundle deletes the tab, the six tools and the skill from that
+profile; Spaces and their data stay in Mesocosm. A bad published version is
+deprecated and superseded by a patch release, never deleted — see
+[rollback.md](rollback.md).
 
 ## Package shape
 
@@ -21,13 +50,15 @@ running DSH profile by this work.
 1. Make the package resolvable to the profile, for example by `npm pack` in
    this directory and installing the tarball as a profile dependency, or by a
    `file:`/`link:` dependency for local development.
-2. Add `@mcl/dsh-cloud-plugin` to the profile's `dsh.profile.bundles` list (the
-   bundle's `dsh.bundle.patch` adds the Host row and its client half).
+2. `dsh plugin add` and the Plugins page add `@mcl/dsh-cloud-plugin` to the
+   profile's `dsh.profile.bundles` list automatically. Only a `link:`/`file:`
+   development install needs the entry added by hand (the bundle's
+   `dsh.bundle.patch` adds the Host row and its client half).
 3. Rebuild/reload the DSH client bundle for that profile. The Host half loads on
    the next DSH start.
 4. Open the right sidebar and pick **Cloud Space**; sign in with a Mesocosm
    account.
-5. The Host also registers eight `cloud_space_*` Agent tools and the
+5. The Host also registers six `cloud_space_*` Agent tools and the
    `cloud-space-mcl-code-editor` skill. The tools use the same stored session,
    so no separate login or token is needed; `cloud_space_list` is the discovery
    entry point. If they return `AUTH_REQUIRED`, sign in from the sidebar first.

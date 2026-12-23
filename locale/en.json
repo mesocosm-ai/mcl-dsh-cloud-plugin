@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Cloud Space",
-    "description": "Sign in to Mesocosm, then browse and render hosted Spaces in the right sidebar."
+    "description": "Sign in to Mesocosm from the right sidebar, then list hosted Spaces, render their MCL pages in the **Cloud Space** tab, and let Agent edit them. Adds six `cloud_space_*` tools (list, inspect, create, write, invoke, compile), a `/` reference that injects a Space's SPACE.md as context, and the `cloud-space-mcl-code-editor` skill. The Host keeps the Mesocosm session in `ctx.credentials` and signs every request to `api.mesocosm.im`; the sidebar never sees the token. Page actions run on the cloud runtime, and while the tab is online this bundle also answers Agent tasks a cloud page starts. Turning the bundle off removes the tab, the tools and the skill; Spaces and their data stay in Mesocosm. To verify: open Cloud Space, sign in, then run `cloud_space_list` in a new session.",
+    "detail": "docs/DETAIL.md"
   }
 }

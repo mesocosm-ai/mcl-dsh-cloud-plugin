@@ -1,0 +1,56 @@
+name: Agent client offline
+description: A cloud Space starts an Agent task and this DSH does not pick it up.
+labels:
+  - agent-client
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The panel shows the local Agent client state under **Cloud Space → Agent**.
+        Report that state verbatim; never include the client secret.
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version and plugin version
+      placeholder: DSH 0.3.0-rc.4, plugin 0.13.0
+    validations:
+      required: true
+  - type: dropdown
+    id: state
+    attributes:
+      label: Agent state shown in the panel
+      options:
+        - Online and accepting tasks
+        - Online but not accepting
+        - Offline
+        - Unknown / no state shown
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: The cloud task
+      description: Which Space started it and what it asked for.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: workspace
+    attributes:
+      label: Working directory the task was allowed to use
+      description: Only the configured workspace path; no other machine paths.
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Timeline
+      description: When the task was started, when the panel changed state, and what happened afterwards.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Before submitting
+      options:
+        - label: The client secret, tokens and account identifiers are redacted.
+          required: true

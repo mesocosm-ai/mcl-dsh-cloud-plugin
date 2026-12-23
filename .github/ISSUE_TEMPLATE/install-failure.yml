@@ -1,0 +1,67 @@
+name: Install failure
+description: The bundle cannot be installed or does not load in DSH.
+labels:
+  - install
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste tokens, cookies or account passwords. Redact e-mail addresses
+        and any value that looks like a credential.
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version
+      description: Output of `dsh --version`, or the version shown in Settings.
+      placeholder: 0.3.0-rc.4
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Install channel
+      options:
+        - npm package name
+        - GitHub commit (git+https)
+        - Release or website tarball
+        - Discover / plugin index
+        - Local directory link
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: The exact install spec you used
+      placeholder: "@mcl/dsh-cloud-plugin@0.13.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and DSH surface
+      placeholder: macOS 15, DSH Desktop
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: What the install printed
+      description: Copy the message and the code it names, such as `incompatible-version`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you tried
+      description: Include a fresh-profile attempt, if any.
+      render: text
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed tokens, cookies and account identifiers from this report.
+          required: true
+        - label: I checked docs/install.md for this channel.
+          required: true
