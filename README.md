@@ -291,7 +291,7 @@ and that the tool names in the body exist.
 | --- | --- | --- |
 | `apiBase` | `https://api.mesocosm.im/api/cloud/v1` | Account + Cloud Space API root. `http` is allowed only for loopback unless `allowInsecureHttp` is true. |
 | `webOrigin` | `https://www.mesocosm.im` | Mesocosm website origin for "Open in Mesocosm" (`/spaces/{id}`). Empty also means this product site; it is never the DSH listener origin. |
-| `clientVersion` | `dsh-cloud-plugin/0.12.0` | Sent as `X-Mesocosm-Client-Version`. |
+| `clientVersion` | `dsh-cloud-plugin/0.13.0` | Sent as `X-Mesocosm-Client-Version`. |
 | `timeoutMs` | `30000` | Per-attempt upstream timeout (1000..300000). |
 | `allowInsecureHttp` | `false` | Permit a non-loopback plain-http `apiBase` (tests/trusted LAN only). |
 | `renderSdkDir` | empty | Optional absolute path to a local `mesocosm/mcl_sdk` checkout. Enables `cloud_space_inspect action="render"` by locating `browser/dist/index.js` and its `jsdom` dependency. `MCL_SDK_DIR` overrides this at process level. |
