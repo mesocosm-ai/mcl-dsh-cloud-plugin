@@ -86,8 +86,10 @@ if (plugin) {
       if (!/^[0-9a-f]{40}$/.test(commit)) {
         fail(`commit is not 40-hex: ${commit}`)
       } else {
+        let commitKnown = false
         try {
           const pinned = JSON.parse(git(['show', `${commit}:package.json`])).version
+          commitKnown = true
           if (pinned !== version.version) {
             fail(`commit ${commit} holds ${pinned}, index says ${version.version}`)
           }
@@ -96,7 +98,20 @@ if (plugin) {
         }
         try {
           const tagged = git(['rev-parse', `v${version.version}^{commit}`])
-          if (tagged !== commit) fail(`tag v${version.version} is ${tagged}, index says ${commit}`)
+          // A release tag points at the merge commit, while the index names the
+          // package commit that was merged. Equality is only one valid shape:
+          // the indexed commit must be the tag itself or an ancestor of it.
+          if (tagged !== commit) {
+            if (!commitKnown) {
+              notes.push(`commit ${commit} is not in this checkout; tag ancestry check skipped`)
+            } else {
+              try {
+                git(['merge-base', '--is-ancestor', commit, tagged])
+              } catch {
+                fail(`tag v${version.version} is ${tagged}, index says ${commit} (not an ancestor)`)
+              }
+            }
+          }
         } catch {
           notes.push(`no tag v${version.version} in this checkout; tag cross-check skipped`)
         }
