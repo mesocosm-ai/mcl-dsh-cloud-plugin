@@ -21,7 +21,7 @@ git ls-remote --tags https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin | grep 
 dsh plugin --profile desktop add "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex-commit>"
 
 # fallback: the tarball attached to each GitHub release and mirrored on the website
-dsh plugin --profile desktop add https://www.mesocosm.im/downloads/mesocosm-dsh-cloud-plugin-0.13.0.tgz
+dsh plugin --profile desktop add https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.0.tgz
 ```
 
 Then open the right sidebar and pick **Cloud Space**. Signing in once is enough:
