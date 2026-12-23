@@ -2126,6 +2126,29 @@ function CloudPanel(props) {
         }
       }
 
+      // One builder for every Space runtime invoke. The initiating DSH
+      // session id belongs to the invoke contract, not to each call site: a
+      // `trigger_agent_session` inside the called method must create its Agent
+      // session in the workspace the user triggered from. The local-execution
+      // bridge below was added later without the field and every dispatch fired
+      // from the panel landed in the Host default directory — keep this path
+      // literal here and nowhere else.
+      const runtimeInvoke = (request) => cloudRequest(
+        `/spaces/${encodeURIComponent(spaceId)}/runtime/invoke`,
+        {
+          method: 'POST',
+          signal,
+          headers: request.headers ?? {},
+          measure: request.measure,
+          body: {
+            ...request.body,
+            // Opaque initiating DSH session id; never a credential or an
+            // authorization input, only workspace inheritance.
+            initiator_session_id: typeof sessionId === 'string' ? sessionId : '',
+          },
+        },
+      )
+
       const invoke = async (request) => {
         const rawName = String(request?.methodName || '').trim()
         // The renderer runs `init` through this bridge. A page that simply has
@@ -2147,31 +2170,22 @@ function CloudPanel(props) {
         const componentContext = compactComponentContext(request?.componentContextMap)
         const measure = {}
         try {
-          const response = await cloudRequest(
-            `/spaces/${encodeURIComponent(spaceId)}/runtime/invoke`,
-            {
-              method: 'POST',
-              signal,
-              headers,
-              measure,
-              body: {
-                method,
-                args: isRecord(request.inputParameters) ? request.inputParameters : {},
-                route: targetRoute,
-                state: sentState,
-                ...(Object.keys(componentContext).length > 0
-                  ? { component_context_map: componentContext }
-                  : {}),
-                ...(typeof request?.componentId === 'string' && request.componentId
-                  ? { current_component_id: request.componentId }
-                  : {}),
-                // Opaque initiating DSH session id: lets a cloud-triggered
-                // session inherit the workspace of the DSH session that opened
-                // this Cloud Space tab. Never a credential or authorization input.
-                initiator_session_id: typeof sessionId === 'string' ? sessionId : '',
-              },
+          const response = await runtimeInvoke({
+            headers,
+            measure,
+            body: {
+              method,
+              args: isRecord(request.inputParameters) ? request.inputParameters : {},
+              route: targetRoute,
+              state: sentState,
+              ...(Object.keys(componentContext).length > 0
+                ? { component_context_map: componentContext }
+                : {}),
+              ...(typeof request?.componentId === 'string' && request.componentId
+                ? { current_component_id: request.componentId }
+                : {}),
             },
-          )
+          })
           if (signal.aborted) {
             return {
               isSuccess: false,
@@ -2282,23 +2296,18 @@ function CloudPanel(props) {
       const mcsBridge = async ({ method: bridgeMethod, args, kwargs }) => {
         const measure = {}
         try {
-          const response = await cloudRequest(
-            `/spaces/${encodeURIComponent(spaceId)}/runtime/invoke`,
-            {
-              method: 'POST',
-              signal,
-              measure,
-              body: {
-                method: bridgeMethod,
-                args: {
-                  __mclPositional: Array.isArray(args) ? args : [],
-                  ...(isRecord(kwargs) ? kwargs : {}),
-                },
-                route: targetRoute,
-                state: {},
+          const response = await runtimeInvoke({
+            measure,
+            body: {
+              method: bridgeMethod,
+              args: {
+                __mclPositional: Array.isArray(args) ? args : [],
+                ...(isRecord(kwargs) ? kwargs : {}),
               },
+              route: targetRoute,
+              state: {},
             },
-          )
+          })
           metricsRecordInvoke({
             method: bridgeMethod,
             route: targetRoute,

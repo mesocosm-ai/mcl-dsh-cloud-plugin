@@ -83,20 +83,52 @@ function sessionCwd(ctx, sessionId) {
 }
 
 /**
- * Attach a Session to the Workspace registered at `cwd` so the Harness sidebar
- * groups it with its siblings. Grouping is convenience and must never fail a
- * cloud turn.
+ * The Workspace a new Session belongs to.
+ *
+ * Membership is checked before the path: the initiator's own Workspace is the
+ * exact answer even when the header cwd and the registered path differ in
+ * spelling (symlink, trailing slash, `/private` prefix). The path lookup then
+ * covers a trigger whose Session is gone but whose directory is registered.
+ *
+ * @returns the owning Workspace, or `undefined` when the directory is unowned.
  */
-async function joinWorkspace(ctx, sessionId, cwd) {
-  if (!cwd) return
+async function workspaceFor(ctx, initiatorSessionId, cwd) {
   const registry = serviceOf(ctx, 'workspaceRegistry')
-  if (registry === undefined) return
-  try {
-    const workspace = await registry.resolveByPath(cwd)
-    if (workspace !== undefined) await workspace.attachSession(sessionId)
-  } catch (error) {
-    console.warn(`mcl-cloud: session ${String(sessionId)} did not join workspace at ${cwd}: ${exportError(error)}`)
+  if (registry === undefined) return undefined
+  const id = String(initiatorSessionId || '').trim()
+  if (id !== '' && typeof registry.list === 'function') {
+    try {
+      for (const workspace of registry.list()) {
+        if (Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(id)) return workspace
+      }
+    } catch {
+      // Membership is the precise answer, not the only one; fall through to the path.
+    }
   }
+  if (!cwd) return undefined
+  try {
+    return await registry.resolveByPath(cwd)
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Attach a Session to a Workspace so the Harness sidebar groups it with its
+ * siblings. Grouping is convenience and must never fail a cloud turn.
+ */
+async function attachToWorkspace(workspace, sessionId) {
+  if (workspace === undefined) return
+  try {
+    await workspace.attachSession(sessionId)
+  } catch (error) {
+    console.warn(`mcl-cloud: session ${String(sessionId)} did not join workspace at ${workspace.path}: ${exportError(error)}`)
+  }
+}
+
+async function joinWorkspace(ctx, sessionId, cwd, initiatorSessionId = '') {
+  if (!cwd && !initiatorSessionId) return
+  await attachToWorkspace(await workspaceFor(ctx, initiatorSessionId, cwd), sessionId)
 }
 
 /** Resolve the preset to compose: requested, else standard, else registry default. */
@@ -142,21 +174,31 @@ export function promptWithSpaceContext(prompt, turn) {
   return lines.join('\n')
 }
 
-/** Pick the workspace for a new session: initiator session, config, then DSH default. */
+/**
+ * Pick the workspace for a new Session, and say which rule decided it.
+ *
+ * Precedence: the initiating DSH session (a page or service trigger must land
+ * in the workspace the user triggered from), then the configured
+ * `defaultWorkspace` (Web tasks and explicit deployments), then the DSH default
+ * directory. `source` is reported so a regression that drops the initiator is
+ * visible in the Host log instead of silently changing where sessions appear.
+ *
+ * @returns {{ cwd: string, source: 'initiator' | 'default_workspace' | 'dsh_default' | 'none' } | { error: { code: string, message: string } }}
+ */
 function resolveNewSessionCwd(ctx, turn, options) {
   const initiatorCwd = sessionCwd(ctx, turn?.initiator_session_id)
-  if (initiatorCwd && isAbsolutePath(initiatorCwd)) return { cwd: initiatorCwd }
+  if (initiatorCwd && isAbsolutePath(initiatorCwd)) return { cwd: initiatorCwd, source: 'initiator' }
   const configured = String(options.defaultWorkspace || '').trim()
   if (configured) {
     if (!isAbsolutePath(configured)) {
       return { error: { code: 'invalid_cwd', message: 'defaultWorkspace must be an absolute path.' } }
     }
-    return { cwd: configured }
+    return { cwd: configured, source: 'default_workspace' }
   }
   const workingDirectory = serviceOf(ctx, 'workingDirectory')
   const fallback = workingDirectory?.defaultDirectory
-  if (typeof fallback === 'string' && isAbsolutePath(fallback.trim())) return { cwd: fallback.trim() }
-  return { cwd: '' }
+  if (typeof fallback === 'string' && isAbsolutePath(fallback.trim())) return { cwd: fallback.trim(), source: 'dsh_default' }
+  return { cwd: '', source: 'none' }
 }
 
 function waitForTurn(agent, timeoutMs, state) {
@@ -230,19 +272,33 @@ export async function runCloudTurn(ctx, turn, options = {}) {
         return { ok: false, dsh_session_id: requestedDshSession, error_code: 'session_not_found', error_message: `Unknown or closed agent session: ${exportError(error)}` }
       }
     }
-    await joinWorkspace(ctx, agent.id, agent.session?.header?.cwd ?? '')
+    await joinWorkspace(ctx, agent.id, agent.session?.header?.cwd ?? '', turn?.initiator_session_id)
   } else {
     const resolvedCwd = resolveNewSessionCwd(ctx, turn, options)
     if (resolvedCwd.error) {
       return { ok: false, error_code: resolvedCwd.error.code, error_message: resolvedCwd.error.message }
     }
+    // A page/service trigger owes its workspace to the initiating DSH session.
+    // When some hop drops that id the turn still runs, but the new session lands
+    // elsewhere; say so here so the regression is visible in the Host log.
+    if (resolvedCwd.source !== 'initiator' && String(turn?.origin || '') === 'mcl_trigger') {
+      console.warn(
+        'mcl-cloud: a page/service trigger created its Agent session outside the caller workspace ' +
+        `(workspace source: ${resolvedCwd.source}, initiator: ${String(turn?.initiator_session_id || '') || 'missing'})`,
+      )
+    }
+    const workspace = await workspaceFor(ctx, turn?.initiator_session_id, resolvedCwd.cwd)
     const agentOptions = resolveModelOptions(ctx)
     if (agentOptions === null) {
       return { ok: false, error_code: 'model_unavailable', error_message: 'No default model is configured for a new DSH Agent session.' }
     }
     const preset = await selectPreset(ctx, options.agentPreset ?? DEFAULT_AGENT_PRESET)
     const meta = {}
-    if (resolvedCwd.cwd) meta.cwd = resolvedCwd.cwd
+    // A registered Workspace owns its canonical path. Using it (instead of the
+    // initiator's possibly symlinked spelling) keeps `attachSession`'s header
+    // cwd check satisfied, which is what puts the session in the group.
+    const cwd = workspace === undefined ? resolvedCwd.cwd : workspace.path
+    if (cwd) meta.cwd = cwd
     if (preset !== undefined) meta.agentPreset = preset.id
     try {
       const handle = await ctx.agents.create({
@@ -258,7 +314,7 @@ export async function runCloudTurn(ctx, turn, options = {}) {
     } catch (error) {
       return { ok: false, error_code: 'create_failed', error_message: exportError(error) }
     }
-    await joinWorkspace(ctx, agent.id, resolvedCwd.cwd)
+    await attachToWorkspace(workspace, agent.id)
   }
 
   const dshSessionId = String(agent.id)

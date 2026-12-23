@@ -36,7 +36,7 @@ the same package is listed in the plugin index that Discover reads:
 
 ### 0.13.0
 
-Release engineering only; the runtime behaviour is the 0.12.x line.
+Release engineering only; the runtime behaviour is the 0.12.2 line.
 
 - **Publishable identity**: `repository`, `homepage`, `bugs`, `keywords`,
   `author` and `publishConfig.access` are set, so the package can be read back
@@ -58,6 +58,24 @@ Release engineering only; the runtime behaviour is the 0.12.x line.
 - **Docs**: `docs/install.md` covers the three channels plus upgrade and removal
   semantics and states six tools (not eight); new
   `docs/release-verification.md`, `docs/rollback.md` and `docs/market.md`.
+
+### 0.12.2
+
+- **A trigger from the panel lands in the caller's workspace again**: every
+  Space invoke now carries the initiating DSH session id. The page bridge and
+  the local-execution (`mcs`) bridge share one request builder
+  (`runtimeInvoke`), and every Host-side invoke goes through
+  `invokeSpaceMethod`, so `trigger_agent_session` creates its Agent session in
+  the workspace the user triggered from instead of the Host default directory.
+  `cloud_space_invoke` / `render` pass the dispatching Agent's session id the
+  same way. The transport now refuses an invoke that does not state its
+  initiator, the Host logs a warning when a page/service trigger still falls
+  back to another workspace source, and `test/invoke-contract.test.mjs` +
+  `test/agent-workspace.test.mjs` pin the contract.
+- **Workspace attach is membership-first**: a new session attaches to the
+  initiator's own Workspace even when the header `cwd` and the registered path
+  differ in spelling (symlink / `/private` prefix); the path lookup remains the
+  fallback.
 
 ### 0.12.0
 

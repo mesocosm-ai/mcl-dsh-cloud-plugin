@@ -614,8 +614,22 @@ export class CloudClient {
     })
   }
 
+  /**
+   * Low-level transport for `runtime/invoke`.
+   *
+   * Plugin code goes through {@link invokeSpaceMethod} instead: the initiating
+   * DSH session id is part of the invoke contract, and a call that did not
+   * state it is a bug rather than an unauthenticated request.
+   *
+   * @param {string} spaceId - target Space id.
+   * @param {object} input - method, args, route, state, initiator_session_id.
+   * @param {string} [idempotencyKey] - forwarded idempotency key.
+   */
   async runtimeInvoke(spaceId, input, idempotencyKey) {
     assertSpaceId(spaceId)
+    if (typeof input?.initiator_session_id !== 'string') {
+      throw new Error('runtimeInvoke requires input.initiator_session_id; call invokeSpaceMethod() instead')
+    }
     const method = typeof input?.method === 'string' ? input.method.trim() : ''
     if (!method || method.length > 200 || /[\u0000-\u001f\u007f]/.test(method)) {
       throw new CloudBridgeError('INVALID_METHOD', 'An invocation needs a method name.', {
