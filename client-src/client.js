@@ -12,7 +12,7 @@
 
 const h = React.createElement
 const NS = 'mclCloudSpace'
-const TAB_ID = '@mcl/dsh-cloud-plugin/space'
+const TAB_ID = '@mesocosm/dsh-cloud-plugin/space'
 const TAB_KIND = 'mcl-cloud-space'
 const API_BASE = '/api/cloud-space'
 const ENTRY_ROUTE = '/'

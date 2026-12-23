@@ -62,7 +62,7 @@
   },
   "plugins": [
     {
-      "name": "@mcl/dsh-cloud-plugin",
+      "name": "@mesocosm/dsh-cloud-plugin",
       "title": {
         "en": "Cloud Space",
         "zh": "云端 Space"

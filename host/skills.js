@@ -2,7 +2,7 @@
  * Bundled authoring skills.
  *
  * The bundle ships `skills/<kebab-name>/SKILL.md` and registers each one into
- * the Harness skill registry on load, so installing `@mcl/dsh-cloud-plugin` in
+ * the Harness skill registry on load, so installing `@mesocosm/dsh-cloud-plugin` in
  * a profile is enough to make the cloud authoring instructions reachable by the
  * model. There is no separate skill package and no install step to remember.
  *
@@ -13,7 +13,7 @@
  * Mirrors `@mcl/dsh-plugin`'s bundled-skill loader so both plugins behave the
  * same way; the two package names never resolve to the same directory.
  *
- * @module @mcl/dsh-cloud-plugin/skills
+ * @module @mesocosm/dsh-cloud-plugin/skills
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
