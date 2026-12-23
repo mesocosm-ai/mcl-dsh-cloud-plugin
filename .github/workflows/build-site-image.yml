@@ -55,7 +55,7 @@ jobs:
       - name: Build and push
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          image="ghcr.io/mesocosm-ai/dsh-website-site:${{ inputs.tag }}"
+          image="ghcr.io/mesocosm-ai/mcl-dsh-cloud-plugin-site:${{ inputs.tag }}"
           docker build --platform linux/amd64 -f /tmp/site/Dockerfile -t "${image}" /tmp/site
           docker push "${image}"
           echo "pushed ${image}"
