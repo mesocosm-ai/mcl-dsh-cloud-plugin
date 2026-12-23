@@ -13,6 +13,7 @@
 
 import { CloudBridgeError } from './errors.js'
 import { reasonForStatus, scrubText, scrubValue } from './errors.js'
+import { invokeSpaceMethod } from './space-invoke.js'
 import {
   buildContextBlock,
   contextError,
@@ -585,15 +586,19 @@ export function createCloudHandler({ client, tokens, config, resolveWebOrigin, c
         }
         const bytesUp = JSON.stringify(body).length
         const startedAt = Date.now()
-        const result = await client.runtimeInvoke(spaceId, {
-          method: body.method,
-          args: body.args,
-          route: body.route,
-          state: body.state,
-          component_context_map: componentContext,
-          current_component_id: currentComponentId,
-          initiator_session_id: initiatorSessionId,
-        }, idempotencyKeyOf(req))
+        const result = await invokeSpaceMethod(client, {
+          spaceId,
+          initiator: initiatorSessionId,
+          input: {
+            method: body.method,
+            args: body.args,
+            route: body.route,
+            state: body.state,
+            component_context_map: componentContext,
+            current_component_id: currentComponentId,
+          },
+          idempotencyKey: idempotencyKeyOf(req),
+        })
         recordInvoke(metrics, {
           method: typeof body.method === 'string' ? body.method.slice(0, 200) : '',
           route: typeof body.route === 'string' ? body.route : '/',

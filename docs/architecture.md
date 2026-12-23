@@ -109,11 +109,15 @@ calling client of the same account.
   overlays and `vw/vh` dialogs stay scoped to the MCL panel), a service bridge,
   and a navigation adapter; calls the `init` action after mount.
 - Bridge mapping: page methods (from `script_methods` or `init`) become
-  `self.<name>`; other names are sent as-is (`mcs.*`). Each invoke also carries
-  the opaque current tab `sessionId` as `initiator_session_id` so a cloud
-  trigger can inherit the initiating DSH session's workspace. `state_patch` /
-  `space_data_patch` merge into the shadow; `state_removed_keys` /
-  `removed_roots` delete keys; `data_version` is tracked.
+  `self.<name>`; other names are sent as-is (`mcs.*`). **Every** invoke — the
+  page bridge and the local-execution `mcs` bridge alike — is built by one
+  `runtimeInvoke` helper that attaches the opaque current tab `sessionId` as
+  `initiator_session_id`, so a `trigger_agent_session` inherits the initiating
+  DSH session's workspace. On the Host side every invoke goes through
+  `invokeSpaceMethod` (`host/space-invoke.js`) for the same reason; the
+  transport refuses a call that did not state an initiator.
+  `state_patch` / `space_data_patch` merge into the shadow;
+  `state_removed_keys` / `removed_roots` delete keys; `data_version` is tracked.
 - Per-tab identity: selected Space id/name in `localStorage`
   (`mcl-cloud-space.tab-selections.v1`) keyed by session + tab; no credentials.
 - `/` input source `cloud-space`: candidates come from `GET /spaces`, picking

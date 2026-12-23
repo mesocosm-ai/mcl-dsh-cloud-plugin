@@ -10,6 +10,7 @@
 
 import { normalizeRoute } from './cloud-client.js'
 import { randomUUID } from 'node:crypto'
+import { initiatorOfToolExecution, invokeSpaceMethod } from './space-invoke.js'
 import {
   DEFAULT_READ_LINES,
   MAX_READ_LINES,
@@ -624,7 +625,11 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
           // init is a read of page state, and what the page renders is returned.
           const dispatch = async (input) => {
             try {
-              const response = await client.runtimeInvoke(space.id, { method: input.method, args: input.args, route: input.route, state: input.state })
+              const response = await invokeSpaceMethod(client, {
+                spaceId: space.id,
+                initiator: initiatorOfToolExecution(exec),
+                input: { method: input.method, args: input.args, route: input.route, state: input.state },
+              })
               const merged = {
                 ...(isRecord(response?.state_patch) ? response.state_patch : {}),
                 ...(isRecord(response?.space_data_patch) ? response.space_data_patch : {}),
@@ -1203,11 +1208,14 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
             method = `self.${method}`
           }
         }
-        const result = await client.runtimeInvoke(
-          space.id,
-          { method, args: args.args ?? {}, route, state: args.state ?? {} },
-          asText(args.idempotencyKey).trim() || undefined,
-        )
+        const result = await invokeSpaceMethod(client, {
+          spaceId: space.id,
+          // A tool call runs under the Agent that dispatched it; that Session is
+          // the one a triggered Agent session must inherit the workspace from.
+          initiator: initiatorOfToolExecution(exec),
+          input: { method, args: args.args ?? {}, route, state: args.state ?? {} },
+          idempotencyKey: asText(args.idempotencyKey).trim() || undefined,
+        })
         return {
           ok: true,
           space: spaceBrief(space),

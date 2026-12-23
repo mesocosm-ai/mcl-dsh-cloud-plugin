@@ -576,3 +576,35 @@ The ledger's cross-message dedupe and chip-removal path are covered by the
 pre-step tests (a fake Agent payload), not by a multi-message live GUI session.
 `SpaceContextLedger` is process-memory: a DSH restart forgets the active map
 (see `docs/limitations.md`).
+
+## Workspace inheritance for a panel trigger (2026-12-23, 0.12.1)
+
+Symptom: a task dispatched from the Cloud Space panel ("派发给 AI") started its
+Agent session in the Host default directory instead of the workspace the user
+was in. Cause: the P1 local-execution path (`mcsBridge`) posted
+`runtime/invoke` without `initiator_session_id`, so the Host could not inherit
+the initiator session's workspace even though the page path sent it.
+
+```sh
+node --test test/*.test.mjs     # 53 tests, 53 pass
+npm run build                   # client/client.js, 4109 KiB
+```
+
+New coverage:
+
+- `test/agent-workspace.test.mjs` — `runCloudTurn` creates a new session with
+  the initiator session's `cwd`; the configured `defaultWorkspace` applies only
+  when the initiator is absent or not live; workspace membership beats a path
+  lookup; an invalid `defaultWorkspace` fails before creation; resuming never
+  creates a second session.
+- `test/invoke-contract.test.mjs` — the panel has exactly one
+  `runtime/invoke` builder; no host module calls `runtimeInvoke` outside the
+  wrapper; `routes.js` / `tools.js` each pass an `initiator`; the transport
+  rejects an invoke without the field; the wrapper trims and forwards the id and
+  `initiatorOfToolExecution` reads `exec.agent.id`.
+
+Live check (after reinstalling and restarting DSH): open a workspace, open the
+Cloud Space panel there, run "派发给 AI", and confirm the new session appears
+in that workspace instead of `default-workspace`. The Host log carries
+`mcl-cloud: a page/service trigger created its Agent session outside the caller
+workspace …` if any hop drops the id again.
