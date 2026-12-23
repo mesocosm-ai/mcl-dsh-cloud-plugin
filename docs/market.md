@@ -37,7 +37,7 @@ relative reference resolved against the index URL.
 - Root `metadata.categories` declares `cloud`; `labels` declares `official`,
   `hosted`, `agent-tools`, `sidebar`; `sortKeys` declares `github_stars` and
   `npm_weekly_downloads` with `order: desc`.
-- The single plugin entry is `name: "@mesocosm/dsh-cloud-plugin"`, with localized
+- The single plugin entry is `name: "@mcl-space/dsh-cloud-plugin"`, with localized
   title/description, `icon: icons/cloud-space.svg`, `author: Mesocosm`,
   `homepage` (the website integration page) and `repository`.
 - `metadata.github_stars` is the real repository value (`0`); a real zero is a
@@ -45,11 +45,12 @@ relative reference resolved against the index URL.
   on npm, which the format defines as unavailable.
 - One Git version, `0.13.0 → 90104b69fc2a8450da348ae75b4d15ad761e72df`, a
   40-hex commit whose `package.json` is already
-  `@mesocosm/dsh-cloud-plugin@0.13.0`. The tag `v0.13.0` is created after the
+  `@mcl-space/dsh-cloud-plugin@0.13.0`. The tag `v0.13.0` is created after the
   scope rename is merged; until then the commit check notes that no tag exists.
 - `engines.dsh` matches the package: `>=0.3.0-rc.2 <0.4.0-0`.
-- **Scope rename (2026-12-23):** `@mcl` is taken on npm, so the package moved to
-  `@mesocosm/dsh-cloud-plugin`. The old `@mcl` entries (0.12.0 / 0.11.0) are
+- **Scope rename (2026-12-23):** `@mcl` and `@mesocosm` are taken on npm, so the
+  package lives under the organization `mcl-space` as
+  `@mcl-space/dsh-cloud-plugin`. The old `@mcl` entries (0.12.0 / 0.11.0) are
   retired from the index: those commits still contain the old package name and
   cannot be installed under the new entry. 0.11.1 was a tarball-only interim
   build whose fix is already in 0.12.2. The website tarball remains the
@@ -117,9 +118,9 @@ as a fallback. Status on 2026-12-23:
 
 | # | Path | Resolution | Status |
 | :- | :--- | :--- | :--- |
-| 1 | Discover → npm entry | `@mesocosm/dsh-cloud-plugin@0.13.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
+| 1 | Discover → npm entry | `@mcl-space/dsh-cloud-plugin@0.13.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
 | 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#90104b6…` | Index and spec resolve; install blocked on this host (see below) |
-| 3 | Add plugin → package name | `@mesocosm/dsh-cloud-plugin` / `@0.13.0` | **Blocked by T1** (same `404`) |
+| 3 | Add plugin → package name | `@mcl-space/dsh-cloud-plugin` / `@0.13.0` | **Blocked by T1** (same `404`) |
 | 4 | Add plugin → `git+https://…#<40-hex>` | same commit-pinned spec as #2 | Same GitHub network block |
 | 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.12.0.tgz` | **Verified end to end for the pre-rename package**; 0.13.0 tarball is published with the release |
 
@@ -136,7 +137,7 @@ as a fallback. Status on 2026-12-23:
   `@mesocosm` scope exists.
 - A second clean profile installed the website tarball; the same `mcl-cloud` row
   appears with the same version.
-- `npm view @mesocosm/dsh-cloud-plugin@0.13.0` returns `404` until the tag
+- `npm view @mcl-space/dsh-cloud-plugin@0.13.0` returns `404` until the tag
   publishes; `curl` of the 0.12.0 tarball returns `200` (926007 B); `gh api`
   confirms commit `90104b6` exists.
 - GitHub Pages serves the index with `cache-control: max-age=600`, the same
@@ -191,7 +192,7 @@ single.
 
 ## Remaining work (handoff)
 
-- **T1**: publish `@mesocosm/dsh-cloud-plugin@0.13.0` to npm, then let the tag
+- **T1**: publish `@mcl-space/dsh-cloud-plugin@0.13.0` to npm, then let the tag
   workflow append the npm entry (or run
   `node scripts/build-market-index.mjs --source=npm` against the `market-index`
   branch). After that, paths #1 and #3 can be tested and the `npm_weekly_downloads`

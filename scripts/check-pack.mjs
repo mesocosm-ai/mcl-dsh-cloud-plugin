@@ -56,7 +56,7 @@ function packedList() {
 }
 
 // Identity: what a registry, a market index and a user read before installing.
-if (pkg.name !== '@mesocosm/dsh-cloud-plugin') fail(`name: ${pkg.name}`)
+if (pkg.name !== '@mcl-space/dsh-cloud-plugin') fail(`name: ${pkg.name}`)
 if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version ?? '')) fail(`version: ${pkg.version}`)
 if (pkg.private === true) fail('private: the package must be publishable')
 if (pkg.publishConfig?.access !== 'public') fail('publishConfig.access must be public')

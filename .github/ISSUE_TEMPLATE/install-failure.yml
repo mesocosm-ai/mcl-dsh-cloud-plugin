@@ -32,7 +32,7 @@ body:
     id: spec
     attributes:
       label: The exact install spec you used
-      placeholder: "@mesocosm/dsh-cloud-plugin@0.13.0"
+      placeholder: "@mcl-space/dsh-cloud-plugin@0.13.0"
     validations:
       required: true
   - type: input

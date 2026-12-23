@@ -1,11 +1,11 @@
-# @mesocosm/dsh-cloud-plugin
+# @mcl-space/dsh-cloud-plugin
 
 A DeepSeek Harness bundle that adds a **Cloud Space** tab to the right sidebar.
 It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
 real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
 actions through the DSH Host to the cloud runtime.
 
-- Host + Client halves, package `@mesocosm/dsh-cloud-plugin` `0.13.0`
+- Host + Client halves, package `@mcl-space/dsh-cloud-plugin` `0.13.0`
 - DSH engine range: `>=0.3.0-rc.2 <0.4.0-0` (verified on 0.3.0-rc.2 and 0.3.0-rc.4)
 - Cloud credentials live **only** in the Host, stored through `ctx.credentials`
 - No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
@@ -14,7 +14,7 @@ actions through the DSH Host to the cloud runtime.
 
 ```sh
 # npm registry (recommended; updates through `dsh plugin update`)
-dsh plugin --profile desktop add @mesocosm/dsh-cloud-plugin@0.13.0
+dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin@0.13.0
 
 # GitHub, pinned to the 40-hex commit of a tag (no registry needed)
 git ls-remote --tags https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin | grep 'v0.13.0$'

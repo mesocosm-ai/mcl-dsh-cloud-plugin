@@ -93,7 +93,7 @@ calling client of the same account.
 
 ## Client modules
 
-- Tab type `mcl-cloud-space`, id `@mesocosm/dsh-cloud-plugin/space`, `multiple: true`,
+- Tab type `mcl-cloud-space`, id `@mcl-space/dsh-cloud-plugin/space`, `multiple: true`,
   `keepMounted: true`; body and title registered in `sidebar.right.pane.tab` and
   `sidebar.right.pane.tab.title`.
 - Plugin-level DSH connection state (authenticated): an online/offline icon sits
