@@ -70,7 +70,7 @@ jobs:
       - name: Both profiles name the same bundle row
         run: |
           set -euo pipefail
-          for profile in npm-channel git-channel; do
-            grep -q "@mcl-space/dsh-cloud-plugin" "${RUNNER_TEMP}/dsh-${profile}/profiles/${profile}/package.json"
-            echo "${profile}: bundle listed in dsh.profile.bundles"
-          done
+          grep -q "@mcl-space/dsh-cloud-plugin" "${RUNNER_TEMP}/dsh-npm/profiles/npm-channel/package.json"
+          echo "npm-channel: bundle listed in dsh.profile.bundles"
+          grep -q "@mcl-space/dsh-cloud-plugin" "${RUNNER_TEMP}/dsh-git/profiles/git-channel/package.json"
+          echo "git-channel: bundle listed in dsh.profile.bundles"
