@@ -71,7 +71,7 @@ jobs:
         id: pack
         run: |
           npm pack --ignore-scripts
-          tarball="$(ls -1 mcl-dsh-cloud-plugin-*.tgz | head -1)"
+          tarball="$(ls -1 ./*-dsh-cloud-plugin-*.tgz | head -1)"
           sha256sum "${tarball}" > SHA256SUMS
           echo "tarball=${tarball}" >> "$GITHUB_OUTPUT"
           cat SHA256SUMS

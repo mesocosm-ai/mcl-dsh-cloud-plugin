@@ -21,8 +21,8 @@ addition.
 
 ```sh
 npm publish --dry-run --access public   # packs, verifies identity, no upload
-npm pack --ignore-scripts               # produces mcl-dsh-cloud-plugin-0.13.0.tgz
-sha256sum mcl-dsh-cloud-plugin-0.13.0.tgz
+npm pack --ignore-scripts               # produces mesocosm-dsh-cloud-plugin-0.13.0.tgz
+sha256sum mesocosm-dsh-cloud-plugin-0.13.0.tgz
 ```
 
 The packed size for 0.13.0 is ≈ 935.5 kB (4.6 MB unpacked). The tarball must not
@@ -53,7 +53,7 @@ dsh plugin --profile verify add @mesocosm/dsh-cloud-plugin@0.13.0
 # 2) GitHub, 40-hex commit from the tag
 dsh plugin --profile verify add "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>"
 # 3) website tarball
-dsh plugin --profile verify add https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.13.0.tgz
+dsh plugin --profile verify add https://www.mesocosm.im/downloads/mesocosm-dsh-cloud-plugin-0.13.0.tgz
 ```
 
 For each channel:
