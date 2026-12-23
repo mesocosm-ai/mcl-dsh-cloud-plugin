@@ -10,9 +10,9 @@ published plugin index and its install matrix.
 | Channel | Command / entry | Notes |
 | :--- | :--- | :--- |
 | Discover | Plugins → **Custom plugin indexes** → Add index source → `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json` | Experimental bundle; installs the recommended version after a confirmation. Move to npm entries once T1 publishes them. |
-| Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.13.1` | Published on npm; omit the version to take `latest`. |
+| Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.13.2` | Published on npm; omit the version to take `latest`. |
 | Git commit | Add plugin → `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>` | No registry involved; the spec is printed by `npm run market:verify`. |
-| Website tarball | `https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.1.tgz` | Fallback when neither registry nor GitHub is reachable. |
+| Website tarball | `https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.2.tgz` | Fallback when neither registry nor GitHub is reachable. |
 
 Any channel installs the same package: the Host half, the client bundle, the
 patch row and the skill are identical, so capabilities do not differ by channel.
@@ -77,7 +77,7 @@ Set overrides under the inserted row:
   config:
     apiBase: 'https://api.mesocosm.im/api/cloud/v1'
     webOrigin: 'https://www.mesocosm.im'
-    clientVersion: 'dsh-cloud-plugin/0.13.1'
+    clientVersion: 'dsh-cloud-plugin/0.13.2'
     timeoutMs: 30000
     allowInsecureHttp: false
 ```

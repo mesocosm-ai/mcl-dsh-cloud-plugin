@@ -7,12 +7,12 @@ row is checked; CI runs the same checks on `main` and in the release workflow.
 
 ```sh
 npm install --ignore-scripts --no-audit --no-fund
-npm test                 # 42 Host/client tests
+npm test                 # 55 Host/client tests
 npm run check:pack       # file list, identity, size, no local paths/tokens
 npm run market:verify    # format-1 index + negative cases
 ```
 
-`check:pack` must report 42 files for 0.13.1 and the engine range
+`check:pack` must report 48 files for 0.13.2 and the engine range
 `>=0.3.0-rc.2 <0.4.0-0`. A new file in the tarball is a release decision, not a
 detail: compare `npm pack --dry-run` with the previous release and record each
 addition.
@@ -21,18 +21,18 @@ addition.
 
 ```sh
 npm publish --dry-run --access public   # packs, verifies identity, no upload
-npm pack --ignore-scripts               # produces mcl-space-dsh-cloud-plugin-0.13.1.tgz
-sha256sum mcl-space-dsh-cloud-plugin-0.13.1.tgz
+npm pack --ignore-scripts               # produces mcl-space-dsh-cloud-plugin-0.13.2.tgz
+sha256sum mcl-space-dsh-cloud-plugin-0.13.2.tgz
 ```
 
-The packed size for 0.13.1 is ≈ 935.5 kB (4.6 MB unpacked). The tarball must not
+The packed size for 0.13.2 is ≈ 947.6 kB (4.7 MB unpacked). The tarball must not
 contain `.tgz`, `node_modules`, `.env`, local paths or credential-shaped strings;
 `check:pack` enforces that list.
 
 ## 3. Registry gates (after `npm publish`)
 
 ```sh
-npm view @mcl-space/dsh-cloud-plugin@0.13.1 version dist.tarball engines --json
+npm view @mcl-space/dsh-cloud-plugin@0.13.2 version dist.tarball engines --json
 npm view @mcl-space/dsh-cloud-plugin dist-tags
 ```
 
@@ -49,19 +49,19 @@ previously installed copy:
 ```sh
 export DSH_HOME="$(mktemp -d)/dsh"
 # 1) npm
-dsh plugin --profile verify add @mcl-space/dsh-cloud-plugin@0.13.1
+dsh plugin --profile verify add @mcl-space/dsh-cloud-plugin@0.13.2
 # 2) GitHub, 40-hex commit from the tag
 dsh plugin --profile verify add "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>"
 # 3) website tarball
-dsh plugin --profile verify add https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.1.tgz
+dsh plugin --profile verify add https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.2.tgz
 ```
 
 For each channel:
 
 1. `dsh --profile verify --dump-config` contains `id: mcl-cloud` with
-   `clientVersion: dsh-cloud-plugin/0.13.1`.
+   `clientVersion: dsh-cloud-plugin/0.13.2`.
 2. The package version read from `node_modules/@mcl-space/dsh-cloud-plugin/package.json`
-   is `0.13.1` and the bundle row is listed in `dsh.profile.bundles`.
+   is `0.13.2` and the bundle row is listed in `dsh.profile.bundles`.
 3. Reset the profile between channels; the three installs must not share files.
 
 Then in a new session: sign in from **Cloud Space**, list Spaces, open a page,
@@ -73,9 +73,9 @@ cloud page must be claimed by this DSH (Agent client online).
 
 | Artifact | Expected |
 | :--- | :--- |
-| npm tarball | `@mcl-space/dsh-cloud-plugin@0.13.1`, same SHA-256 as the packed tarball |
+| npm tarball | `@mcl-space/dsh-cloud-plugin@0.13.2`, same SHA-256 as the packed tarball |
 | GitHub release asset | same tarball + `SHA256SUMS` |
-| Website `/downloads/…0.13.1.tgz` | same SHA-256; `DSH_PLUGIN_VERSION` / range updated |
+| Website `/downloads/…0.13.2.tgz` | same SHA-256; `DSH_PLUGIN_VERSION` / range updated |
 | Market index entry | appended by the tag workflow, same version and commit |
 | `plugin_market` install target | identical to the Discover card confirmation |
 
@@ -90,8 +90,8 @@ cloud page must be claimed by this DSH (Agent client online).
 A bad version is deprecated, not deleted:
 
 ```sh
-npm deprecate @mcl-space/dsh-cloud-plugin@0.13.1 "reason"
-# then publish 0.13.1 from a new tag
+npm deprecate @mcl-space/dsh-cloud-plugin@0.13.2 "reason"
+# then publish 0.13.2 from a new tag
 ```
 
 ## 7. Release workflow contract

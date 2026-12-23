@@ -5,7 +5,7 @@ It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
 real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
 actions through the DSH Host to the cloud runtime.
 
-- Host + Client halves, package `@mcl-space/dsh-cloud-plugin` `0.13.1`
+- Host + Client halves, package `@mcl-space/dsh-cloud-plugin` `0.13.2`
 - DSH engine range: `>=0.3.0-rc.2 <0.4.0-0` (verified on 0.3.0-rc.2 and 0.3.0-rc.4)
 - Cloud credentials live **only** in the Host, stored through `ctx.credentials`
 - No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
@@ -22,14 +22,14 @@ keeps the Mesocosm session.
 
 ```sh
 # npm registry (recommended; updates through `dsh plugin update`)
-dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin@0.13.1
+dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin@0.13.2
 
 # GitHub, pinned to the 40-hex commit of a tag (no registry needed)
-git ls-remote --tags https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin | grep 'v0.13.1$'
+git ls-remote --tags https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin | grep 'v0.13.2$'
 dsh plugin --profile desktop add "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex-commit>"
 
 # fallback: the tarball attached to each GitHub release (the website mirror follows)
-dsh plugin --profile desktop add https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
+dsh plugin --profile desktop add https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.2/mcl-space-dsh-cloud-plugin-0.13.2.tgz
 ```
 
 Then open the right sidebar and pick **Cloud Space**. Signing in once is enough:
@@ -41,6 +41,20 @@ the same package is listed in the plugin index that Discover reads:
 - Index URL: `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json`
 
 ## Changelog
+
+### 0.13.2
+
+- **One request per click in the panel**: the bundled `@mcl/browser-renderer`
+  now checks page-state ownership *before* it starts a local method. A method
+  that may only write a `server`-owned root is no longer run in the browser
+  first: previously it forwarded its `mcs.*` call, had the resulting patch
+  refused, and the Host then re-ran the whole method in the cloud — two
+  `/runtime/invoke` requests for one card click. The gate reports
+  `LOCAL_WRITE_NOT_ALLOWED:<root>` and the click takes the single cloud path.
+  The post-execution `LOCAL_PATCH_FORBIDDEN` guard still catches writes the
+  compile-time analysis missed.
+- Runtime behaviour, the tool surface and the bundle patch are otherwise
+  unchanged from 0.13.1.
 
 ### 0.13.1
 

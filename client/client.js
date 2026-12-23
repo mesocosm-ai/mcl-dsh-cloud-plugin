@@ -38,9 +38,9 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// mcl_sdk/browser/dist/runtime/perf.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/perf.js
 var require_perf = __commonJS({
-  "mcl_sdk/browser/dist/runtime/perf.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/perf.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.mclPerf = exports2.PerfRecorder = void 0;
@@ -142,9 +142,9 @@ var require_perf = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/ViewStateStore.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/ViewStateStore.js
 var require_ViewStateStore = __commonJS({
-  "mcl_sdk/browser/dist/runtime/ViewStateStore.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/ViewStateStore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ViewStateStore = void 0;
@@ -531,9 +531,9 @@ var require_ViewStateStore = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/ViewExportSerializer.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/ViewExportSerializer.js
 var require_ViewExportSerializer = __commonJS({
-  "mcl_sdk/browser/dist/runtime/ViewExportSerializer.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/ViewExportSerializer.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.serializeStableViewToMcl = void 0;
@@ -597,9 +597,9 @@ var require_ViewExportSerializer = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/ExpressionEngine.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/ExpressionEngine.js
 var require_ExpressionEngine = __commonJS({
-  "mcl_sdk/browser/dist/runtime/ExpressionEngine.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/ExpressionEngine.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ExpressionEngine = void 0;
@@ -859,9 +859,9 @@ var require_ExpressionEngine = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/EventBridge.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/EventBridge.js
 var require_EventBridge = __commonJS({
-  "mcl_sdk/browser/dist/runtime/EventBridge.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/EventBridge.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.EventBridge = void 0;
@@ -979,9 +979,9 @@ var require_EventBridge = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/PollManager.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/PollManager.js
 var require_PollManager = __commonJS({
-  "mcl_sdk/browser/dist/runtime/PollManager.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/PollManager.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PollManager = void 0;
@@ -1123,7 +1123,7 @@ var require_PollManager = __commonJS({
   }
 });
 
-// mcl_sdk/browser/node_modules/marked/lib/marked.esm.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/node_modules/marked/lib/marked.esm.js
 var marked_esm_exports = {};
 __export(marked_esm_exports, {
   Hooks: () => P,
@@ -1249,7 +1249,7 @@ function g(l3, e) {
 }
 var T, _, Te, m, Oe, we, ye, B, Pe, j, oe, ae, Se, F, $e, U, Le, _e, H, K, ze, le, Me, W, se, Ee, Ie, Ae, Ce, ue, Be, I, Z, X, De, pe, qe, ve, He, ce, Ze, Ge, he, Ne, Qe, je, Fe, Ue, Ke, We, Xe, Je, Ve, v, Ye, ke, de, et, ie, J, tt, Q, nt, D, A, rt, ge, w, x, y, L, b, P, q, z, Ft, Ut, Kt, Wt, Xt, Jt, Vt, Yt;
 var init_marked_esm = __esm({
-  "mcl_sdk/browser/node_modules/marked/lib/marked.esm.js"() {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/node_modules/marked/lib/marked.esm.js"() {
     T = M();
     _ = { exec: () => null };
     Te = ((l3 = "") => {
@@ -2389,9 +2389,9 @@ Please report this to https://github.com/markedjs/marked.`, e) {
   }
 });
 
-// mcl_sdk/browser/node_modules/dompurify/dist/purify.cjs.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/node_modules/dompurify/dist/purify.cjs.js
 var require_purify_cjs = __commonJS({
-  "mcl_sdk/browser/node_modules/dompurify/dist/purify.cjs.js"(exports2, module2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/node_modules/dompurify/dist/purify.cjs.js"(exports2, module2) {
     "use strict";
     function _arrayLikeToArray(r, a) {
       (null == a || a > r.length) && (a = r.length);
@@ -3824,9 +3824,9 @@ var require_purify_cjs = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/markdownRenderer.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/markdownRenderer.js
 var require_markdownRenderer = __commonJS({
-  "mcl_sdk/browser/dist/render/markdownRenderer.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/markdownRenderer.js"(exports2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -3888,9 +3888,9 @@ var require_markdownRenderer = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/internalLink.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/internalLink.js
 var require_internalLink = __commonJS({
-  "mcl_sdk/browser/dist/runtime/internalLink.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/internalLink.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isInternalHref = isInternalHref;
@@ -3928,9 +3928,9 @@ var require_internalLink = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/optionModel.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/optionModel.js
 var require_optionModel = __commonJS({
-  "mcl_sdk/browser/dist/render/optionModel.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/optionModel.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.normalizeOptionList = normalizeOptionList;
@@ -3966,9 +3966,9 @@ var require_optionModel = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/componentContract.generated.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/componentContract.generated.js
 var require_componentContract_generated = __commonJS({
-  "mcl_sdk/browser/dist/render/componentContract.generated.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/componentContract.generated.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.COMPONENT_ALIASES = exports2.COMPONENT_CONTRACTS = exports2.COMPONENT_CONTRACT_VERSION = void 0;
@@ -6975,9 +6975,9 @@ var require_componentContract_generated = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/utilities.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/utilities.js
 var require_utilities = __commonJS({
-  "mcl_sdk/browser/dist/render/components/utilities.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/utilities.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.el = el;
@@ -7130,9 +7130,9 @@ var require_utilities = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/table.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/table.js
 var require_table = __commonJS({
-  "mcl_sdk/browser/dist/render/components/table.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/table.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderTable = renderTable;
@@ -7290,9 +7290,9 @@ var require_table = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/tabView.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/tabView.js
 var require_tabView = __commonJS({
-  "mcl_sdk/browser/dist/render/components/tabView.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/tabView.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderTabView = renderTabView;
@@ -7344,9 +7344,9 @@ var require_tabView = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/dialog.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/dialog.js
 var require_dialog = __commonJS({
-  "mcl_sdk/browser/dist/render/components/dialog.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/dialog.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderDialog = renderDialog;
@@ -7430,9 +7430,9 @@ var require_dialog = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/notice.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/notice.js
 var require_notice = __commonJS({
-  "mcl_sdk/browser/dist/render/components/notice.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/notice.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderNotice = renderNotice;
@@ -7487,9 +7487,9 @@ var require_notice = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/validation.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/validation.js
 var require_validation = __commonJS({
-  "mcl_sdk/browser/dist/render/validation.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/validation.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.normalizeRules = normalizeRules;
@@ -7567,9 +7567,9 @@ var require_validation = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/formField.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/formField.js
 var require_formField = __commonJS({
-  "mcl_sdk/browser/dist/render/components/formField.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/formField.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderFormField = renderFormField;
@@ -7652,9 +7652,9 @@ var require_formField = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/badge.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/badge.js
 var require_badge = __commonJS({
-  "mcl_sdk/browser/dist/render/components/badge.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/badge.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderBadge = renderBadge;
@@ -7680,9 +7680,9 @@ var require_badge = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/avatar.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/avatar.js
 var require_avatar = __commonJS({
-  "mcl_sdk/browser/dist/render/components/avatar.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/avatar.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderAvatar = renderAvatar;
@@ -7709,9 +7709,9 @@ var require_avatar = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/progress.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/progress.js
 var require_progress = __commonJS({
-  "mcl_sdk/browser/dist/render/components/progress.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/progress.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderProgress = renderProgress;
@@ -7750,9 +7750,9 @@ var require_progress = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/pagination.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/pagination.js
 var require_pagination = __commonJS({
-  "mcl_sdk/browser/dist/render/components/pagination.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/pagination.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderPagination = renderPagination;
@@ -7821,9 +7821,9 @@ var require_pagination = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/tooltip.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/tooltip.js
 var require_tooltip = __commonJS({
-  "mcl_sdk/browser/dist/render/components/tooltip.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/tooltip.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderTooltip = renderTooltip;
@@ -7848,9 +7848,9 @@ var require_tooltip = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/popover.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/popover.js
 var require_popover = __commonJS({
-  "mcl_sdk/browser/dist/render/components/popover.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/popover.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderPopover = renderPopover;
@@ -7900,9 +7900,9 @@ var require_popover = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/components/menu.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/menu.js
 var require_menu = __commonJS({
-  "mcl_sdk/browser/dist/render/components/menu.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/components/menu.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.renderMenu = renderMenu;
@@ -7953,9 +7953,9 @@ var require_menu = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/BuiltInRenderer.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/BuiltInRenderer.js
 var require_BuiltInRenderer = __commonJS({
-  "mcl_sdk/browser/dist/render/BuiltInRenderer.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/BuiltInRenderer.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.BuiltInRenderer = void 0;
@@ -8342,9 +8342,9 @@ var require_BuiltInRenderer = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/componentStyles.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/componentStyles.js
 var require_componentStyles = __commonJS({
-  "mcl_sdk/browser/dist/render/componentStyles.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/componentStyles.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.COMPONENT_STYLES = void 0;
@@ -8734,9 +8734,9 @@ var require_componentStyles = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/ThemeInjector.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/ThemeInjector.js
 var require_ThemeInjector = __commonJS({
-  "mcl_sdk/browser/dist/render/ThemeInjector.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/ThemeInjector.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ThemeInjector = void 0;
@@ -9041,9 +9041,9 @@ ${componentStyles_1.COMPONENT_STYLES}
   }
 });
 
-// mcl_sdk/browser/dist/render/RenderKernel.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/RenderKernel.js
 var require_RenderKernel = __commonJS({
-  "mcl_sdk/browser/dist/render/RenderKernel.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/RenderKernel.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.RenderKernel = void 0;
@@ -10428,9 +10428,9 @@ var require_RenderKernel = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/ChartRuntime.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/ChartRuntime.js
 var require_ChartRuntime = __commonJS({
-  "mcl_sdk/browser/dist/render/ChartRuntime.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/ChartRuntime.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.buildChartRenderModel = buildChartRenderModel;
@@ -10940,9 +10940,9 @@ var require_ChartRuntime = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/componentBehavior.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/componentBehavior.js
 var require_componentBehavior = __commonJS({
-  "mcl_sdk/browser/dist/render/componentBehavior.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/componentBehavior.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.attachComponentBehavior = attachComponentBehavior;
@@ -11031,6 +11031,7 @@ var require_componentBehavior = __commonJS({
           } catch {
           }
         }
+        void ownerWindow;
       };
       return state;
     }
@@ -11152,12 +11153,12 @@ var require_componentBehavior = __commonJS({
   }
 });
 
-// mcl_sdk/browser/node_modules/echarts/dist/echarts.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/node_modules/echarts/dist/echarts.js
 var require_echarts = __commonJS({
-  "mcl_sdk/browser/node_modules/echarts/dist/echarts.js"(exports2, module2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/node_modules/echarts/dist/echarts.js"(exports2, module2) {
     (function(global2, factory) {
       typeof exports2 === "object" && typeof module2 !== "undefined" ? factory(exports2) : typeof define === "function" && define.amd ? define(["exports"], factory) : (global2 = typeof globalThis !== "undefined" ? globalThis : global2 || self, factory(global2.echarts = {}));
-    })(exports2, function(exports3) {
+    })(exports2, (function(exports3) {
       "use strict";
       var extendStatics = function(d2, b2) {
         extendStatics = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d3, b3) {
@@ -11176,7 +11177,7 @@ var require_echarts = __commonJS({
         }
         d2.prototype = b2 === null ? Object.create(b2) : (__.prototype = b2.prototype, new __());
       }
-      var Browser = /* @__PURE__ */ function() {
+      var Browser = /* @__PURE__ */ (function() {
         function Browser2() {
           this.firefox = false;
           this.ie = false;
@@ -11185,8 +11186,8 @@ var require_echarts = __commonJS({
           this.weChat = false;
         }
         return Browser2;
-      }();
-      var Env = /* @__PURE__ */ function() {
+      })();
+      var Env = /* @__PURE__ */ (function() {
         function Env2() {
           this.browser = new Browser();
           this.node = false;
@@ -11201,7 +11202,7 @@ var require_echarts = __commonJS({
           this.hasGlobalWindow = typeof window !== "undefined";
         }
         return Env2;
-      }();
+      })();
       var env = new Env();
       if (typeof wx === "object" && typeof wx.getSystemInfoSync === "function") {
         env.wxa = true;
@@ -11269,7 +11270,7 @@ var require_echarts = __commonJS({
         createCanvas: function() {
           return typeof document !== "undefined" && document.createElement("canvas");
         },
-        measureText: /* @__PURE__ */ function() {
+        measureText: /* @__PURE__ */ (function() {
           var _ctx;
           var _cachedFont;
           return function(text, font) {
@@ -11299,7 +11300,7 @@ var require_echarts = __commonJS({
               return { width };
             }
           };
-        }(),
+        })(),
         loadImage: function(src, onload, onerror) {
           var image = new Image();
           image.onload = onload;
@@ -11707,7 +11708,7 @@ var require_echarts = __commonJS({
       function isPrimitive(obj) {
         return obj[primitiveKey];
       }
-      var MapPolyfill = function() {
+      var MapPolyfill = (function() {
         function MapPolyfill2() {
           this.data = {};
         }
@@ -11740,12 +11741,12 @@ var require_echarts = __commonJS({
           }
         };
         return MapPolyfill2;
-      }();
+      })();
       var isNativeMapSupported = typeof Map === "function";
       function maybeNativeMap() {
         return isNativeMapSupported ? /* @__PURE__ */ new Map() : new MapPolyfill();
       }
-      var HashMap = function() {
+      var HashMap = (function() {
         function HashMap2(obj) {
           var isArr = isArray(obj);
           this.data = maybeNativeMap();
@@ -11778,7 +11779,7 @@ var require_echarts = __commonJS({
           this.data["delete"](key2);
         };
         return HashMap2;
-      }();
+      })();
       function createHashMap(obj) {
         return new HashMap(obj);
       }
@@ -12013,14 +12014,14 @@ var require_echarts = __commonJS({
         min,
         max
       });
-      var Param = /* @__PURE__ */ function() {
+      var Param = /* @__PURE__ */ (function() {
         function Param2(target, e2) {
           this.target = target;
           this.topTarget = e2 && e2.topTarget;
         }
         return Param2;
-      }();
-      var Draggable = function() {
+      })();
+      var Draggable = (function() {
         function Draggable2(handler) {
           this.handler = handler;
           handler.on("mousedown", this._dragStart, this);
@@ -12077,8 +12078,8 @@ var require_echarts = __commonJS({
           this._dropTarget = null;
         };
         return Draggable2;
-      }();
-      var Eventful = function() {
+      })();
+      var Eventful = (function() {
         function Eventful2(eventProcessors) {
           if (eventProcessors) {
             this._$eventProcessor = eventProcessors;
@@ -12227,7 +12228,7 @@ var require_echarts = __commonJS({
           return this;
         };
         return Eventful2;
-      }();
+      })();
       var LN2 = Math.log(2);
       function determinant(rows, rank, rowStart, rowMask, colMask, detCache) {
         var cacheKey = rowMask + "-" + colMask;
@@ -12473,7 +12474,7 @@ var require_echarts = __commonJS({
       function isMiddleOrRightButtonOnMouseUpDown(e2) {
         return e2.which === 2 || e2.which === 3;
       }
-      var GestureMgr = function() {
+      var GestureMgr = (function() {
         function GestureMgr2() {
           this._track = [];
         }
@@ -12515,7 +12516,7 @@ var require_echarts = __commonJS({
           }
         };
         return GestureMgr2;
-      }();
+      })();
       function dist$1(pointPair) {
         var dx = pointPair[1][0] - pointPair[0][0];
         var dy = pointPair[1][1] - pointPair[0][1];
@@ -12663,7 +12664,7 @@ var require_echarts = __commonJS({
         invert,
         clone: clone$2
       });
-      var Point = function() {
+      var Point = (function() {
         function Point2(x2, y2) {
           this.x = x2 || 0;
           this.y = y2 || 0;
@@ -12790,7 +12791,7 @@ var require_echarts = __commonJS({
           out2.y = onet * p0.y + t * p1.y;
         };
         return Point2;
-      }();
+      })();
       var mathMin = Math.min;
       var mathMax = Math.max;
       var mathAbs = Math.abs;
@@ -12804,7 +12805,7 @@ var require_echarts = __commonJS({
       var _minTv = _intersectCtx.minTv;
       var _maxTv = _intersectCtx.maxTv;
       var _lenMinMax = [0, 0];
-      var BoundingRect = function() {
+      var BoundingRect = (function() {
         function BoundingRect2(x2, y2, width, height) {
           BoundingRect2.set(this, x2, y2, width, height);
         }
@@ -12977,7 +12978,7 @@ var require_echarts = __commonJS({
           target.height = maxY - target.y;
         };
         return BoundingRect2;
-      }();
+      })();
       var _tmpIntersectA = new BoundingRect(0, 0, 0, 0);
       var _tmpIntersectB = new BoundingRect(0, 0, 0, 0);
       function intersectOneDim(a0, a1, b0, b1, updateDimIdx, useMTV, outIntersectRect, clamp2) {
@@ -13118,7 +13119,7 @@ var require_echarts = __commonJS({
       function stopEvent() {
         stop(this.event);
       }
-      var EmptyProxy = function(_super) {
+      var EmptyProxy = (function(_super) {
         __extends(EmptyProxy2, _super);
         function EmptyProxy2() {
           var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -13130,14 +13131,14 @@ var require_echarts = __commonJS({
         EmptyProxy2.prototype.setCursor = function() {
         };
         return EmptyProxy2;
-      }(Eventful);
-      var HoveredResult = /* @__PURE__ */ function() {
+      })(Eventful);
+      var HoveredResult = /* @__PURE__ */ (function() {
         function HoveredResult2(x2, y2) {
           this.x = x2;
           this.y = y2;
         }
         return HoveredResult2;
-      }();
+      })();
       var handlerNames = [
         "click",
         "dblclick",
@@ -13149,7 +13150,7 @@ var require_echarts = __commonJS({
         "contextmenu"
       ];
       var tmpRect = new BoundingRect(0, 0, 0, 0);
-      var Handler = function(_super) {
+      var Handler = (function(_super) {
         __extends(Handler2, _super);
         function Handler2(storage2, painter, proxy, painterRoot, pointerSize) {
           var _this = _super.call(this) || this;
@@ -13310,7 +13311,7 @@ var require_echarts = __commonJS({
           }
         };
         return Handler2;
-      }(Eventful);
+      })(Eventful);
       each(["click", "mousedown", "mouseup", "mousewheel", "dblclick", "contextmenu"], function(name) {
         Handler.prototype[name] = function(event) {
           var x2 = event.zrX;
@@ -13906,7 +13907,7 @@ var require_echarts = __commonJS({
         }
         return a.zlevel - b2.zlevel;
       }
-      var Storage = function() {
+      var Storage = (function() {
         function Storage2() {
           this._roots = [];
           this._displayList = [];
@@ -14040,7 +14041,7 @@ var require_echarts = __commonJS({
           this._roots = null;
         };
         return Storage2;
-      }();
+      })();
       var requestAnimationFrame2;
       requestAnimationFrame2 = env.hasGlobalWindow && (window.requestAnimationFrame && window.requestAnimationFrame.bind(window) || window.msRequestAnimationFrame && window.msRequestAnimationFrame.bind(window) || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame) || function(func) {
         return setTimeout(func, 16);
@@ -14575,7 +14576,7 @@ var require_echarts = __commonJS({
           };
         }
       }
-      var Clip = function() {
+      var Clip = (function() {
         function Clip2(opts) {
           this._inited = false;
           this._startTime = 0;
@@ -14631,14 +14632,14 @@ var require_echarts = __commonJS({
           this.easingFunc = isFunction(easing) ? easing : easingFuncs[easing] || createCubicEasingFunc(easing);
         };
         return Clip2;
-      }();
-      var Entry = /* @__PURE__ */ function() {
+      })();
+      var Entry = /* @__PURE__ */ (function() {
         function Entry2(val) {
           this.value = val;
         }
         return Entry2;
-      }();
-      var LinkedList = function() {
+      })();
+      var LinkedList = (function() {
         function LinkedList2() {
           this._len = 0;
         }
@@ -14682,8 +14683,8 @@ var require_echarts = __commonJS({
           this._len = 0;
         };
         return LinkedList2;
-      }();
-      var LRU = function() {
+      })();
+      var LRU = (function() {
         function LRU2(maxSize) {
           this._list = new LinkedList();
           this._maxSize = 10;
@@ -14734,7 +14735,7 @@ var require_echarts = __commonJS({
           return this._list.len();
         };
         return LRU2;
-      }();
+      })();
       var kCSSColorTable = {
         "transparent": [0, 0, 0, 0],
         "aliceblue": [240, 248, 255, 1],
@@ -15345,7 +15346,7 @@ var require_echarts = __commonJS({
         }
         return res.join(" ");
       }
-      var encodeBase64 = function() {
+      var encodeBase64 = (function() {
         if (env.hasGlobalWindow && isFunction(window.btoa)) {
           return function(str) {
             return window.btoa(unescape(encodeURIComponent(str)));
@@ -15362,7 +15363,7 @@ var require_echarts = __commonJS({
           }
           return null;
         };
-      }();
+      })();
       var arraySlice = Array.prototype.slice;
       function interpolateNumber(p0, p1, percent) {
         return (p1 - p0) * percent + p0;
@@ -15491,7 +15492,7 @@ var require_echarts = __commonJS({
         return valType === VALUE_TYPE_1D_ARRAY || valType === VALUE_TYPE_2D_ARRAY;
       }
       var tmpRgba = [0, 0, 0, 0];
-      var Track = function() {
+      var Track = (function() {
         function Track2(propName) {
           this.keyframes = [];
           this.discrete = false;
@@ -15735,8 +15736,8 @@ var require_echarts = __commonJS({
           }
         };
         return Track2;
-      }();
-      var Animator = function() {
+      })();
+      var Animator = (function() {
         function Animator2(target, loop, allowDiscreteAnimation, additiveTo) {
           this._tracks = {};
           this._trackKeys = [];
@@ -16053,11 +16054,11 @@ var require_echarts = __commonJS({
           }
         };
         return Animator2;
-      }();
+      })();
       function getTime() {
         return (/* @__PURE__ */ new Date()).getTime();
       }
-      var Animation = function(_super) {
+      var Animation = (function(_super) {
         __extends(Animation2, _super);
         function Animation2(opts) {
           var _this = _super.call(this) || this;
@@ -16191,10 +16192,10 @@ var require_echarts = __commonJS({
           return animator;
         };
         return Animation2;
-      }(Eventful);
+      })(Eventful);
       var TOUCH_CLICK_DELAY = 300;
       var globalEventSupported = env.domSupported;
-      var localNativeListenerNames = function() {
+      var localNativeListenerNames = (function() {
         var mouseHandlerNames = [
           "click",
           "dblclick",
@@ -16226,7 +16227,7 @@ var require_echarts = __commonJS({
           touch: touchHandlerNames,
           pointer: pointerHandlerNames
         };
-      }();
+      })();
       var globalNativeListenerNames = {
         mouse: ["mousemove", "mouseup"],
         pointer: ["pointermove", "pointerup"]
@@ -16261,7 +16262,7 @@ var require_echarts = __commonJS({
         }
         return isLocal;
       }
-      var FakeGlobalEvent = /* @__PURE__ */ function() {
+      var FakeGlobalEvent = /* @__PURE__ */ (function() {
         function FakeGlobalEvent2(instance, event) {
           this.stopPropagation = noop;
           this.stopImmediatePropagation = noop;
@@ -16273,7 +16274,7 @@ var require_echarts = __commonJS({
           this.clientY = event.clientY;
         }
         return FakeGlobalEvent2;
-      }();
+      })();
       var localDOMHandlers = {
         mousedown: function(event) {
           event = normalizeEvent(this.dom, event);
@@ -16441,7 +16442,7 @@ var require_echarts = __commonJS({
         }
         scope.mounted = {};
       }
-      var DOMHandlerScope = /* @__PURE__ */ function() {
+      var DOMHandlerScope = /* @__PURE__ */ (function() {
         function DOMHandlerScope2(domTarget, domHandlers) {
           this.mounted = {};
           this.listenerOpts = {};
@@ -16450,8 +16451,8 @@ var require_echarts = __commonJS({
           this.domHandlers = domHandlers;
         }
         return DOMHandlerScope2;
-      }();
-      var HandlerDomProxy = function(_super) {
+      })();
+      var HandlerDomProxy = (function(_super) {
         __extends(HandlerDomProxy2, _super);
         function HandlerDomProxy2(dom, painterRoot) {
           var _this = _super.call(this) || this;
@@ -16483,7 +16484,7 @@ var require_echarts = __commonJS({
           }
         };
         return HandlerDomProxy2;
-      }(Eventful);
+      })(Eventful);
       var dpr = 1;
       if (env.hasGlobalWindow) {
         dpr = Math.max(window.devicePixelRatio || window.screen && window.screen.deviceXDPI / window.screen.logicalXDPI || 1, 1);
@@ -16502,7 +16503,7 @@ var require_echarts = __commonJS({
       var tmpTransform = [];
       var originTransform = create$1();
       var abs = Math.abs;
-      var Transformable = function() {
+      var Transformable = (function() {
         function Transformable2() {
         }
         Transformable2.prototype.getLocalTransform = function(m3) {
@@ -16696,13 +16697,13 @@ var require_echarts = __commonJS({
           m3[5] += oy + y2;
           return m3;
         };
-        Transformable2.initDefaultProps = function() {
+        Transformable2.initDefaultProps = (function() {
           var proto = Transformable2.prototype;
           proto.scaleX = proto.scaleY = proto.globalScaleRatio = 1;
           proto.x = proto.y = proto.originX = proto.originY = proto.skewX = proto.skewY = proto.rotation = proto.anchorX = proto.anchorY = 0;
-        }();
+        })();
         return Transformable2;
-      }();
+      })();
       var TRANSFORMABLE_PROPS = [
         "x",
         "y",
@@ -16933,7 +16934,7 @@ var require_echarts = __commonJS({
       var tmpTextPosCalcRes = {};
       var tmpBoundingRect = new BoundingRect(0, 0, 0, 0);
       var tmpInnerTextTrans = [];
-      var Element = function() {
+      var Element = (function() {
         function Element2(props) {
           this.id = guid();
           this.animators = [];
@@ -17671,7 +17672,7 @@ var require_echarts = __commonJS({
         Element2.prototype.getPaintRect = function() {
           return null;
         };
-        Element2.initDefaultProps = function() {
+        Element2.initDefaultProps = (function() {
           var elProto = Element2.prototype;
           elProto.type = "element";
           elProto.name = "";
@@ -17730,9 +17731,9 @@ var require_echarts = __commonJS({
             createLegacyProperty("scale", "_legacyScale", "scaleX", "scaleY");
             createLegacyProperty("origin", "_legacyOrigin", "originX", "originY");
           }
-        }();
+        })();
         return Element2;
-      }();
+      })();
       mixin(Element, Eventful);
       mixin(Element, Transformable);
       function animateTo(animatable, target, cfg, animationProps, reverse2) {
@@ -17929,7 +17930,7 @@ var require_echarts = __commonJS({
           animators.push(animator);
         }
       }
-      var Group = function(_super) {
+      var Group = (function(_super) {
         __extends(Group2, _super);
         function Group2(opts) {
           var _this = _super.call(this) || this;
@@ -18099,7 +18100,7 @@ var require_echarts = __commonJS({
           return rect || tmpRect2;
         };
         return Group2;
-      }(Element);
+      })(Element);
       Group.prototype.type = "group";
       var painterCtors = {};
       var instances = {};
@@ -18124,7 +18125,7 @@ var require_echarts = __commonJS({
         }
         return false;
       }
-      var ZRender = function() {
+      var ZRender = (function() {
         function ZRender2(id, dom, opts) {
           var _this = this;
           this._sleepAfterStill = 10;
@@ -18368,7 +18369,7 @@ var require_echarts = __commonJS({
           delInstance(this.id);
         };
         return ZRender2;
-      }();
+      })();
       function init(dom, opts) {
         var zr = new ZRender(guid(), dom, opts);
         instances[zr.id] = zr;
@@ -19241,7 +19242,7 @@ var require_echarts = __commonJS({
       }
       var ListIterator = (
         /** @class */
-        function() {
+        (function() {
           function ListIterator2() {
           }
           ListIterator2.prototype.reset = function(list, start2, end2, step) {
@@ -19262,7 +19263,7 @@ var require_echarts = __commonJS({
             return false;
           };
           return ListIterator2;
-        }()
+        })()
       );
       function clearTmpModel(model) {
         model.option = model.parentModel = model.ecModel = null;
@@ -19302,13 +19303,13 @@ var require_echarts = __commonJS({
           var ExtendedClass;
           if (isESClass(superClass)) {
             ExtendedClass = /** @class */
-            function(_super) {
+            (function(_super) {
               __extends(class_1, _super);
               function class_1() {
                 return _super.apply(this, arguments) || this;
               }
               return class_1;
-            }(superClass);
+            })(superClass);
           } else {
             ExtendedClass = function() {
               (proto.$constructor || superClass).apply(this, arguments);
@@ -19456,14 +19457,14 @@ var require_echarts = __commonJS({
       var getAreaStyle = makeStyleMapper(AREA_STYLE_KEY_MAP);
       var AreaStyleMixin = (
         /** @class */
-        function() {
+        (function() {
           function AreaStyleMixin2() {
           }
           AreaStyleMixin2.prototype.getAreaStyle = function(excludes, includes) {
             return getAreaStyle(this, excludes, includes);
           };
           return AreaStyleMixin2;
-        }()
+        })()
       );
       var globalImageCache = new LRU(50);
       function findExistImage(newImageOrSrc) {
@@ -19673,12 +19674,12 @@ var require_echarts = __commonJS({
           isTruncated
         };
       }
-      var RichTextToken = /* @__PURE__ */ function() {
+      var RichTextToken = /* @__PURE__ */ (function() {
         function RichTextToken2() {
         }
         return RichTextToken2;
-      }();
-      var RichTextLine = /* @__PURE__ */ function() {
+      })();
+      var RichTextLine = /* @__PURE__ */ (function() {
         function RichTextLine2(tokens2) {
           this.tokens = [];
           if (tokens2) {
@@ -19686,8 +19687,8 @@ var require_echarts = __commonJS({
           }
         }
         return RichTextLine2;
-      }();
-      var RichTextContentBlock = /* @__PURE__ */ function() {
+      })();
+      var RichTextContentBlock = /* @__PURE__ */ (function() {
         function RichTextContentBlock2() {
           this.width = 0;
           this.height = 0;
@@ -19699,7 +19700,7 @@ var require_echarts = __commonJS({
           this.isTruncated = false;
         }
         return RichTextContentBlock2;
-      }();
+      })();
       function parseRichText(rawText, style, defaultOuterWidth, defaultOuterHeight, topTextAlign) {
         var contentBlock = new RichTextContentBlock();
         var text = formatText(rawText);
@@ -20051,7 +20052,7 @@ var require_echarts = __commonJS({
       DEFAULT_COMMON_STYLE[STYLE_MAGIC_KEY] = true;
       var PRIMARY_STATES_KEYS$1 = ["z", "z2", "invisible"];
       var PRIMARY_STATES_KEYS_IN_HOVER_LAYER = ["invisible"];
-      var Displayable = function(_super) {
+      var Displayable = (function(_super) {
         __extends(Displayable2, _super);
         function Displayable2(props) {
           return _super.call(this, props) || this;
@@ -20306,7 +20307,7 @@ var require_echarts = __commonJS({
         Displayable2.prototype.getAnimationStyleProps = function() {
           return DEFAULT_COMMON_ANIMATION_PROPS;
         };
-        Displayable2.initDefaultProps = function() {
+        Displayable2.initDefaultProps = (function() {
           var dispProto = Displayable2.prototype;
           dispProto.type = "displayable";
           dispProto.invisible = false;
@@ -20320,9 +20321,9 @@ var require_echarts = __commonJS({
           dispProto._rect = null;
           dispProto.dirtyRectTolerance = 0;
           dispProto.__dirty = REDRAW_BIT | STYLE_CHANGED_BIT;
-        }();
+        })();
         return Displayable2;
-      }(Element);
+      })(Element);
       var tmpRect$1 = new BoundingRect(0, 0, 0, 0);
       var viewRect = new BoundingRect(0, 0, 0, 0);
       function isDisplayableCulled(el, width, height) {
@@ -20503,7 +20504,7 @@ var require_echarts = __commonJS({
         angles[0] = newStartAngle;
         angles[1] = newEndAngle;
       }
-      var PathProxy = function() {
+      var PathProxy = (function() {
         function PathProxy2(notSaveData) {
           this.dpr = 1;
           this._xi = 0;
@@ -21144,16 +21145,16 @@ var require_echarts = __commonJS({
           return !!this._saveData;
         };
         PathProxy2.CMD = CMD;
-        PathProxy2.initDefaultProps = function() {
+        PathProxy2.initDefaultProps = (function() {
           var proto = PathProxy2.prototype;
           proto._saveData = true;
           proto._ux = 0;
           proto._uy = 0;
           proto._pendingPtDist = 0;
           proto._version = 0;
-        }();
+        })();
         return PathProxy2;
-      }();
+      })();
       function containStroke(x0, y0, x1, y1, lineWidth, x2, y2) {
         if (lineWidth === 0) {
           return false;
@@ -21562,7 +21563,7 @@ var require_echarts = __commonJS({
         "zlevel",
         "parent"
       ]);
-      var Path = function(_super) {
+      var Path = (function(_super) {
         __extends(Path2, _super);
         function Path2(opts) {
           return _super.call(this, opts) || this;
@@ -21875,7 +21876,7 @@ var require_echarts = __commonJS({
           return false;
         };
         Path2.extend = function(defaultProps) {
-          var Sub = function(_super2) {
+          var Sub = (function(_super2) {
             __extends(Sub2, _super2);
             function Sub2(opts) {
               var _this = _super2.call(this, opts) || this;
@@ -21889,7 +21890,7 @@ var require_echarts = __commonJS({
               return clone(defaultProps.shape);
             };
             return Sub2;
-          }(Path2);
+          })(Path2);
           for (var key2 in defaultProps) {
             if (typeof defaultProps[key2] === "function") {
               Sub.prototype[key2] = defaultProps[key2];
@@ -21897,7 +21898,7 @@ var require_echarts = __commonJS({
           }
           return Sub;
         };
-        Path2.initDefaultProps = function() {
+        Path2.initDefaultProps = (function() {
           var pathProto = Path2.prototype;
           pathProto.type = "path";
           pathProto.strokeContainThreshold = 5;
@@ -21905,9 +21906,9 @@ var require_echarts = __commonJS({
           pathProto.subPixelOptimize = false;
           pathProto.autoBatch = false;
           pathProto.__dirty = REDRAW_BIT | STYLE_CHANGED_BIT | SHAPE_CHANGED_BIT;
-        }();
+        })();
         return Path2;
-      }(Displayable);
+      })(Displayable);
       var DEFAULT_TSPAN_STYLE = defaults({
         strokeFirst: true,
         font: DEFAULT_FONT,
@@ -21917,7 +21918,7 @@ var require_echarts = __commonJS({
         textBaseline: "top",
         miterLimit: 2
       }, DEFAULT_PATH_STYLE);
-      var TSpan = function(_super) {
+      var TSpan = (function(_super) {
         __extends(TSpan2, _super);
         function TSpan2() {
           return _super !== null && _super.apply(this, arguments) || this;
@@ -21942,12 +21943,12 @@ var require_echarts = __commonJS({
           }
           return this._rect;
         };
-        TSpan2.initDefaultProps = function() {
+        TSpan2.initDefaultProps = (function() {
           var tspanProto = TSpan2.prototype;
           tspanProto.dirtyRectTolerance = 10;
-        }();
+        })();
         return TSpan2;
-      }(Displayable);
+      })(Displayable);
       TSpan.prototype.type = "tspan";
       var DEFAULT_IMAGE_STYLE = defaults({
         x: 0,
@@ -21968,7 +21969,7 @@ var require_echarts = __commonJS({
       function isImageLike(source) {
         return !!(source && typeof source !== "string" && source.width && source.height);
       }
-      var ZRImage = function(_super) {
+      var ZRImage = (function(_super) {
         __extends(ZRImage2, _super);
         function ZRImage2() {
           return _super !== null && _super.apply(this, arguments) || this;
@@ -22011,7 +22012,7 @@ var require_echarts = __commonJS({
           return this._rect;
         };
         return ZRImage2;
-      }(Displayable);
+      })(Displayable);
       ZRImage.prototype.type = "image";
       function buildPath(ctx, shape) {
         var x2 = shape.x;
@@ -22137,7 +22138,7 @@ var require_echarts = __commonJS({
         var doubledPosition = round$1(position2 * 2);
         return (doubledPosition + round$1(lineWidth)) % 2 === 0 ? doubledPosition / 2 : (doubledPosition + (positiveOrNegative ? 1 : -1)) / 2;
       }
-      var RectShape = /* @__PURE__ */ function() {
+      var RectShape = /* @__PURE__ */ (function() {
         function RectShape2() {
           this.x = 0;
           this.y = 0;
@@ -22145,9 +22146,9 @@ var require_echarts = __commonJS({
           this.height = 0;
         }
         return RectShape2;
-      }();
+      })();
       var subPixelOptimizeOutputShape = {};
-      var Rect = function(_super) {
+      var Rect = (function(_super) {
         __extends(Rect2, _super);
         function Rect2(opts) {
           return _super.call(this, opts) || this;
@@ -22184,7 +22185,7 @@ var require_echarts = __commonJS({
           return !this.shape.width || !this.shape.height;
         };
         return Rect2;
-      }(Path);
+      })(Path);
       Rect.prototype.type = "rect";
       var DEFAULT_RICH_TEXT_COLOR = {
         fill: "#000"
@@ -22213,7 +22214,7 @@ var require_echarts = __commonJS({
           borderRadius: true
         }, DEFAULT_COMMON_ANIMATION_PROPS.style)
       };
-      var ZRText = function(_super) {
+      var ZRText = (function(_super) {
         __extends(ZRText2, _super);
         function ZRText2(opts) {
           var _this = _super.call(this) || this;
@@ -22615,7 +22616,7 @@ var require_echarts = __commonJS({
           return font && trim(font) || style.textFont || style.font;
         };
         return ZRText2;
-      }(Displayable);
+      })(Displayable);
       var VALID_TEXT_ALIGN = { left: true, right: 1, center: 1 };
       var VALID_TEXT_VERTICAL_ALIGN = { top: 1, bottom: 1, middle: 1 };
       var FONT_PARTS = ["fontStyle", "fontWeight", "fontSize", "fontFamily"];
@@ -23559,7 +23560,7 @@ var require_echarts = __commonJS({
         path.toStatic();
         return path;
       }
-      var SVGPath = function(_super) {
+      var SVGPath = (function(_super) {
         __extends(SVGPath2, _super);
         function SVGPath2() {
           return _super !== null && _super.apply(this, arguments) || this;
@@ -23567,7 +23568,7 @@ var require_echarts = __commonJS({
         SVGPath2.prototype.applyTransform = function(m3) {
         };
         return SVGPath2;
-      }(Path);
+      })(Path);
       function isPathProxy(path) {
         return path.setData != null;
       }
@@ -23600,7 +23601,7 @@ var require_echarts = __commonJS({
       }
       function extendFromString(str, defaultOpts) {
         var innerOpts = createPathOptions(str, defaultOpts);
-        var Sub = function(_super) {
+        var Sub = (function(_super) {
           __extends(Sub2, _super);
           function Sub2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -23609,7 +23610,7 @@ var require_echarts = __commonJS({
             return _this;
           }
           return Sub2;
-        }(SVGPath);
+        })(SVGPath);
         return Sub;
       }
       function mergePath(pathEls, opts) {
@@ -23655,15 +23656,15 @@ var require_echarts = __commonJS({
         path.zlevel = sourcePath.zlevel;
         return path;
       }
-      var CircleShape = /* @__PURE__ */ function() {
+      var CircleShape = /* @__PURE__ */ (function() {
         function CircleShape2() {
           this.cx = 0;
           this.cy = 0;
           this.r = 0;
         }
         return CircleShape2;
-      }();
-      var Circle = function(_super) {
+      })();
+      var Circle = (function(_super) {
         __extends(Circle2, _super);
         function Circle2(opts) {
           return _super.call(this, opts) || this;
@@ -23676,9 +23677,9 @@ var require_echarts = __commonJS({
           ctx.arc(shape.cx, shape.cy, shape.r, 0, Math.PI * 2);
         };
         return Circle2;
-      }(Path);
+      })(Path);
       Circle.prototype.type = "circle";
-      var EllipseShape = /* @__PURE__ */ function() {
+      var EllipseShape = /* @__PURE__ */ (function() {
         function EllipseShape2() {
           this.cx = 0;
           this.cy = 0;
@@ -23686,8 +23687,8 @@ var require_echarts = __commonJS({
           this.ry = 0;
         }
         return EllipseShape2;
-      }();
-      var Ellipse = function(_super) {
+      })();
+      var Ellipse = (function(_super) {
         __extends(Ellipse2, _super);
         function Ellipse2(opts) {
           return _super.call(this, opts) || this;
@@ -23711,7 +23712,7 @@ var require_echarts = __commonJS({
           ctx.closePath();
         };
         return Ellipse2;
-      }(Path);
+      })(Path);
       Ellipse.prototype.type = "ellipse";
       var PI$2 = Math.PI;
       var PI2$5 = PI$2 * 2;
@@ -23927,7 +23928,7 @@ var require_echarts = __commonJS({
         }
         ctx.closePath();
       }
-      var SectorShape = /* @__PURE__ */ function() {
+      var SectorShape = /* @__PURE__ */ (function() {
         function SectorShape2() {
           this.cx = 0;
           this.cy = 0;
@@ -23939,8 +23940,8 @@ var require_echarts = __commonJS({
           this.cornerRadius = 0;
         }
         return SectorShape2;
-      }();
-      var Sector = function(_super) {
+      })();
+      var Sector = (function(_super) {
         __extends(Sector2, _super);
         function Sector2(opts) {
           return _super.call(this, opts) || this;
@@ -23955,9 +23956,9 @@ var require_echarts = __commonJS({
           return this.shape.startAngle === this.shape.endAngle || this.shape.r === this.shape.r0;
         };
         return Sector2;
-      }(Path);
+      })(Path);
       Sector.prototype.type = "sector";
-      var RingShape = /* @__PURE__ */ function() {
+      var RingShape = /* @__PURE__ */ (function() {
         function RingShape2() {
           this.cx = 0;
           this.cy = 0;
@@ -23965,8 +23966,8 @@ var require_echarts = __commonJS({
           this.r0 = 0;
         }
         return RingShape2;
-      }();
-      var Ring = function(_super) {
+      })();
+      var Ring = (function(_super) {
         __extends(Ring2, _super);
         function Ring2(opts) {
           return _super.call(this, opts) || this;
@@ -23984,7 +23985,7 @@ var require_echarts = __commonJS({
           ctx.arc(x2, y2, shape.r0, 0, PI22, true);
         };
         return Ring2;
-      }(Path);
+      })(Path);
       Ring.prototype.type = "ring";
       function smoothBezier(points2, smooth, isLoop, constraint) {
         var cps = [];
@@ -24069,15 +24070,15 @@ var require_echarts = __commonJS({
           closePath && ctx.closePath();
         }
       }
-      var PolygonShape = /* @__PURE__ */ function() {
+      var PolygonShape = /* @__PURE__ */ (function() {
         function PolygonShape2() {
           this.points = null;
           this.smooth = 0;
           this.smoothConstraint = null;
         }
         return PolygonShape2;
-      }();
-      var Polygon = function(_super) {
+      })();
+      var Polygon = (function(_super) {
         __extends(Polygon2, _super);
         function Polygon2(opts) {
           return _super.call(this, opts) || this;
@@ -24089,9 +24090,9 @@ var require_echarts = __commonJS({
           buildPath$2(ctx, shape, true);
         };
         return Polygon2;
-      }(Path);
+      })(Path);
       Polygon.prototype.type = "polygon";
-      var PolylineShape = /* @__PURE__ */ function() {
+      var PolylineShape = /* @__PURE__ */ (function() {
         function PolylineShape2() {
           this.points = null;
           this.percent = 1;
@@ -24099,8 +24100,8 @@ var require_echarts = __commonJS({
           this.smoothConstraint = null;
         }
         return PolylineShape2;
-      }();
-      var Polyline = function(_super) {
+      })();
+      var Polyline = (function(_super) {
         __extends(Polyline2, _super);
         function Polyline2(opts) {
           return _super.call(this, opts) || this;
@@ -24118,10 +24119,10 @@ var require_echarts = __commonJS({
           buildPath$2(ctx, shape, false);
         };
         return Polyline2;
-      }(Path);
+      })(Path);
       Polyline.prototype.type = "polyline";
       var subPixelOptimizeOutputShape$1 = {};
-      var LineShape = /* @__PURE__ */ function() {
+      var LineShape = /* @__PURE__ */ (function() {
         function LineShape2() {
           this.x1 = 0;
           this.y1 = 0;
@@ -24130,8 +24131,8 @@ var require_echarts = __commonJS({
           this.percent = 1;
         }
         return LineShape2;
-      }();
-      var Line = function(_super) {
+      })();
+      var Line = (function(_super) {
         __extends(Line2, _super);
         function Line2(opts) {
           return _super.call(this, opts) || this;
@@ -24181,10 +24182,10 @@ var require_echarts = __commonJS({
           ];
         };
         return Line2;
-      }(Path);
+      })(Path);
       Line.prototype.type = "line";
       var out = [];
-      var BezierCurveShape = /* @__PURE__ */ function() {
+      var BezierCurveShape = /* @__PURE__ */ (function() {
         function BezierCurveShape2() {
           this.x1 = 0;
           this.y1 = 0;
@@ -24195,7 +24196,7 @@ var require_echarts = __commonJS({
           this.percent = 1;
         }
         return BezierCurveShape2;
-      }();
+      })();
       function someVectorAt(shape, t, isTangent) {
         var cpx2 = shape.cpx2;
         var cpy2 = shape.cpy2;
@@ -24211,7 +24212,7 @@ var require_echarts = __commonJS({
           ];
         }
       }
-      var BezierCurve = function(_super) {
+      var BezierCurve = (function(_super) {
         __extends(BezierCurve2, _super);
         function BezierCurve2(opts) {
           return _super.call(this, opts) || this;
@@ -24271,9 +24272,9 @@ var require_echarts = __commonJS({
           return normalize(p, p);
         };
         return BezierCurve2;
-      }(Path);
+      })(Path);
       BezierCurve.prototype.type = "bezier-curve";
-      var ArcShape = /* @__PURE__ */ function() {
+      var ArcShape = /* @__PURE__ */ (function() {
         function ArcShape2() {
           this.cx = 0;
           this.cy = 0;
@@ -24283,8 +24284,8 @@ var require_echarts = __commonJS({
           this.clockwise = true;
         }
         return ArcShape2;
-      }();
-      var Arc = function(_super) {
+      })();
+      var Arc = (function(_super) {
         __extends(Arc2, _super);
         function Arc2(opts) {
           return _super.call(this, opts) || this;
@@ -24311,9 +24312,9 @@ var require_echarts = __commonJS({
           ctx.arc(x2, y2, r, startAngle, endAngle, !clockwise);
         };
         return Arc2;
-      }(Path);
+      })(Path);
       Arc.prototype.type = "arc";
-      var CompoundPath = function(_super) {
+      var CompoundPath = (function(_super) {
         __extends(CompoundPath2, _super);
         function CompoundPath2() {
           var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -24358,8 +24359,8 @@ var require_echarts = __commonJS({
           return Path.prototype.getBoundingRect.call(this);
         };
         return CompoundPath2;
-      }(Path);
-      var Gradient = function() {
+      })(Path);
+      var Gradient = (function() {
         function Gradient2(colorStops) {
           this.colorStops = colorStops || [];
         }
@@ -24370,8 +24371,8 @@ var require_echarts = __commonJS({
           });
         };
         return Gradient2;
-      }();
-      var LinearGradient = function(_super) {
+      })();
+      var LinearGradient = (function(_super) {
         __extends(LinearGradient2, _super);
         function LinearGradient2(x2, y2, x22, y22, colorStops, globalCoord) {
           var _this = _super.call(this, colorStops) || this;
@@ -24384,8 +24385,8 @@ var require_echarts = __commonJS({
           return _this;
         }
         return LinearGradient2;
-      }(Gradient);
-      var RadialGradient = function(_super) {
+      })(Gradient);
+      var RadialGradient = (function(_super) {
         __extends(RadialGradient2, _super);
         function RadialGradient2(x2, y2, r, colorStops, globalCoord) {
           var _this = _super.call(this, colorStops) || this;
@@ -24397,7 +24398,7 @@ var require_echarts = __commonJS({
           return _this;
         }
         return RadialGradient2;
-      }(Gradient);
+      })(Gradient);
       var mathMin$5 = Math.min;
       var mathMax$5 = Math.max;
       var mathAbs$4 = Math.abs;
@@ -24406,7 +24407,7 @@ var require_echarts = __commonJS({
       var _intersectCtx$1 = createIntersectContext();
       var _minTv$1 = _intersectCtx$1.minTv;
       var _maxTv$1 = _intersectCtx$1.maxTv;
-      var OrientedBoundingRect = function() {
+      var OrientedBoundingRect = (function() {
         function OrientedBoundingRect2(rect, transform) {
           this._corners = [];
           this._axes = [];
@@ -24526,9 +24527,9 @@ var require_echarts = __commonJS({
           _intersectCtx$1.negativeSize = out2[1] < out2[0];
         };
         return OrientedBoundingRect2;
-      }();
+      })();
       var m2 = [];
-      var IncrementalDisplayable = function(_super) {
+      var IncrementalDisplayable = (function(_super) {
         __extends(IncrementalDisplayable2, _super);
         function IncrementalDisplayable2() {
           var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -24633,7 +24634,7 @@ var require_echarts = __commonJS({
           return false;
         };
         return IncrementalDisplayable2;
-      }(Displayable);
+      })(Displayable);
       var transitionStore = makeInner();
       function getAnimationConfig(animationType, animatableModel, dataIndex, extraOpts, extraDelayParams) {
         var animationPayload;
@@ -25652,7 +25653,7 @@ var require_echarts = __commonJS({
       var tmpText = new ZRText();
       var TextStyleMixin = (
         /** @class */
-        function() {
+        (function() {
           function TextStyleMixin2() {
           }
           TextStyleMixin2.prototype.getTextColor = function(isEmphasis) {
@@ -25680,7 +25681,7 @@ var require_echarts = __commonJS({
             return tmpText.getBoundingRect();
           };
           return TextStyleMixin2;
-        }()
+        })()
       );
       var LINE_STYLE_KEY_MAP = [
         ["lineWidth", "width"],
@@ -25701,14 +25702,14 @@ var require_echarts = __commonJS({
       var getLineStyle = makeStyleMapper(LINE_STYLE_KEY_MAP);
       var LineStyleMixin = (
         /** @class */
-        function() {
+        (function() {
           function LineStyleMixin2() {
           }
           LineStyleMixin2.prototype.getLineStyle = function(excludes) {
             return getLineStyle(this, excludes);
           };
           return LineStyleMixin2;
-        }()
+        })()
       );
       var ITEM_STYLE_KEY_MAP = [
         ["fill", "color"],
@@ -25730,18 +25731,18 @@ var require_echarts = __commonJS({
       var getItemStyle = makeStyleMapper(ITEM_STYLE_KEY_MAP);
       var ItemStyleMixin = (
         /** @class */
-        function() {
+        (function() {
           function ItemStyleMixin2() {
           }
           ItemStyleMixin2.prototype.getItemStyle = function(excludes, includes) {
             return getItemStyle(this, excludes, includes);
           };
           return ItemStyleMixin2;
-        }()
+        })()
       );
       var Model = (
         /** @class */
-        function() {
+        (function() {
           function Model2(option, parentModel, ecModel) {
             this.parentModel = parentModel;
             this.ecModel = ecModel;
@@ -25827,7 +25828,7 @@ var require_echarts = __commonJS({
             return obj;
           };
           return Model2;
-        }()
+        })()
       );
       enableClassExtend(Model);
       enableClassCheck(Model);
@@ -26169,13 +26170,13 @@ var require_echarts = __commonJS({
       var DEFAULT_LOCALE = LOCALE_EN;
       var localeStorage = {};
       var localeModels = {};
-      var SYSTEM_LANG = !env.domSupported ? DEFAULT_LOCALE : function() {
+      var SYSTEM_LANG = !env.domSupported ? DEFAULT_LOCALE : (function() {
         var langStr = (
           /* eslint-disable-next-line */
           (document.documentElement.lang || navigator.language || navigator.browserLanguage || DEFAULT_LOCALE).toUpperCase()
         );
         return langStr.indexOf(LOCALE_ZH) > -1 ? LOCALE_ZH : DEFAULT_LOCALE;
-      }();
+      })();
       function registerLocale(locale, localeObj) {
         locale = locale.toUpperCase();
         localeModels[locale] = new Model(localeObj);
@@ -26615,7 +26616,7 @@ var require_echarts = __commonJS({
       var normalCoordSysCreators = {};
       var CoordinateSystemManager = (
         /** @class */
-        function() {
+        (function() {
           function CoordinateSystemManager2() {
             this._normalMasterList = [];
             this._nonSeriesBoxMasterList = [];
@@ -26658,7 +26659,7 @@ var require_echarts = __commonJS({
             return normalCoordSysCreators[type] || nonSeriesBoxCoordSysCreators[type];
           };
           return CoordinateSystemManager2;
-        }()
+        })()
       );
       function canBeNonSeriesBoxCoordSys(coordSysType) {
         return !!nonSeriesBoxCoordSysCreators[coordSysType];
@@ -27136,7 +27137,7 @@ var require_echarts = __commonJS({
       var inner = makeInner();
       var ComponentModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ComponentModel2, _super);
           function ComponentModel2(option, parentModel, ecModel) {
             var _this = _super.call(this, option, parentModel, ecModel) || this;
@@ -27204,7 +27205,7 @@ var require_echarts = __commonJS({
           ComponentModel2.prototype.setZLevel = function(zlevel) {
             this.option.zlevel = zlevel;
           };
-          ComponentModel2.protoInitialize = function() {
+          ComponentModel2.protoInitialize = (function() {
             var proto = ComponentModel2.prototype;
             proto.type = "component";
             proto.id = "";
@@ -27212,9 +27213,9 @@ var require_echarts = __commonJS({
             proto.mainType = "";
             proto.subType = "";
             proto.componentIndex = 0;
-          }();
+          })();
           return ComponentModel2;
-        }(Model)
+        })(Model)
       );
       mountExtend(ComponentModel, Model);
       enableClassManagement(ComponentModel);
@@ -27520,7 +27521,7 @@ var require_echarts = __commonJS({
             }
           });
         }
-        var idxResult = function() {
+        var idxResult = (function() {
           var idxRes0 = {};
           var idxRes1 = {};
           var guessRecords = [];
@@ -27550,7 +27551,7 @@ var require_echarts = __commonJS({
             return idxResult2.v != null && idxResult2.n != null;
           }
           return fulfilled(idxRes0) ? idxRes0 : fulfilled(idxRes1) ? idxRes1 : null;
-        }();
+        })();
         if (idxResult) {
           encode.value = [idxResult.v];
           var nameDimIndex = potentialNameDimIndex != null ? potentialNameDimIndex : idxResult.n;
@@ -27690,7 +27691,7 @@ var require_echarts = __commonJS({
       var innerDecal = makeInner();
       var PaletteMixin = (
         /** @class */
-        function() {
+        (function() {
           function PaletteMixin2() {
           }
           PaletteMixin2.prototype.getColorFromPalette = function(name, scope, requestNum) {
@@ -27702,7 +27703,7 @@ var require_echarts = __commonJS({
             clearPalette(this, innerColor);
           };
           return PaletteMixin2;
-        }()
+        })()
       );
       function getDecalFromPalette(ecModel, name, scope, requestNum) {
         var defaultDecals = normalizeToArray(ecModel.get(["aria", "decal", "decals"]));
@@ -27814,7 +27815,7 @@ var require_echarts = __commonJS({
       }
       var GlobalModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GlobalModel2, _super);
           function GlobalModel2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -28208,7 +28209,7 @@ var require_echarts = __commonJS({
               });
             });
           };
-          GlobalModel2.internalField = function() {
+          GlobalModel2.internalField = (function() {
             reCreateSeriesIndices = function(ecModel) {
               var seriesIndices = ecModel._seriesIndices = [];
               each(ecModel._componentsMap.get("series"), function(series) {
@@ -28238,9 +28239,9 @@ var require_echarts = __commonJS({
               merge(baseOption, globalDefault, false);
               ecModel._mergeOption(baseOption, null);
             };
-          }();
+          })();
           return GlobalModel2;
-        }(Model)
+        })(Model)
       );
       function isNotTargetSeries(seriesModel, payload) {
         if (payload) {
@@ -28326,19 +28327,19 @@ var require_echarts = __commonJS({
       ];
       var ExtensionAPI = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function ExtensionAPI2(ecInstance) {
             each(availableMethods, function(methodName) {
               this[methodName] = bind(ecInstance[methodName], ecInstance);
             }, this);
           }
           return ExtensionAPI2;
-        }()
+        })()
       );
       var QUERY_REG = /^(min|max)?(.+)$/;
       var OptionManager = (
         /** @class */
-        function() {
+        (function() {
           function OptionManager2(api) {
             this._timelineOptions = [];
             this._mediaList = [];
@@ -28421,7 +28422,7 @@ var require_echarts = __commonJS({
             return result;
           };
           return OptionManager2;
-        }()
+        })()
       );
       function parseRawOption(rawOption, optionPreprocessorFuncs2, isNew) {
         var mediaList = [];
@@ -29067,7 +29068,7 @@ var require_echarts = __commonJS({
       }
       var SourceImpl = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function SourceImpl2(fields) {
             this.data = fields.data || (fields.sourceFormat === SOURCE_FORMAT_KEYED_COLUMNS ? {} : []);
             this.sourceFormat = fields.sourceFormat || SOURCE_FORMAT_UNKNOWN;
@@ -29088,7 +29089,7 @@ var require_echarts = __commonJS({
             }
           }
           return SourceImpl2;
-        }()
+        })()
       );
       function isSourceInstance(val) {
         return val instanceof SourceImpl;
@@ -29273,7 +29274,7 @@ var require_echarts = __commonJS({
       var mountMethods;
       var DefaultDataProvider = (
         /** @class */
-        function() {
+        (function() {
           function DefaultDataProvider2(sourceParam, dimSize) {
             var source = !isSourceInstance(sourceParam) ? createSourceFromSeriesDataOption(sourceParam) : sourceParam;
             this._source = source;
@@ -29309,12 +29310,12 @@ var require_echarts = __commonJS({
           };
           DefaultDataProvider2.prototype.clean = function() {
           };
-          DefaultDataProvider2.protoInitialize = function() {
+          DefaultDataProvider2.protoInitialize = (function() {
             var proto = DefaultDataProvider2.prototype;
             proto.pure = false;
             proto.persistent = true;
-          }();
-          DefaultDataProvider2.internalField = function() {
+          })();
+          DefaultDataProvider2.internalField = (function() {
             var _a2;
             mountMethods = function(provider, data, source) {
               var sourceFormat = source.sourceFormat;
@@ -29414,9 +29415,9 @@ var require_echarts = __commonJS({
                 this._data.push(newData[i2]);
               }
             }
-          }();
+          })();
           return DefaultDataProvider2;
-        }()
+        })()
       );
       var validateSimply = function(rawData) {
         if (!isArray(rawData)) {
@@ -29525,7 +29526,7 @@ var require_echarts = __commonJS({
       var DIMENSION_LABEL_REG = /\{@(.+?)\}/g;
       var DataFormatMixin = (
         /** @class */
-        function() {
+        (function() {
           function DataFormatMixin2() {
           }
           DataFormatMixin2.prototype.getDataParams = function(dataIndex, dataType) {
@@ -29610,7 +29611,7 @@ var require_echarts = __commonJS({
             return;
           };
           return DataFormatMixin2;
-        }()
+        })()
       );
       function normalizeTooltipFormatResult(result) {
         var markupText;
@@ -29637,7 +29638,7 @@ var require_echarts = __commonJS({
       }
       var Task = (
         /** @class */
-        function() {
+        (function() {
           function Task2(define2) {
             define2 = define2 || {};
             this._reset = define2.reset;
@@ -29781,9 +29782,9 @@ var require_echarts = __commonJS({
             this._outputDueEnd = this._settedOutputEnd = end2;
           };
           return Task2;
-        }()
+        })()
       );
-      var iterator = /* @__PURE__ */ function() {
+      var iterator = /* @__PURE__ */ (function() {
         var end2;
         var current;
         var modBy;
@@ -29809,7 +29810,7 @@ var require_echarts = __commonJS({
           current++;
           return result;
         }
-      }();
+      })();
       function parseDataValue(value, opt) {
         var dimType = opt && opt.type;
         if (dimType === "ordinal") {
@@ -29850,7 +29851,7 @@ var require_echarts = __commonJS({
       };
       var FilterOrderComparator = (
         /** @class */
-        function() {
+        (function() {
           function FilterOrderComparator2(op, rval) {
             if (!isNumber(rval)) {
               var errMsg = "";
@@ -29866,11 +29867,11 @@ var require_echarts = __commonJS({
             return isNumber(lval) ? this._opFn(lval, this._rvalFloat) : this._opFn(numericToNumber(lval), this._rvalFloat);
           };
           return FilterOrderComparator2;
-        }()
+        })()
       );
       var SortOrderComparator = (
         /** @class */
-        function() {
+        (function() {
           function SortOrderComparator2(order, incomparable) {
             var isDesc = order === "desc";
             this._resultLT = isDesc ? 1 : -1;
@@ -29903,11 +29904,11 @@ var require_echarts = __commonJS({
             return lvalFloat < rvalFloat ? this._resultLT : lvalFloat > rvalFloat ? -this._resultLT : 0;
           };
           return SortOrderComparator2;
-        }()
+        })()
       );
       var FilterEqualityComparator = (
         /** @class */
-        function() {
+        (function() {
           function FilterEqualityComparator2(isEq, rval) {
             this._rval = rval;
             this._isEQ = isEq;
@@ -29925,14 +29926,14 @@ var require_echarts = __commonJS({
             return this._isEQ ? eqResult : !eqResult;
           };
           return FilterEqualityComparator2;
-        }()
+        })()
       );
       function createFilterComparator(op, rval) {
         return op === "eq" || op === "ne" ? new FilterEqualityComparator(op === "eq", rval) : hasOwn(ORDER_COMPARISON_OP_MAP, op) ? new FilterOrderComparator(op, rval) : null;
       }
       var ExternalSource = (
         /** @class */
-        function() {
+        (function() {
           function ExternalSource2() {
           }
           ExternalSource2.prototype.getRawData = function() {
@@ -29963,7 +29964,7 @@ var require_echarts = __commonJS({
             return parseDataValue(rawVal, dimInfo);
           };
           return ExternalSource2;
-        }()
+        })()
       );
       function createExternalSource(internalSource, externalTransform) {
         var extSource = new ExternalSource();
@@ -30255,7 +30256,7 @@ var require_echarts = __commonJS({
       }
       var DataStore = (
         /** @class */
-        function() {
+        (function() {
           function DataStore2() {
             this._chunks = [];
             this._rawExtent = [];
@@ -30981,7 +30982,7 @@ var require_echarts = __commonJS({
           DataStore2.prototype._updateGetRawIdx = function() {
             this.getRawIndex = this._indices ? this._getRawIdx : this._getRawIdxIdentity;
           };
-          DataStore2.internalField = function() {
+          DataStore2.internalField = (function() {
             function getDimValueSimply(dataItem, property, dataIndex, dimIndex) {
               return parseDataValue(dataItem[dimIndex], this._dimensions[dimIndex]);
             }
@@ -30999,13 +31000,13 @@ var require_echarts = __commonJS({
                 return dataItem[dimIndex];
               }
             };
-          }();
+          })();
           return DataStore2;
-        }()
+        })()
       );
       var SourceManager = (
         /** @class */
-        function() {
+        (function() {
           function SourceManager2(sourceHost) {
             this._sourceList = [];
             this._storeList = [];
@@ -31217,7 +31218,7 @@ var require_echarts = __commonJS({
             };
           };
           return SourceManager2;
-        }()
+        })()
       );
       function disableTransformOptionMerge(datasetModel) {
         var transformOption = datasetModel.option.transform;
@@ -31430,7 +31431,7 @@ var require_echarts = __commonJS({
       }
       var TooltipMarkupStyleCreator = (
         /** @class */
-        function() {
+        (function() {
           function TooltipMarkupStyleCreator2() {
             this.richTextStyles = {};
             this._nextStyleNameId = getRandomIdBase();
@@ -31470,7 +31471,7 @@ var require_echarts = __commonJS({
             return "{" + styleName + "|" + text + "}";
           };
           return TooltipMarkupStyleCreator2;
-        }()
+        })()
       );
       function defaultSeriesFormatTooltip(opt) {
         var series = opt.series;
@@ -31567,7 +31568,7 @@ var require_echarts = __commonJS({
       var SERIES_UNIVERSAL_TRANSITION_PROP = "__universalTransitionEnabled";
       var SeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SeriesModel2, _super);
           function SeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -31884,7 +31885,7 @@ var require_echarts = __commonJS({
           SeriesModel2.registerClass = function(clz) {
             return ComponentModel.registerClass(clz);
           };
-          SeriesModel2.protoInitialize = function() {
+          SeriesModel2.protoInitialize = (function() {
             var proto = SeriesModel2.prototype;
             proto.type = "series.__base__";
             proto.seriesIndex = 0;
@@ -31893,9 +31894,9 @@ var require_echarts = __commonJS({
             proto.defaultSymbol = "circle";
             proto.visualStyleAccessPath = "itemStyle";
             proto.visualDrawType = "fill";
-          }();
+          })();
           return SeriesModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       mixin(SeriesModel, DataFormatMixin);
       mixin(SeriesModel, PaletteMixin);
@@ -31957,7 +31958,7 @@ var require_echarts = __commonJS({
       }
       var ComponentView = (
         /** @class */
-        function() {
+        (function() {
           function ComponentView2() {
             this.group = new Group();
             this.uid = getUID("viewComponent");
@@ -31983,7 +31984,7 @@ var require_echarts = __commonJS({
             }
           };
           return ComponentView2;
-        }()
+        })()
       );
       enableClassExtend(ComponentView);
       enableClassManagement(ComponentView);
@@ -32003,7 +32004,7 @@ var require_echarts = __commonJS({
       var renderPlanner = createRenderPlanner();
       var ChartView = (
         /** @class */
-        function() {
+        (function() {
           function ChartView2() {
             this.group = new Group();
             this.uid = getUID("viewChart");
@@ -32062,12 +32063,12 @@ var require_echarts = __commonJS({
           ChartView2.markUpdateMethod = function(payload, methodName) {
             inner$2(payload).updateMethod = methodName;
           };
-          ChartView2.protoInitialize = function() {
+          ChartView2.protoInitialize = (function() {
             var proto = ChartView2.prototype;
             proto.type = "chart";
-          }();
+          })();
           return ChartView2;
-        }()
+        })()
       );
       function elSetState(el, state, highlightDigit) {
         if (el && isHighDownDispatcher(el)) {
@@ -32452,7 +32453,7 @@ var require_echarts = __commonJS({
       }
       var Scheduler = (
         /** @class */
-        function() {
+        (function() {
           function Scheduler2(ecInstance, api, dataProcessorHandlers, visualHandlers) {
             this._stageTaskMap = createHashMap();
             this.ecInstance = ecInstance;
@@ -32727,7 +32728,7 @@ var require_echarts = __commonJS({
             return stageHandler;
           };
           return Scheduler2;
-        }()
+        })()
       );
       function overallTaskReset(context) {
         context.overallReset(context.ecModel, context.api, context.payload);
@@ -33009,14 +33010,14 @@ var require_echarts = __commonJS({
             borderColor: color$2.background
           }
         },
-        radar: function() {
+        radar: (function() {
           var radar = axisCommon();
           radar.axisName = {
             color: color$2.axisLabel
           };
           radar.axisLine.lineStyle.color = color$2.neutral20;
           return radar;
-        }(),
+        })(),
         treemap: {
           breadcrumb: {
             itemStyle: {
@@ -33088,7 +33089,7 @@ var require_echarts = __commonJS({
       theme.categoryAxis.splitLine.show = false;
       var ECEventProcessor = (
         /** @class */
-        function() {
+        (function() {
           function ECEventProcessor2() {
           }
           ECEventProcessor2.prototype.normalizeQuery = function(query) {
@@ -33158,7 +33159,7 @@ var require_echarts = __commonJS({
             this.eventInfo = null;
           };
           return ECEventProcessor2;
-        }()
+        })()
       );
       var SYMBOL_PROPS_WITH_CB = ["symbol", "symbolSize", "symbolRotate", "symbolOffset"];
       var SYMBOL_PROPS = SYMBOL_PROPS_WITH_CB.concat(["symbolKeepAspect"]);
@@ -33374,7 +33375,7 @@ var require_echarts = __commonJS({
       }
       var wmUniqueIndex = Math.round(Math.random() * 9);
       var supportDefineProperty = typeof Object.defineProperty === "function";
-      var WeakMap2 = function() {
+      var WeakMap2 = (function() {
         function WeakMap3() {
           this._id = "__ec_inner_" + wmUniqueIndex++;
         }
@@ -33411,7 +33412,7 @@ var require_echarts = __commonJS({
           return key2;
         };
         return WeakMap3;
-      }();
+      })();
       var Triangle = Path.extend({
         type: "triangle",
         shape: {
@@ -34668,13 +34669,13 @@ var require_echarts = __commonJS({
       }
       var MessageCenter = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MessageCenter2, _super);
           function MessageCenter2() {
             return _super !== null && _super.apply(this, arguments) || this;
           }
           return MessageCenter2;
-        }(Eventful)
+        })(Eventful)
       );
       var messageCenterProto = MessageCenter.prototype;
       messageCenterProto.on = createRegisterEventWithLowercaseMessageCenter("on");
@@ -34700,7 +34701,7 @@ var require_echarts = __commonJS({
       var updateMainProcessVersion;
       var ECharts = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ECharts2, _super);
           function ECharts2(dom, theme2, opts) {
             var _this = _super.call(this, new ECEventProcessor()) || this;
@@ -35398,7 +35399,7 @@ var require_echarts = __commonJS({
             this._scheduler.unfinished = true;
             this.getZr().wakeUp();
           };
-          ECharts2.internalField = function() {
+          ECharts2.internalField = (function() {
             prepare = function(ecIns) {
               var scheduler = ecIns._scheduler;
               scheduler.restorePipelines(ecIns._model);
@@ -36098,7 +36099,7 @@ var require_echarts = __commonJS({
             }
             createExtensionAPI = function(ecIns) {
               return new /** @class */
-              (function(_super2) {
+              ((function(_super2) {
                 __extends(class_1, _super2);
                 function class_1() {
                   return _super2 !== null && _super2.apply(this, arguments) || this;
@@ -36152,7 +36153,7 @@ var require_echarts = __commonJS({
                   return ecIns[MAIN_PROCESS_VERSION_KEY];
                 };
                 return class_1;
-              }(ExtensionAPI))(ecIns);
+              })(ExtensionAPI))(ecIns);
             };
             enableConnect = function(chart) {
               function updateConnectedChartsStatus(charts, status) {
@@ -36185,9 +36186,9 @@ var require_echarts = __commonJS({
                 });
               });
             };
-          }();
+          })();
           return ECharts2;
-        }(Eventful)
+        })(Eventful)
       );
       var echartsProto = ECharts.prototype;
       echartsProto.on = createRegisterEventWithLowercaseECharts("on");
@@ -36546,7 +36547,7 @@ var require_echarts = __commonJS({
       }
       var DataDiffer = (
         /** @class */
-        function() {
+        (function() {
           function DataDiffer2(oldArr, newArr, oldKeyGetter, newKeyGetter, context, diffMode) {
             this._old = oldArr;
             this._new = newArr;
@@ -36686,11 +36687,11 @@ var require_echarts = __commonJS({
             }
           };
           return DataDiffer2;
-        }()
+        })()
       );
       var DimensionUserOuput = (
         /** @class */
-        function() {
+        (function() {
           function DimensionUserOuput2(encode, dimRequest) {
             this._encode = encode;
             this._schema = dimRequest;
@@ -36709,7 +36710,7 @@ var require_echarts = __commonJS({
             return this._cachedDimNames;
           };
           return DimensionUserOuput2;
-        }()
+        })()
       );
       function summarizeDimensions(data, schema) {
         var summary = {};
@@ -36787,7 +36788,7 @@ var require_echarts = __commonJS({
       }
       var SeriesDimensionDefine = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function SeriesDimensionDefine2(opt) {
             this.otherDims = {};
             if (opt != null) {
@@ -36795,7 +36796,7 @@ var require_echarts = __commonJS({
             }
           }
           return SeriesDimensionDefine2;
-        }()
+        })()
       );
       var inner$4 = makeInner();
       var dimTypeShort = {
@@ -36807,7 +36808,7 @@ var require_echarts = __commonJS({
       };
       var SeriesDataSchema = (
         /** @class */
-        function() {
+        (function() {
           function SeriesDataSchema2(opt) {
             this.dimensions = opt.dimensions;
             this._dimOmitted = opt.dimensionOmitted;
@@ -36908,7 +36909,7 @@ var require_echarts = __commonJS({
             this._updateDimOmitted(true);
           };
           return SeriesDataSchema2;
-        }()
+        })()
       );
       function isSeriesDataSchema(schema) {
         return schema instanceof SeriesDataSchema;
@@ -36947,7 +36948,7 @@ var require_echarts = __commonJS({
       var makeIdFromName;
       var SeriesData = (
         /** @class */
-        function() {
+        (function() {
           function SeriesData2(dimensionsInput, hostModel) {
             this.type = "list";
             this._dimOmitted = false;
@@ -37505,7 +37506,7 @@ var require_echarts = __commonJS({
               return injectFunction.apply(this, [res].concat(slice(arguments)));
             };
           };
-          SeriesData2.internalField = function() {
+          SeriesData2.internalField = (function() {
             prepareInvertedIndex = function(data) {
               var invertedIndicesMap = data._invertedIndicesMap;
               each(invertedIndicesMap, function(invertedIndices, dim) {
@@ -37582,9 +37583,9 @@ var require_echarts = __commonJS({
                 idList[idx] = id;
               }
             };
-          }();
+          })();
           return SeriesData2;
-        }()
+        })()
       );
       function createDimensions(source, opt) {
         return prepareSeriesDataSchema(source, opt).dimensions;
@@ -37791,7 +37792,7 @@ var require_echarts = __commonJS({
       }
       var CoordSysInfo = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function CoordSysInfo2(coordSysName) {
             this.coordSysDims = [];
             this.axisMap = createHashMap();
@@ -37799,7 +37800,7 @@ var require_echarts = __commonJS({
             this.coordSysName = coordSysName;
           }
           return CoordSysInfo2;
-        }()
+        })()
       );
       function getCoordSysInfoBySeries(seriesModel) {
         var coordSysName = seriesModel.get("coordinateSystem");
@@ -38169,7 +38170,7 @@ var require_echarts = __commonJS({
       }
       var ScaleCalculator = (
         /** @class */
-        function() {
+        (function() {
           function ScaleCalculator2() {
             this.normalize = normalize$1;
             this.scale = scale$2;
@@ -38184,7 +38185,7 @@ var require_echarts = __commonJS({
             }
           };
           return ScaleCalculator2;
-        }()
+        })()
       );
       function normalize$1(val, extent) {
         if (extent[1] === extent[0]) {
@@ -38207,7 +38208,7 @@ var require_echarts = __commonJS({
       }
       var Scale = (
         /** @class */
-        function() {
+        (function() {
           function Scale2(setting) {
             this._calculator = new ScaleCalculator();
             this._setting = setting || {};
@@ -38276,13 +38277,13 @@ var require_echarts = __commonJS({
             this._isBlank = isBlank;
           };
           return Scale2;
-        }()
+        })()
       );
       enableClassManagement(Scale);
       var uidBase = 0;
       var OrdinalMeta = (
         /** @class */
-        function() {
+        (function() {
           function OrdinalMeta2(opt) {
             this.categories = opt.categories || [];
             this._needCollect = opt.needCollect;
@@ -38334,7 +38335,7 @@ var require_echarts = __commonJS({
             return this._map || (this._map = createHashMap(this.categories));
           };
           return OrdinalMeta2;
-        }()
+        })()
       );
       function getName(obj) {
         if (isObject(obj) && obj.value != null) {
@@ -38345,7 +38346,7 @@ var require_echarts = __commonJS({
       }
       var OrdinalScale = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(OrdinalScale2, _super);
           function OrdinalScale2(setting) {
             var _this = _super.call(this, setting) || this;
@@ -38452,13 +38453,13 @@ var require_echarts = __commonJS({
           };
           OrdinalScale2.type = "ordinal";
           return OrdinalScale2;
-        }(Scale)
+        })(Scale)
       );
       Scale.registerClass(OrdinalScale);
       var roundNumber = round;
       var IntervalScale = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(IntervalScale2, _super);
           function IntervalScale2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -38662,7 +38663,7 @@ var require_echarts = __commonJS({
           };
           IntervalScale2.type = "interval";
           return IntervalScale2;
-        }(Scale)
+        })(Scale)
       );
       Scale.registerClass(IntervalScale);
       var supportFloat32Array = typeof Float32Array !== "undefined";
@@ -39071,7 +39072,7 @@ var require_echarts = __commonJS({
       };
       var TimeScale = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TimeScale2, _super);
           function TimeScale2(settings) {
             var _this = _super.call(this, settings) || this;
@@ -39198,7 +39199,7 @@ var require_echarts = __commonJS({
           };
           TimeScale2.type = "time";
           return TimeScale2;
-        }(IntervalScale)
+        })(IntervalScale)
       );
       var scaleIntervals = [
         // Format                           interval
@@ -39323,6 +39324,7 @@ var require_echarts = __commonJS({
                 setterName = monthSetterName(isUTC);
                 break;
               case "week":
+              // PENDING If week is added. Ignore day.
               case "half-week":
               case "day":
                 interval = getDateInterval(approxInterval);
@@ -39447,7 +39449,7 @@ var require_echarts = __commonJS({
       var mathLog = Math.log;
       var LogScale = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LogScale2, _super);
           function LogScale2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -39561,7 +39563,7 @@ var require_echarts = __commonJS({
           };
           LogScale2.type = "log";
           return LogScale2;
-        }(IntervalScale)
+        })(IntervalScale)
       );
       function fixRoundingError(val, originalVal) {
         return fixRound(val, getPrecision(originalVal));
@@ -39569,7 +39571,7 @@ var require_echarts = __commonJS({
       Scale.registerClass(LogScale);
       var ScaleRawExtentInfo = (
         /** @class */
-        function() {
+        (function() {
           function ScaleRawExtentInfo2(scale2, model, originalExtent) {
             this._prepareParams(scale2, model, originalExtent);
           }
@@ -39681,7 +39683,7 @@ var require_echarts = __commonJS({
             this.frozen = true;
           };
           return ScaleRawExtentInfo2;
-        }()
+        })()
       );
       var DETERMINED_MIN_MAX_ATTR = {
         min: "_determinedMin",
@@ -39790,6 +39792,7 @@ var require_echarts = __commonJS({
         axisType = axisType || model.get("type");
         if (axisType) {
           switch (axisType) {
+            // Buildin scale
             case "category":
               return new OrdinalScale({
                 ordinalMeta: model.getOrdinalMeta ? model.getOrdinalMeta() : model.getCategories(),
@@ -39904,7 +39907,7 @@ var require_echarts = __commonJS({
       }
       var AxisModelCommonMixin = (
         /** @class */
-        function() {
+        (function() {
           function AxisModelCommonMixin2() {
           }
           AxisModelCommonMixin2.prototype.getNeedCrossZero = function() {
@@ -39915,7 +39918,7 @@ var require_echarts = __commonJS({
             return;
           };
           return AxisModelCommonMixin2;
-        }()
+        })()
       );
       function createList(seriesModel) {
         return createSeriesData(null, seriesModel);
@@ -40015,7 +40018,7 @@ var require_echarts = __commonJS({
       }
       var Region = (
         /** @class */
-        function() {
+        (function() {
           function Region2(name) {
             this.name = name;
           }
@@ -40030,32 +40033,32 @@ var require_echarts = __commonJS({
             return center2;
           };
           return Region2;
-        }()
+        })()
       );
       var GeoJSONPolygonGeometry = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function GeoJSONPolygonGeometry2(exterior, interiors) {
             this.type = "polygon";
             this.exterior = exterior;
             this.interiors = interiors;
           }
           return GeoJSONPolygonGeometry2;
-        }()
+        })()
       );
       var GeoJSONLineStringGeometry = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function GeoJSONLineStringGeometry2(points2) {
             this.type = "linestring";
             this.points = points2;
           }
           return GeoJSONLineStringGeometry2;
-        }()
+        })()
       );
       var GeoJSONRegion = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GeoJSONRegion2, _super);
           function GeoJSONRegion2(name, geometries, cp) {
             var _this = _super.call(this, name) || this;
@@ -40169,11 +40172,11 @@ var require_echarts = __commonJS({
             return newRegion;
           };
           return GeoJSONRegion2;
-        }(Region)
+        })(Region)
       );
       var GeoSVGRegion = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GeoSVGRegion2, _super);
           function GeoSVGRegion2(name, elOnlyForCalculate) {
             var _this = _super.call(this, name) || this;
@@ -40196,7 +40199,7 @@ var require_echarts = __commonJS({
             return center2;
           };
           return GeoSVGRegion2;
-        }(Region)
+        })(Region)
       );
       function decode(json) {
         if (!json.UTF8Encoding) {
@@ -40699,7 +40702,7 @@ var require_echarts = __commonJS({
       var NORMALIZED_EXTENT = [0, 1];
       var Axis = (
         /** @class */
-        function() {
+        (function() {
           function Axis2(dim, scale2, extent) {
             this.onBand = false;
             this.inverse = false;
@@ -40811,7 +40814,7 @@ var require_echarts = __commonJS({
             return calculateCategoryInterval(this, ctx);
           };
           return Axis2;
-        }()
+        })()
       );
       function fixExtentWithBands(extent, nTick) {
         var size = extent[1] - extent[0];
@@ -41652,7 +41655,7 @@ var require_echarts = __commonJS({
       var LABEL_LAYOUT_PROPS = ["x", "y", "rotation"];
       var LabelManager = (
         /** @class */
-        function() {
+        (function() {
           function LabelManager2() {
             this._labelList = [];
             this._chartViewList = [];
@@ -41967,7 +41970,7 @@ var require_echarts = __commonJS({
             }
           };
           return LabelManager2;
-        }()
+        })()
       );
       var getLabelManager = makeInner();
       function installLabelLayout(registers) {
@@ -41993,7 +41996,7 @@ var require_echarts = __commonJS({
       var PI$4 = Math.PI;
       var PI2$7 = Math.PI * 2;
       var degree = 180 / PI$4;
-      var SVGPathRebuilder = function() {
+      var SVGPathRebuilder = (function() {
         function SVGPathRebuilder2() {
         }
         SVGPathRebuilder2.prototype.reset = function(precision) {
@@ -42084,7 +42087,7 @@ var require_echarts = __commonJS({
           return this._str;
         };
         return SVGPathRebuilder2;
-      }();
+      })();
       var NONE = "none";
       var mathRound$1 = Math.round;
       function pathHasFill(style) {
@@ -43250,7 +43253,7 @@ var require_echarts = __commonJS({
         return vnode;
       }
       var svgId = 0;
-      var SVGPainter = function() {
+      var SVGPainter = (function() {
         function SVGPainter2(root, storage2, opts) {
           this.type = "svg";
           this.refreshHover = createMethodNotSupport("refreshHover");
@@ -43452,7 +43455,7 @@ var require_echarts = __commonJS({
           return prefix + "charset=UTF-8," + encodeURIComponent(str);
         };
         return SVGPainter2;
-      }();
+      })();
       function createMethodNotSupport(method) {
         return function() {
           if (true) {
@@ -43509,7 +43512,7 @@ var require_echarts = __commonJS({
         newDom.height = height * dpr2;
         return newDom;
       }
-      var Layer = function(_super) {
+      var Layer = (function(_super) {
         __extends(Layer2, _super);
         function Layer2(id, painter, dpr2) {
           var _this = _super.call(this) || this;
@@ -43765,7 +43768,7 @@ var require_echarts = __commonJS({
           }
         };
         return Layer2;
-      }(Eventful);
+      })(Eventful);
       var HOVER_LAYER_ZLEVEL = 1e5;
       var CANVAS_ZLEVEL = 314159;
       var EL_AFTER_INCREMENTAL_INC = 0.01;
@@ -43794,7 +43797,7 @@ var require_echarts = __commonJS({
         ].join(";") + ";";
         return domRoot;
       }
-      var CanvasPainter = function() {
+      var CanvasPainter = (function() {
         function CanvasPainter2(root, storage2, opts, id) {
           this.type = "canvas";
           this._zlevelList = [];
@@ -44370,13 +44373,13 @@ var require_echarts = __commonJS({
           return this._height;
         };
         return CanvasPainter2;
-      }();
+      })();
       function install$1(registers) {
         registers.registerPainter("canvas", CanvasPainter);
       }
       var LineSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LineSeriesModel2, _super);
           function LineSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -44477,7 +44480,7 @@ var require_echarts = __commonJS({
             triggerLineEvent: false
           };
           return LineSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function getDefaultLabel(data, dataIndex) {
         var labelDims = data.mapDimensionsAll("defaultedLabel");
@@ -44509,7 +44512,7 @@ var require_echarts = __commonJS({
       }
       var Symbol2 = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(Symbol3, _super);
           function Symbol3(data, idx, seriesScope, opts) {
             var _this = _super.call(this) || this;
@@ -44741,7 +44744,7 @@ var require_echarts = __commonJS({
             return data.getItemVisual(idx, "z2");
           };
           return Symbol3;
-        }(Group)
+        })(Group)
       );
       function driftSymbol(dx, dy) {
         this.parent.drift(dx, dy);
@@ -44774,7 +44777,7 @@ var require_echarts = __commonJS({
       }
       var SymbolDraw = (
         /** @class */
-        function() {
+        (function() {
           function SymbolDraw2(SymbolCtor) {
             this.group = new Group();
             this._SymbolCtor = SymbolCtor || Symbol2;
@@ -44891,7 +44894,7 @@ var require_echarts = __commonJS({
             }
           };
           return SymbolDraw2;
-        }()
+        })()
       );
       function prepareDataCoordInfo(coordSys, data, valueOrigin) {
         var baseAxis = coordSys.getBaseAxis();
@@ -45210,17 +45213,17 @@ var require_echarts = __commonJS({
       }
       var ECPolylineShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function ECPolylineShape2() {
             this.smooth = 0;
             this.smoothConstraint = true;
           }
           return ECPolylineShape2;
-        }()
+        })()
       );
       var ECPolyline = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ECPolyline2, _super);
           function ECPolyline2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -45317,21 +45320,21 @@ var require_echarts = __commonJS({
             }
           };
           return ECPolyline2;
-        }(Path)
+        })(Path)
       );
       var ECPolygonShape = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ECPolygonShape2, _super);
           function ECPolygonShape2() {
             return _super !== null && _super.apply(this, arguments) || this;
           }
           return ECPolygonShape2;
-        }(ECPolylineShape)
+        })(ECPolylineShape)
       );
       var ECPolygon = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ECPolygon2, _super);
           function ECPolygon2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -45367,7 +45370,7 @@ var require_echarts = __commonJS({
             }
           };
           return ECPolygon2;
-        }(Path)
+        })(Path)
       );
       function createGridClipPath(cartesian, hasAnimation, seriesModel, done, during) {
         var rect = cartesian.getArea();
@@ -45827,7 +45830,7 @@ var require_echarts = __commonJS({
       }
       var LineView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LineView2, _super);
           function LineView2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -46416,7 +46419,7 @@ var require_echarts = __commonJS({
           };
           LineView2.type = "line";
           return LineView2;
-        }(ChartView)
+        })(ChartView)
       );
       function pointsLayout(seriesType2, forceStoreInTypedArray) {
         return {
@@ -46571,7 +46574,7 @@ var require_echarts = __commonJS({
       }
       var BaseBarSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BaseBarSeriesModel2, _super);
           function BaseBarSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -46664,12 +46667,12 @@ var require_echarts = __commonJS({
             defaultBarGap: "10%"
           };
           return BaseBarSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       SeriesModel.registerClass(BaseBarSeriesModel);
       var BarSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BarSeriesModel2, _super);
           function BarSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -46725,11 +46728,11 @@ var require_echarts = __commonJS({
             realtimeSort: false
           });
           return BarSeriesModel2;
-        }(BaseBarSeriesModel)
+        })(BaseBarSeriesModel)
       );
       var SausageShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function SausageShape2() {
             this.cx = 0;
             this.cy = 0;
@@ -46740,11 +46743,11 @@ var require_echarts = __commonJS({
             this.clockwise = true;
           }
           return SausageShape2;
-        }()
+        })()
       );
       var SausagePath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SausagePath2, _super);
           function SausagePath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -46786,7 +46789,7 @@ var require_echarts = __commonJS({
             }
           };
           return SausagePath2;
-        }(Path)
+        })(Path)
       );
       function createSectorCalculateTextPosition(positionMapping, opts) {
         opts = opts || {};
@@ -46972,7 +46975,7 @@ var require_echarts = __commonJS({
       }
       var BarView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BarView2, _super);
           function BarView2() {
             var _this = _super.call(this) || this;
@@ -47326,7 +47329,7 @@ var require_echarts = __commonJS({
           };
           BarView2.type = "bar";
           return BarView2;
-        }(ChartView)
+        })(ChartView)
       );
       var clip = {
         cartesian2d: function(coordSysBoundingRect, layout2) {
@@ -47527,7 +47530,7 @@ var require_echarts = __commonJS({
         return layout2.startAngle != null && layout2.endAngle != null && layout2.startAngle === layout2.endAngle;
       }
       function createPolarPositionMapping(isRadial) {
-        return /* @__PURE__ */ function(isRadial2) {
+        return /* @__PURE__ */ (function(isRadial2) {
           var arcOrAngle = isRadial2 ? "Arc" : "Angle";
           return function(position2) {
             switch (position2) {
@@ -47540,7 +47543,7 @@ var require_echarts = __commonJS({
                 return position2;
             }
           };
-        }(isRadial);
+        })(isRadial);
       }
       function updateStyle(el, data, dataIndex, itemModel, layout2, seriesModel, isHorizontalOrRadial, isPolar) {
         var style = data.getItemVisual(dataIndex, "style");
@@ -47600,15 +47603,15 @@ var require_echarts = __commonJS({
       }
       var LagePathShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function LagePathShape2() {
           }
           return LagePathShape2;
-        }()
+        })()
       );
       var LargePath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LargePath2, _super);
           function LargePath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -47634,7 +47637,7 @@ var require_echarts = __commonJS({
             }
           };
           return LargePath2;
-        }(Path)
+        })(Path)
       );
       function createLarge(seriesModel, group, progressiveEls, incremental) {
         var data = seriesModel.getData();
@@ -48308,7 +48311,7 @@ var require_echarts = __commonJS({
       }
       var PiePiece = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PiePiece2, _super);
           function PiePiece2(data, idx, startAngle) {
             var _this = _super.call(this) || this;
@@ -48447,11 +48450,11 @@ var require_echarts = __commonJS({
             }
           };
           return PiePiece2;
-        }(Sector)
+        })(Sector)
       );
       var PieView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PieView2, _super);
           function PieView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -48517,7 +48520,7 @@ var require_echarts = __commonJS({
           };
           PieView2.type = "pie";
           return PieView2;
-        }(ChartView)
+        })(ChartView)
       );
       function createSeriesDataSimply(seriesModel, opt, nameList) {
         opt = isArray(opt) && {
@@ -48533,7 +48536,7 @@ var require_echarts = __commonJS({
       }
       var LegendVisualProvider = (
         /** @class */
-        function() {
+        (function() {
           function LegendVisualProvider2(getDataWithEncodedVisual, getRawData2) {
             this._getDataWithEncodedVisual = getDataWithEncodedVisual;
             this._getRawData = getRawData2;
@@ -48555,12 +48558,12 @@ var require_echarts = __commonJS({
             return dataWithEncodedVisual.getItemVisual(dataIndex, key2);
           };
           return LegendVisualProvider2;
-        }()
+        })()
       );
       var innerData = makeInner();
       var PieSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PieSeriesModel2, _super);
           function PieSeriesModel2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -48705,7 +48708,7 @@ var require_echarts = __commonJS({
             animationEasing: "cubicInOut"
           };
           return PieSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       registerLayOutOnCoordSysUsage({
         fullType: PieSeriesModel.type,
@@ -48739,7 +48742,7 @@ var require_echarts = __commonJS({
       }
       var ScatterSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ScatterSeriesModel2, _super);
           function ScatterSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -48806,20 +48809,20 @@ var require_echarts = __commonJS({
             // progressive: null
           };
           return ScatterSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       var BOOST_SIZE_THRESHOLD = 4;
       var LargeSymbolPathShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function LargeSymbolPathShape2() {
           }
           return LargeSymbolPathShape2;
-        }()
+        })()
       );
       var LargeSymbolPath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LargeSymbolPath2, _super);
           function LargeSymbolPath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -48947,11 +48950,11 @@ var require_echarts = __commonJS({
             return rect;
           };
           return LargeSymbolPath2;
-        }(Path)
+        })(Path)
       );
       var LargeSymbolDraw = (
         /** @class */
-        function() {
+        (function() {
           function LargeSymbolDraw2() {
             this.group = new Group();
           }
@@ -49051,11 +49054,11 @@ var require_echarts = __commonJS({
             this.group.removeAll();
           };
           return LargeSymbolDraw2;
-        }()
+        })()
       );
       var ScatterView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ScatterView2, _super);
           function ScatterView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -49136,7 +49139,7 @@ var require_echarts = __commonJS({
           };
           ScatterView2.type = "scatter";
           return ScatterView2;
-        }(ChartView)
+        })(ChartView)
       );
       var OUTER_BOUNDS_DEFAULT = {
         left: 0,
@@ -49147,7 +49150,7 @@ var require_echarts = __commonJS({
       var OUTER_BOUNDS_CLAMP_DEFAULT = ["25%", "25%"];
       var GridModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GridModel2, _super);
           function GridModel2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -49190,11 +49193,11 @@ var require_echarts = __commonJS({
             borderColor: tokens.color.neutral30
           };
           return GridModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var CartesianAxisModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CartesianAxisModel2, _super);
           function CartesianAxisModel2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -49204,7 +49207,7 @@ var require_echarts = __commonJS({
           };
           CartesianAxisModel2.type = "cartesian2dAxis";
           return CartesianAxisModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       mixin(CartesianAxisModel, AxisModelCommonMixin);
       var defaultOption = {
@@ -49421,7 +49424,7 @@ var require_echarts = __commonJS({
           var defaultOption2 = merge(merge({}, axisDefault[axisType], true), extraDefaultOption, true);
           var AxisModel = (
             /** @class */
-            function(_super) {
+            (function(_super) {
               __extends(AxisModel2, _super);
               function AxisModel2() {
                 var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -49466,7 +49469,7 @@ var require_echarts = __commonJS({
               AxisModel2.type = axisName + "Axis." + axisType;
               AxisModel2.defaultOption = defaultOption2;
               return AxisModel2;
-            }(BaseAxisModelClass)
+            })(BaseAxisModelClass)
           );
           registers.registerComponentModel(AxisModel);
         });
@@ -49477,7 +49480,7 @@ var require_echarts = __commonJS({
       }
       var Cartesian = (
         /** @class */
-        function() {
+        (function() {
           function Cartesian2(name) {
             this.type = "cartesian";
             this._dimList = [];
@@ -49504,7 +49507,7 @@ var require_echarts = __commonJS({
             this._dimList.push(dim);
           };
           return Cartesian2;
-        }()
+        })()
       );
       var cartesian2DDimensions = ["x", "y"];
       function canCalculateAffineTransform(scale2) {
@@ -49512,7 +49515,7 @@ var require_echarts = __commonJS({
       }
       var Cartesian2D = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(Cartesian2D2, _super);
           function Cartesian2D2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -49611,11 +49614,11 @@ var require_echarts = __commonJS({
             return new BoundingRect(x2, y2, width, height);
           };
           return Cartesian2D2;
-        }(Cartesian)
+        })(Cartesian)
       );
       var Axis2D = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(Axis2D2, _super);
           function Axis2D2(dim, scale2, coordExtent, axisType, position2) {
             var _this = _super.call(this, dim, scale2, coordExtent) || this;
@@ -49646,7 +49649,7 @@ var require_echarts = __commonJS({
             this.scale.setSortInfo(info);
           };
           return Axis2D2;
-        }(Axis)
+        })(Axis)
       );
       var AXIS_BREAK_EXPAND_ACTION_TYPE = "expandAxisBreak";
       var AXIS_BREAK_COLLAPSE_ACTION_TYPE = "collapseAxisBreak";
@@ -49712,7 +49715,7 @@ var require_echarts = __commonJS({
       var getTickInner = makeInner();
       var AxisBuilderSharedContext = (
         /** @class */
-        function() {
+        (function() {
           function AxisBuilderSharedContext2(resolveAxisNameOverlap) {
             this.recordMap = {};
             this.resolveAxisNameOverlap = resolveAxisNameOverlap;
@@ -49727,7 +49730,7 @@ var require_echarts = __commonJS({
             });
           };
           return AxisBuilderSharedContext2;
-        }()
+        })()
       );
       function resetOverlapRecordToShared(cfg, shared, axisModel, labelLayoutList) {
         var axis = axisModel.axis;
@@ -49799,7 +49802,7 @@ var require_echarts = __commonJS({
       }
       var AxisBuilder = (
         /** @class */
-        function() {
+        (function() {
           function AxisBuilder2(axisModel, api, opt, shared) {
             this.group = new Group();
             this._axisModel = axisModel;
@@ -49915,7 +49918,7 @@ var require_echarts = __commonJS({
             return axisModel.get("silent") || !(axisModel.get("triggerEvent") || tooltipOpt && tooltipOpt.show);
           };
           return AxisBuilder2;
-        }()
+        })()
       );
       var AXIS_BUILDER_AXIS_PART_NAMES = ["axisLine", "axisTickLabelEstimate", "axisTickLabelDetermine", "axisName"];
       var builders = {
@@ -50732,7 +50735,7 @@ var require_echarts = __commonJS({
       ];
       var Grid = (
         /** @class */
-        function() {
+        (function() {
           function Grid2(gridModel, ecModel, api) {
             this.type = "grid";
             this._coordsMap = {};
@@ -51044,7 +51047,7 @@ var require_echarts = __commonJS({
           };
           Grid2.dimensions = cartesian2DDimensions;
           return Grid2;
-        }()
+        })()
       );
       function isAxisUsedInTheGrid(axisModel, gridModel) {
         return axisModel.getCoordSysModel() === gridModel;
@@ -51470,7 +51473,7 @@ var require_echarts = __commonJS({
       var axisPointerClazz = {};
       var AxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(AxisView2, _super);
           function AxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -51518,7 +51521,7 @@ var require_echarts = __commonJS({
           };
           AxisView2.type = "axis";
           return AxisView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var inner$5 = makeInner();
       function rectCoordAxisBuildSplitArea(axisView, axisGroup, axisModel, gridModel) {
@@ -51600,7 +51603,7 @@ var require_echarts = __commonJS({
       var selfBuilderAttrs = ["splitArea", "splitLine", "minorSplitLine", "breakArea"];
       var CartesianAxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CartesianAxisView2, _super);
           function CartesianAxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -51633,7 +51636,7 @@ var require_echarts = __commonJS({
           };
           CartesianAxisView2.type = "cartesianAxis";
           return CartesianAxisView2;
-        }(AxisView)
+        })(AxisView)
       );
       var axisElementBuilders = {
         splitLine: function(axisView, axisGroup, axisModel, gridModel, api) {
@@ -51751,7 +51754,7 @@ var require_echarts = __commonJS({
       };
       var CartesianXAxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CartesianXAxisView2, _super);
           function CartesianXAxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -51760,11 +51763,11 @@ var require_echarts = __commonJS({
           }
           CartesianXAxisView2.type = "xAxis";
           return CartesianXAxisView2;
-        }(CartesianAxisView)
+        })(CartesianAxisView)
       );
       var CartesianYAxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CartesianYAxisView2, _super);
           function CartesianYAxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -51773,11 +51776,11 @@ var require_echarts = __commonJS({
           }
           CartesianYAxisView2.type = "yAxis";
           return CartesianYAxisView2;
-        }(CartesianAxisView)
+        })(CartesianAxisView)
       );
       var GridView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GridView2, _super);
           function GridView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -51799,7 +51802,7 @@ var require_echarts = __commonJS({
           };
           GridView2.type = "grid";
           return GridView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var extraOption = {
         // gridIndex: 0,
@@ -52000,7 +52003,7 @@ var require_echarts = __commonJS({
       }
       var RadarView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RadarView2, _super);
           function RadarView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -52173,11 +52176,11 @@ var require_echarts = __commonJS({
           };
           RadarView2.type = "radar";
           return RadarView2;
-        }(ChartView)
+        })(ChartView)
       );
       var RadarSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RadarSeriesModel2, _super);
           function RadarSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -52256,7 +52259,7 @@ var require_echarts = __commonJS({
             // symbolRotate: null
           };
           return RadarSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       var valueAxisDefault = axisDefault.value;
       function defaultsShow(opt, show) {
@@ -52266,7 +52269,7 @@ var require_echarts = __commonJS({
       }
       var RadarModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RadarModel2, _super);
           function RadarModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -52364,11 +52367,11 @@ var require_echarts = __commonJS({
             indicator: []
           };
           return RadarModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var RadarView$1 = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RadarView2, _super);
           function RadarView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -52516,11 +52519,11 @@ var require_echarts = __commonJS({
           };
           RadarView2.type = "radar";
           return RadarView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var IndicatorAxis = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(IndicatorAxis2, _super);
           function IndicatorAxis2(dim, scale2, radiusExtent) {
             var _this = _super.call(this, dim, scale2, radiusExtent) || this;
@@ -52530,11 +52533,11 @@ var require_echarts = __commonJS({
             return _this;
           }
           return IndicatorAxis2;
-        }(Axis)
+        })(Axis)
       );
       var Radar = (
         /** @class */
-        function() {
+        (function() {
           function Radar2(radarModel, ecModel, api) {
             this.dimensions = [];
             this._model = radarModel;
@@ -52659,7 +52662,7 @@ var require_echarts = __commonJS({
           };
           Radar2.dimensions = [];
           return Radar2;
-        }()
+        })()
       );
       function install$7(registers) {
         registers.registerCoordinateSystem("radar", Radar);
@@ -52726,7 +52729,7 @@ var require_echarts = __commonJS({
       }
       var RoamController = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RoamController2, _super);
           function RoamController2(zr) {
             var _this = _super.call(this) || this;
@@ -52942,7 +52945,7 @@ var require_echarts = __commonJS({
             }
           };
           return RoamController2;
-        }(Eventful)
+        })(Eventful)
       );
       function eventConsumed(e2) {
         return e2.__ecRoamConsumed;
@@ -53153,7 +53156,7 @@ var require_echarts = __commonJS({
         "stop-color": "stopColor"
       };
       var SELF_STYLE_ATTRIBUTES_MAP_KEYS = keys(SELF_STYLE_ATTRIBUTES_MAP);
-      var SVGParser = function() {
+      var SVGParser = (function() {
         function SVGParser2() {
           this._defs = {};
           this._root = null;
@@ -53313,7 +53316,7 @@ var require_echarts = __commonJS({
           parentGroup.add(text);
           return text;
         };
-        SVGParser2.internalField = function() {
+        SVGParser2.internalField = (function() {
           nodeParsers = {
             "g": function(xmlNode, parentGroup) {
               var g2 = new Group();
@@ -53457,9 +53460,9 @@ var require_echarts = __commonJS({
               return path;
             }
           };
-        }();
+        })();
         return SVGParser2;
-      }();
+      })();
       var paintServerParsers = {
         "lineargradient": function(xmlNode) {
           var x1 = parseInt(xmlNode.getAttribute("x1") || "0", 10);
@@ -53770,7 +53773,7 @@ var require_echarts = __commonJS({
       ]);
       var GeoSVGResource = (
         /** @class */
-        function() {
+        (function() {
           function GeoSVGResource2(mapName, svg) {
             this.type = "geoSVG";
             this._usedGraphicMap = createHashMap();
@@ -53887,7 +53890,7 @@ var require_echarts = __commonJS({
             }
           };
           return GeoSVGResource2;
-        }()
+        })()
       );
       function setSilent(el) {
         el.silent = false;
@@ -53971,7 +53974,7 @@ var require_echarts = __commonJS({
       var DEFAULT_NAME_PROPERTY = "name";
       var GeoJSONResource = (
         /** @class */
-        function() {
+        (function() {
           function GeoJSONResource2(mapName, geoJSON, specialAreas) {
             this.type = "geoJSON";
             this._parsedMap = createHashMap();
@@ -54037,7 +54040,7 @@ var require_echarts = __commonJS({
             };
           };
           return GeoJSONResource2;
-        }()
+        })()
       );
       function calculateBoundingRect(regions) {
         var rect;
@@ -54142,7 +54145,7 @@ var require_echarts = __commonJS({
       }
       var MapDraw = (
         /** @class */
-        function() {
+        (function() {
           function MapDraw2(api) {
             var group = this.group = new Group();
             var transformGroup = this._transformGroup = new Group();
@@ -54502,7 +54505,7 @@ var require_echarts = __commonJS({
             }
           };
           return MapDraw2;
-        }()
+        })()
       );
       function applyOptionStyleForRegion(viewBuildCtx, el, dataIndex, regionModel) {
         var normalStyleModel = regionModel.getModel("itemStyle");
@@ -54641,7 +54644,7 @@ var require_echarts = __commonJS({
       }
       var MapView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MapView2, _super);
           function MapView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -54747,11 +54750,11 @@ var require_echarts = __commonJS({
           };
           MapView2.type = "map";
           return MapView2;
-        }(ChartView)
+        })(ChartView)
       );
       var MapSeries = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MapSeries2, _super);
           function MapSeries2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -54934,7 +54937,7 @@ var require_echarts = __commonJS({
             nameProperty: "name"
           };
           return MapSeries2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function dataStatistics(datas, statisticType) {
         var dataNameMap = {};
@@ -55034,7 +55037,7 @@ var require_echarts = __commonJS({
       var v2ApplyTransform = applyTransform;
       var View = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(View2, _super);
           function View2(name, opt) {
             var _this = _super.call(this) || this;
@@ -55179,7 +55182,7 @@ var require_echarts = __commonJS({
           };
           View2.dimensions = ["x", "y"];
           return View2;
-        }(Transformable)
+        })(Transformable)
       );
       function getCoordSys(finder) {
         var seriesModel = finder.seriesModel;
@@ -55198,7 +55201,7 @@ var require_echarts = __commonJS({
       var geo2DDimensions = ["lng", "lat"];
       var Geo = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(Geo2, _super);
           function Geo2(name, map2, opt) {
             var _this = _super.call(this, name, {
@@ -55318,7 +55321,7 @@ var require_echarts = __commonJS({
             return coordSys === this ? coordSys.pointToData(pixel) : null;
           };
           return Geo2;
-        }(View)
+        })(View)
       );
       mixin(Geo, View);
       function getCoordSys$1(finder) {
@@ -55410,7 +55413,7 @@ var require_echarts = __commonJS({
       }
       var GeoCreator = (
         /** @class */
-        function() {
+        (function() {
           function GeoCreator2() {
             this.dimensions = geo2DDimensions;
           }
@@ -55500,12 +55503,12 @@ var require_echarts = __commonJS({
             return regionsArr;
           };
           return GeoCreator2;
-        }()
+        })()
       );
       var geoCreator = new GeoCreator();
       var GeoModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GeoModel2, _super);
           function GeoModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -55649,11 +55652,11 @@ var require_echarts = __commonJS({
             // }
           };
           return GeoModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var GeoView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GeoView2, _super);
           function GeoView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -55712,7 +55715,7 @@ var require_echarts = __commonJS({
           };
           GeoView2.type = "geo";
           return GeoView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function registerMap$1(mapName, geoJson, specialAreas) {
         geoSourceManager.registerMap(mapName, geoJson, specialAreas);
@@ -55957,17 +55960,17 @@ var require_echarts = __commonJS({
       }
       var TreeEdgeShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function TreeEdgeShape2() {
             this.parentPoint = [];
             this.childPoints = [];
           }
           return TreeEdgeShape2;
-        }()
+        })()
       );
       var TreePath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TreePath2, _super);
           function TreePath2(opts) {
             return _super.call(this, opts) || this;
@@ -56015,11 +56018,11 @@ var require_echarts = __commonJS({
             }
           };
           return TreePath2;
-        }(Path)
+        })(Path)
       );
       var TreeView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TreeView2, _super);
           function TreeView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -56155,7 +56158,7 @@ var require_echarts = __commonJS({
           };
           TreeView2.type = "tree";
           return TreeView2;
-        }(ChartView)
+        })(ChartView)
       );
       function symbolNeedsDraw$1(data, dataIndex) {
         var layout2 = data.getItemLayout(dataIndex);
@@ -56555,7 +56558,7 @@ var require_echarts = __commonJS({
       }
       var TreeNode = (
         /** @class */
-        function() {
+        (function() {
           function TreeNode2(name, hostTree) {
             this.depth = 0;
             this.height = 0;
@@ -56710,11 +56713,11 @@ var require_echarts = __commonJS({
             return node !== this && node.isAncestorOf(this);
           };
           return TreeNode2;
-        }()
+        })()
       );
       var Tree = (
         /** @class */
-        function() {
+        (function() {
           function Tree2(hostModel) {
             this.type = "tree";
             this._nodes = [];
@@ -56779,7 +56782,7 @@ var require_echarts = __commonJS({
             return tree;
           };
           return Tree2;
-        }()
+        })()
       );
       function addChild(child, node) {
         var children = node.children;
@@ -56837,7 +56840,7 @@ var require_echarts = __commonJS({
       }
       var TreeSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TreeSeriesModel2, _super);
           function TreeSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -56963,7 +56966,7 @@ var require_echarts = __commonJS({
             animationDurationUpdate: 500
           };
           return TreeSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function eachAfter(root, callback, separation2) {
         var nodes = [root];
@@ -57195,7 +57198,7 @@ var require_echarts = __commonJS({
       }
       var TreemapSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TreemapSeriesModel2, _super);
           function TreemapSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -57398,7 +57401,7 @@ var require_echarts = __commonJS({
             // }
           };
           return TreemapSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function completeTreeValue(dataNode) {
         var sum2 = 0;
@@ -57454,7 +57457,7 @@ var require_echarts = __commonJS({
       var ARRAY_LENGTH = 5;
       var Breadcrumb = (
         /** @class */
-        function() {
+        (function() {
           function Breadcrumb2(containerGroup) {
             this.group = new Group();
             containerGroup.add(this.group);
@@ -57550,7 +57553,7 @@ var require_echarts = __commonJS({
             this.group.removeAll();
           };
           return Breadcrumb2;
-        }()
+        })()
       );
       function makeItemPoints(x2, y2, itemWidth, itemHeight, head, tail) {
         var points2 = [[head ? x2 : x2 - ARRAY_LENGTH, y2], [x2 + itemWidth, y2], [x2 + itemWidth, y2 + itemHeight], [head ? x2 : x2 - ARRAY_LENGTH, y2 + itemHeight]];
@@ -57576,7 +57579,7 @@ var require_echarts = __commonJS({
       }
       var AnimationWrap = (
         /** @class */
-        function() {
+        (function() {
           function AnimationWrap2() {
             this._storage = [];
             this._elExistsMap = {};
@@ -57624,7 +57627,7 @@ var require_echarts = __commonJS({
             return this;
           };
           return AnimationWrap2;
-        }()
+        })()
       );
       function createWrap() {
         return new AnimationWrap();
@@ -57658,7 +57661,7 @@ var require_echarts = __commonJS({
       var inner$9 = makeInner();
       var TreemapView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TreemapView2, _super);
           function TreemapView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -58084,7 +58087,7 @@ var require_echarts = __commonJS({
           };
           TreemapView2.type = "treemap";
           return TreemapView2;
-        }(ChartView)
+        })(ChartView)
       );
       function createStorage() {
         return {
@@ -58354,7 +58357,7 @@ var require_echarts = __commonJS({
       var CATEGORY_DEFAULT_VISUAL_INDEX = -1;
       var VisualMapping = (
         /** @class */
-        function() {
+        (function() {
           function VisualMapping2(option) {
             var mappingMethod = option.mappingMethod;
             var visualType = option.type;
@@ -58567,7 +58570,7 @@ var require_echarts = __commonJS({
             }
           };
           return VisualMapping2;
-        }()
+        })()
       );
       function preprocessForPiecewise(thisOption) {
         var pieceList = thisOption.pieceList;
@@ -59896,7 +59899,7 @@ var require_echarts = __commonJS({
       var bezierCurveProto = BezierCurve.prototype;
       var StraightLineShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function StraightLineShape2() {
             this.x1 = 0;
             this.y1 = 0;
@@ -59905,24 +59908,24 @@ var require_echarts = __commonJS({
             this.percent = 1;
           }
           return StraightLineShape2;
-        }()
+        })()
       );
       var CurveShape = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CurveShape2, _super);
           function CurveShape2() {
             return _super !== null && _super.apply(this, arguments) || this;
           }
           return CurveShape2;
-        }(StraightLineShape)
+        })(StraightLineShape)
       );
       function isStraightLine(shape) {
         return isNaN(+shape.cpx1) || isNaN(+shape.cpy1);
       }
       var ECLinePath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ECLinePath2, _super);
           function ECLinePath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -59958,7 +59961,7 @@ var require_echarts = __commonJS({
             return normalize(p, p);
           };
           return ECLinePath2;
-        }(Path)
+        })(Path)
       );
       var SYMBOL_CATEGORIES = ["fromSymbol", "toSymbol"];
       function makeSymbolTypeKey(symbolCategory) {
@@ -60018,7 +60021,7 @@ var require_echarts = __commonJS({
       }
       var Line$1 = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(Line2, _super);
           function Line2(lineData, idx, seriesScope) {
             var _this = _super.call(this) || this;
@@ -60306,11 +60309,11 @@ var require_echarts = __commonJS({
             }
           };
           return Line2;
-        }(Group)
+        })(Group)
       );
       var LineDraw = (
         /** @class */
-        function() {
+        (function() {
           function LineDraw2(LineCtor) {
             this.group = new Group();
             this._LineCtor = LineCtor || Line$1;
@@ -60397,7 +60400,7 @@ var require_echarts = __commonJS({
             this.group.add(itemEl);
           };
           return LineDraw2;
-        }()
+        })()
       );
       function isEffectObject(el) {
         return el.animators && el.animators.length > 0;
@@ -60552,7 +60555,7 @@ var require_echarts = __commonJS({
       }
       var GraphView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GraphView2, _super);
           function GraphView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -60865,14 +60868,14 @@ var require_echarts = __commonJS({
           };
           GraphView2.type = "graph";
           return GraphView2;
-        }(ChartView)
+        })(ChartView)
       );
       function generateNodeKey(id) {
         return "_EC_" + id;
       }
       var Graph = (
         /** @class */
-        function() {
+        (function() {
           function Graph2(directed) {
             this.type = "graph";
             this.nodes = [];
@@ -61042,11 +61045,11 @@ var require_echarts = __commonJS({
             return graph;
           };
           return Graph2;
-        }()
+        })()
       );
       var GraphNode = (
         /** @class */
-        function() {
+        (function() {
           function GraphNode2(id, dataIndex) {
             this.inEdges = [];
             this.outEdges = [];
@@ -61135,11 +61138,11 @@ var require_echarts = __commonJS({
             };
           };
           return GraphNode2;
-        }()
+        })()
       );
       var GraphEdge = (
         /** @class */
-        function() {
+        (function() {
           function GraphEdge2(n1, n2, dataIndex) {
             this.dataIndex = -1;
             this.node1 = n1;
@@ -61202,7 +61205,7 @@ var require_echarts = __commonJS({
             };
           };
           return GraphEdge2;
-        }()
+        })()
       );
       function createGraphDataProxyMixin(hostName, dataName) {
         return {
@@ -61297,7 +61300,7 @@ var require_echarts = __commonJS({
       }
       var GraphSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GraphSeriesModel2, _super);
           function GraphSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -61509,7 +61512,7 @@ var require_echarts = __commonJS({
             }
           };
           return GraphSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function install$d(registers) {
         registers.registerChartView(GraphView);
@@ -61561,7 +61564,7 @@ var require_echarts = __commonJS({
       }
       var ChordPiece = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ChordPiece2, _super);
           function ChordPiece2(data, idx, startAngle) {
             var _this = _super.call(this) || this;
@@ -61657,11 +61660,11 @@ var require_echarts = __commonJS({
             });
           };
           return ChordPiece2;
-        }(Sector)
+        })(Sector)
       );
       var ChordEdge = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ChordEdge2, _super);
           function ChordEdge2(nodeData, edgeData, edgeIdx, startAngle) {
             var _this = _super.call(this) || this;
@@ -61709,7 +61712,7 @@ var require_echarts = __commonJS({
             edgeData.setItemGraphicEl(edge.dataIndex, el);
           };
           return ChordEdge2;
-        }(Path)
+        })(Path)
       );
       function applyEdgeFill(edgeShape, edge, nodeData, lineStyleModel) {
         var node1 = edge.node1;
@@ -61749,7 +61752,7 @@ var require_echarts = __commonJS({
       var RADIAN$2 = Math.PI / 180;
       var ChordView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ChordView2, _super);
           function ChordView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -61824,11 +61827,11 @@ var require_echarts = __commonJS({
           };
           ChordView2.type = "chord";
           return ChordView2;
-        }(ChartView)
+        })(ChartView)
       );
       var ChordSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ChordSeriesModel2, _super);
           function ChordSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -61961,7 +61964,7 @@ var require_echarts = __commonJS({
             }
           };
           return ChordSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       var RADIAN$3 = Math.PI / 180;
       function chordCircularLayout(ecModel, api) {
@@ -62149,7 +62152,7 @@ var require_echarts = __commonJS({
       }
       var PointerShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function PointerShape2() {
             this.angle = 0;
             this.width = 10;
@@ -62158,11 +62161,11 @@ var require_echarts = __commonJS({
             this.y = 0;
           }
           return PointerShape2;
-        }()
+        })()
       );
       var PointerPath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PointerPath2, _super);
           function PointerPath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -62188,7 +62191,7 @@ var require_echarts = __commonJS({
             ctx.lineTo(x2, y2);
           };
           return PointerPath2;
-        }(Path)
+        })(Path)
       );
       function parsePosition(seriesModel, api) {
         var center2 = seriesModel.get("center");
@@ -62217,7 +62220,7 @@ var require_echarts = __commonJS({
       }
       var GaugeView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GaugeView2, _super);
           function GaugeView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -62684,11 +62687,11 @@ var require_echarts = __commonJS({
           };
           GaugeView2.type = "gauge";
           return GaugeView2;
-        }(ChartView)
+        })(ChartView)
       );
       var GaugeSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GaugeSeriesModel2, _super);
           function GaugeSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -62825,7 +62828,7 @@ var require_echarts = __commonJS({
             }
           };
           return GaugeSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function install$f(registers) {
         registers.registerChartView(GaugeView);
@@ -62834,7 +62837,7 @@ var require_echarts = __commonJS({
       var opacityAccessPath = ["itemStyle", "opacity"];
       var FunnelPiece = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(FunnelPiece2, _super);
           function FunnelPiece2(data, idx) {
             var _this = _super.call(this) || this;
@@ -62944,11 +62947,11 @@ var require_echarts = __commonJS({
             });
           };
           return FunnelPiece2;
-        }(Polygon)
+        })(Polygon)
       );
       var FunnelView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(FunnelView2, _super);
           function FunnelView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -62983,11 +62986,11 @@ var require_echarts = __commonJS({
           };
           FunnelView2.type = "funnel";
           return FunnelView2;
-        }(ChartView)
+        })(ChartView)
       );
       var FunnelSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(FunnelSeriesModel2, _super);
           function FunnelSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -63073,7 +63076,7 @@ var require_echarts = __commonJS({
             }
           };
           return FunnelSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function getSortedIndices(data, sort2) {
         var valueDim = data.mapDimension("value");
@@ -63365,7 +63368,7 @@ var require_echarts = __commonJS({
       var DEFAULT_SMOOTH = 0.3;
       var ParallelView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ParallelView2, _super);
           function ParallelView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -63441,7 +63444,7 @@ var require_echarts = __commonJS({
           };
           ParallelView2.type = "parallel";
           return ParallelView2;
-        }(ChartView)
+        })(ChartView)
       );
       function createGridClipShape(coordSys, seriesModel, cb) {
         var parallelModel = coordSys.model;
@@ -63511,7 +63514,7 @@ var require_echarts = __commonJS({
       }
       var ParallelSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ParallelSeriesModel2, _super);
           function ParallelSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -63563,7 +63566,7 @@ var require_echarts = __commonJS({
             animationEasing: "linear"
           };
           return ParallelSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function makeDefaultEncode(seriesModel) {
         var parallelModel = seriesModel.ecModel.getComponent("parallel", seriesModel.get("parallelIndex"));
@@ -63639,7 +63642,7 @@ var require_echarts = __commonJS({
       var CLICK_THRESHOLD = 5;
       var ParallelView$1 = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ParallelView2, _super);
           function ParallelView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -63674,7 +63677,7 @@ var require_echarts = __commonJS({
           };
           ParallelView2.type = "parallel";
           return ParallelView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var handlers = {
         mousedown: function(e2) {
@@ -63721,7 +63724,7 @@ var require_echarts = __commonJS({
       }
       var ParallelModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ParallelModel2, _super);
           function ParallelModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -63789,11 +63792,11 @@ var require_echarts = __commonJS({
             parallelAxisDefault: null
           };
           return ParallelModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var ParallelAxis = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ParallelAxis2, _super);
           function ParallelAxis2(dim, scale2, coordExtent, axisType, axisIndex) {
             var _this = _super.call(this, dim, scale2, coordExtent) || this;
@@ -63805,7 +63808,7 @@ var require_echarts = __commonJS({
             return this.coordinateSystem.getModel().get("layout") !== "horizontal";
           };
           return ParallelAxis2;
-        }(Axis)
+        })(Axis)
       );
       function sliderMove(delta, handleEnds, extent, handleIndex, minSpan, maxSpan) {
         delta = delta || 0;
@@ -63860,7 +63863,7 @@ var require_echarts = __commonJS({
       var PI$7 = Math.PI;
       var Parallel = (
         /** @class */
-        function() {
+        (function() {
           function Parallel2(parallelModel, ecModel, api) {
             this.type = "parallel";
             this._axesMap = createHashMap();
@@ -64105,7 +64108,7 @@ var require_echarts = __commonJS({
             };
           };
           return Parallel2;
-        }()
+        })()
       );
       function restrict$1(len2, extent) {
         return mathMin$9(mathMax$9(len2, extent[0]), extent[1]);
@@ -64169,7 +64172,7 @@ var require_echarts = __commonJS({
       };
       var ParallelAxisModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ParallelAxisModel2, _super);
           function ParallelAxisModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -64219,7 +64222,7 @@ var require_echarts = __commonJS({
             return "inactive";
           };
           return ParallelAxisModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       mixin(ParallelAxisModel, AxisModelCommonMixin);
       var BRUSH_PANEL_GLOBAL = true;
@@ -64259,7 +64262,7 @@ var require_echarts = __commonJS({
       var baseUID = 0;
       var BrushController = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BrushController2, _super);
           function BrushController2(zr) {
             var _this = _super.call(this) || this;
@@ -64387,7 +64390,7 @@ var require_echarts = __commonJS({
             this.off();
           };
           return BrushController2;
-        }(Eventful)
+        })(Eventful)
       );
       function createCover(controller, brushOption) {
         var cover = coverRenderers[brushOption.brushType].createCover(controller, brushOption);
@@ -64891,7 +64894,7 @@ var require_echarts = __commonJS({
       }
       var ParallelAxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ParallelAxisView2, _super);
           function ParallelAxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -64978,7 +64981,7 @@ var require_echarts = __commonJS({
           };
           ParallelAxisView2.type = "parallelAxis";
           return ParallelAxisView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function fromAxisAreaSelect(axisModel, ecModel, payload) {
         return payload && payload.type === "axisAreaSelect" && ecModel.findComponents({
@@ -65052,7 +65055,7 @@ var require_echarts = __commonJS({
       }
       var SankeyPathShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function SankeyPathShape2() {
             this.x1 = 0;
             this.y1 = 0;
@@ -65065,11 +65068,11 @@ var require_echarts = __commonJS({
             this.extent = 0;
           }
           return SankeyPathShape2;
-        }()
+        })()
       );
       var SankeyPath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SankeyPath2, _super);
           function SankeyPath2(opts) {
             return _super.call(this, opts) || this;
@@ -65097,11 +65100,11 @@ var require_echarts = __commonJS({
             leaveEmphasis(this);
           };
           return SankeyPath2;
-        }(Path)
+        })(Path)
       );
       var SankeyView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SankeyView2, _super);
           function SankeyView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -65318,7 +65321,7 @@ var require_echarts = __commonJS({
           };
           SankeyView2.type = "sankey";
           return SankeyView2;
-        }(ChartView)
+        })(ChartView)
       );
       function applyCurveStyle(curveProps, orient, edge) {
         switch (curveProps.fill) {
@@ -65362,7 +65365,7 @@ var require_echarts = __commonJS({
       }
       var SankeySeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SankeySeriesModel2, _super);
           function SankeySeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -65523,7 +65526,7 @@ var require_echarts = __commonJS({
             animationDuration: 1e3
           };
           return SankeySeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function sankeyLayout(ecModel, api) {
         ecModel.eachSeriesByType("sankey", function(seriesModel) {
@@ -65985,7 +65988,7 @@ var require_echarts = __commonJS({
       }
       var WhiskerBoxCommonMixin = (
         /** @class */
-        function() {
+        (function() {
           function WhiskerBoxCommonMixin2() {
           }
           WhiskerBoxCommonMixin2.prototype._hasEncodeRule = function(key2) {
@@ -66062,11 +66065,11 @@ var require_echarts = __commonJS({
             return this.ecModel.getComponent(dim + "Axis", this.get(dim + "AxisIndex")).axis;
           };
           return WhiskerBoxCommonMixin2;
-        }()
+        })()
       );
       var BoxplotSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BoxplotSeriesModel2, _super);
           function BoxplotSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -66116,12 +66119,12 @@ var require_echarts = __commonJS({
             animationDuration: 800
           };
           return BoxplotSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       mixin(BoxplotSeriesModel, WhiskerBoxCommonMixin, true);
       var BoxplotView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BoxplotView2, _super);
           function BoxplotView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -66174,19 +66177,19 @@ var require_echarts = __commonJS({
           };
           BoxplotView2.type = "boxplot";
           return BoxplotView2;
-        }(ChartView)
+        })(ChartView)
       );
       var BoxPathShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function BoxPathShape2() {
           }
           return BoxPathShape2;
-        }()
+        })()
       );
       var BoxPath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BoxPath2, _super);
           function BoxPath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -66212,7 +66215,7 @@ var require_echarts = __commonJS({
             }
           };
           return BoxPath2;
-        }(Path)
+        })(Path)
       );
       function createNormalBox(itemLayout, data, dataIndex, constDim, isInit) {
         var ends = itemLayout.ends;
@@ -66474,7 +66477,7 @@ var require_echarts = __commonJS({
       var SKIP_PROPS = ["color", "borderColor"];
       var CandlestickView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CandlestickView2, _super);
           function CandlestickView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -66597,19 +66600,19 @@ var require_echarts = __commonJS({
           };
           CandlestickView2.type = "candlestick";
           return CandlestickView2;
-        }(ChartView)
+        })(ChartView)
       );
       var NormalBoxPathShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function NormalBoxPathShape2() {
           }
           return NormalBoxPathShape2;
-        }()
+        })()
       );
       var NormalBoxPath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(NormalBoxPath2, _super);
           function NormalBoxPath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -66637,7 +66640,7 @@ var require_echarts = __commonJS({
             }
           };
           return NormalBoxPath2;
-        }(Path)
+        })(Path)
       );
       function createNormalBox$1(itemLayout, dataIndex, isInit) {
         var ends = itemLayout.ends;
@@ -66685,15 +66688,15 @@ var require_echarts = __commonJS({
       }
       var LargeBoxPathShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function LargeBoxPathShape2() {
           }
           return LargeBoxPathShape2;
-        }()
+        })()
       );
       var LargeBoxPath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LargeBoxPath2, _super);
           function LargeBoxPath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -66716,7 +66719,7 @@ var require_echarts = __commonJS({
             }
           };
           return LargeBoxPath2;
-        }(Path)
+        })(Path)
       );
       function createLarge$1(seriesModel, group, progressiveEls, incremental) {
         var data = seriesModel.getData();
@@ -66765,7 +66768,7 @@ var require_echarts = __commonJS({
       }
       var CandlestickSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CandlestickSeriesModel2, _super);
           function CandlestickSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -66830,7 +66833,7 @@ var require_echarts = __commonJS({
             animationDuration: 300
           };
           return CandlestickSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       mixin(CandlestickSeriesModel, WhiskerBoxCommonMixin, true);
       function candlestickPreprocessor(option) {
@@ -67004,7 +67007,7 @@ var require_echarts = __commonJS({
       }
       var EffectSymbol = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(EffectSymbol2, _super);
           function EffectSymbol2(data, idx) {
             var _this = _super.call(this) || this;
@@ -67129,11 +67132,11 @@ var require_echarts = __commonJS({
             cb && cb();
           };
           return EffectSymbol2;
-        }(Group)
+        })(Group)
       );
       var EffectScatterView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(EffectScatterView2, _super);
           function EffectScatterView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -67181,11 +67184,11 @@ var require_echarts = __commonJS({
           };
           EffectScatterView2.type = "effectScatter";
           return EffectScatterView2;
-        }(ChartView)
+        })(ChartView)
       );
       var EffectScatterSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(EffectScatterSeriesModel2, _super);
           function EffectScatterSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -67242,7 +67245,7 @@ var require_echarts = __commonJS({
             // }
           };
           return EffectScatterSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function install$m(registers) {
         registers.registerChartView(EffectScatterView);
@@ -67251,7 +67254,7 @@ var require_echarts = __commonJS({
       }
       var EffectLine = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(EffectLine2, _super);
           function EffectLine2(lineData, idx, seriesScope) {
             var _this = _super.call(this) || this;
@@ -67394,11 +67397,11 @@ var require_echarts = __commonJS({
             this._updateEffectAnimation(lineData, effectModel, idx);
           };
           return EffectLine2;
-        }(Group)
+        })(Group)
       );
       var Polyline$1 = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(Polyline$12, _super);
           function Polyline$12(lineData, idx, seriesScope) {
             var _this = _super.call(this) || this;
@@ -67452,11 +67455,11 @@ var require_echarts = __commonJS({
             polyline.setShape("points", lineData.getItemLayout(idx));
           };
           return Polyline$12;
-        }(Group)
+        })(Group)
       );
       var EffectPolyline = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(EffectPolyline2, _super);
           function EffectPolyline2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -67529,22 +67532,22 @@ var require_echarts = __commonJS({
             symbol.ignore = false;
           };
           return EffectPolyline2;
-        }(EffectLine)
+        })(EffectLine)
       );
       var LargeLinesPathShape = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function LargeLinesPathShape2() {
             this.polyline = false;
             this.curveness = 0;
             this.segs = [];
           }
           return LargeLinesPathShape2;
-        }()
+        })()
       );
       var LargeLinesPath = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LargeLinesPath2, _super);
           function LargeLinesPath2(opts) {
             var _this = _super.call(this, opts) || this;
@@ -67679,11 +67682,11 @@ var require_echarts = __commonJS({
             return rect;
           };
           return LargeLinesPath2;
-        }(Path)
+        })(Path)
       );
       var LargeLineDraw = (
         /** @class */
-        function() {
+        (function() {
           function LargeLineDraw2() {
             this.group = new Group();
           }
@@ -67765,7 +67768,7 @@ var require_echarts = __commonJS({
             this.group.removeAll();
           };
           return LargeLineDraw2;
-        }()
+        })()
       );
       var linesLayout = {
         seriesType: "lines",
@@ -67835,7 +67838,7 @@ var require_echarts = __commonJS({
       };
       var LinesView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LinesView2, _super);
           function LinesView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -67954,7 +67957,7 @@ var require_echarts = __commonJS({
           };
           LinesView2.type = "lines";
           return LinesView2;
-        }(ChartView)
+        })(ChartView)
       );
       var Uint32Arr = typeof Uint32Array === "undefined" ? Array : Uint32Array;
       var Float64Arr = typeof Float64Array === "undefined" ? Array : Float64Array;
@@ -67981,7 +67984,7 @@ var require_echarts = __commonJS({
       }
       var LinesSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LinesSeriesModel2, _super);
           function LinesSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -68204,7 +68207,7 @@ var require_echarts = __commonJS({
             }
           };
           return LinesSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function normalize$3(a) {
         if (!(a instanceof Array)) {
@@ -68245,7 +68248,7 @@ var require_echarts = __commonJS({
       var GRADIENT_LEVELS = 256;
       var HeatmapLayer = (
         /** @class */
-        function() {
+        (function() {
           function HeatmapLayer2() {
             this.blurSize = 30;
             this.pointSize = 20;
@@ -68336,7 +68339,7 @@ var require_echarts = __commonJS({
             return pixelsSingleState;
           };
           return HeatmapLayer2;
-        }()
+        })()
       );
       function getIsInPiecewiseRange(dataExtent, pieceList, selected) {
         var dataSpan = dataExtent[1] - dataExtent[0];
@@ -68381,7 +68384,7 @@ var require_echarts = __commonJS({
       }
       var HeatmapView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(HeatmapView2, _super);
           function HeatmapView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -68593,11 +68596,11 @@ var require_echarts = __commonJS({
           };
           HeatmapView2.type = "heatmap";
           return HeatmapView2;
-        }(ChartView)
+        })(ChartView)
       );
       var HeatmapSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(HeatmapSeriesModel2, _super);
           function HeatmapSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -68637,7 +68640,7 @@ var require_echarts = __commonJS({
             }
           };
           return HeatmapSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function install$o(registers) {
         registers.registerChartView(HeatmapView);
@@ -68658,7 +68661,7 @@ var require_echarts = __commonJS({
       var pathForLineWidth = new Circle();
       var PictorialBarView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PictorialBarView2, _super);
           function PictorialBarView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -68746,7 +68749,7 @@ var require_echarts = __commonJS({
           };
           PictorialBarView2.type = "pictorialBar";
           return PictorialBarView2;
-        }(ChartView)
+        })(ChartView)
       );
       function getSymbolMeta(data, dataIndex, itemModel, opt) {
         var layout2 = data.getItemLayout(dataIndex);
@@ -69183,7 +69186,7 @@ var require_echarts = __commonJS({
       }
       var PictorialBarSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PictorialBarSeriesModel2, _super);
           function PictorialBarSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -69229,7 +69232,7 @@ var require_echarts = __commonJS({
             }
           });
           return PictorialBarSeriesModel2;
-        }(BaseBarSeriesModel)
+        })(BaseBarSeriesModel)
       );
       function install$p(registers) {
         registers.registerChartView(PictorialBarView);
@@ -69239,7 +69242,7 @@ var require_echarts = __commonJS({
       }
       var ThemeRiverView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ThemeRiverView2, _super);
           function ThemeRiverView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -69349,7 +69352,7 @@ var require_echarts = __commonJS({
           };
           ThemeRiverView2.type = "themeRiver";
           return ThemeRiverView2;
-        }(ChartView)
+        })(ChartView)
       );
       function createGridClipShape$2(rect, seriesModel, cb) {
         var rectEl = new Rect({
@@ -69372,7 +69375,7 @@ var require_echarts = __commonJS({
       var DATA_NAME_INDEX = 2;
       var ThemeRiverSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ThemeRiverSeriesModel2, _super);
           function ThemeRiverSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -69541,7 +69544,7 @@ var require_echarts = __commonJS({
             }
           };
           return ThemeRiverSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function themeRiverLayout(ecModel, api) {
         ecModel.eachSeriesByType("themeRiver", function(seriesModel) {
@@ -69648,7 +69651,7 @@ var require_echarts = __commonJS({
       var DEFAULT_TEXT_Z = 4;
       var SunburstPiece = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SunburstPiece2, _super);
           function SunburstPiece2(node, seriesModel, ecModel, api) {
             var _this = _super.call(this) || this;
@@ -69807,7 +69810,7 @@ var require_echarts = __commonJS({
             label.dirtyStyle();
           };
           return SunburstPiece2;
-        }(Sector)
+        })(Sector)
       );
       var ROOT_TO_NODE_ACTION = "sunburstRootToNode";
       var HIGHLIGHT_ACTION = "sunburstHighlight";
@@ -69871,7 +69874,7 @@ var require_echarts = __commonJS({
       }
       var SunburstView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SunburstView2, _super);
           function SunburstView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -70003,11 +70006,11 @@ var require_echarts = __commonJS({
           };
           SunburstView2.type = "sunburst";
           return SunburstView2;
-        }(ChartView)
+        })(ChartView)
       );
       var SunburstSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SunburstSeriesModel2, _super);
           function SunburstSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -70129,7 +70132,7 @@ var require_echarts = __commonJS({
             sort: "desc"
           };
           return SunburstSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function completeTreeValue$1(dataNode) {
         var sum2 = 0;
@@ -70347,7 +70350,7 @@ var require_echarts = __commonJS({
       var customInnerStore = makeInner();
       var CustomSeriesModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CustomSeriesModel2, _super);
           function CustomSeriesModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -70386,7 +70389,7 @@ var require_echarts = __commonJS({
             // geoIndex: 0,
           };
           return CustomSeriesModel2;
-        }(SeriesModel)
+        })(SeriesModel)
       );
       function dataToCoordSize(dataSize, dataItem) {
         dataItem = dataItem || [0, 0];
@@ -71221,7 +71224,7 @@ var require_echarts = __commonJS({
       }
       var CustomChartView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CustomChartView2, _super);
           function CustomChartView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -71293,7 +71296,7 @@ var require_echarts = __commonJS({
           };
           CustomChartView2.type = "custom";
           return CustomChartView2;
-        }(ChartView)
+        })(ChartView)
       );
       function createEl(elOption) {
         var graphicType = elOption.type;
@@ -71878,7 +71881,7 @@ var require_echarts = __commonJS({
       var bind$1 = bind;
       var BaseAxisPointer = (
         /** @class */
-        function() {
+        (function() {
           function BaseAxisPointer2() {
             this._dragging = false;
             this.animationThreshold = 15;
@@ -72106,7 +72109,7 @@ var require_echarts = __commonJS({
             };
           };
           return BaseAxisPointer2;
-        }()
+        })()
       );
       function updateProps$1(animationModel, moveAnimation, el, props) {
         if (!propsEqual(inner$c(el).lastProp, props)) {
@@ -72285,7 +72288,7 @@ var require_echarts = __commonJS({
       }
       var CartesianAxisPointer = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CartesianAxisPointer2, _super);
           function CartesianAxisPointer2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -72345,7 +72348,7 @@ var require_echarts = __commonJS({
             };
           };
           return CartesianAxisPointer2;
-        }(BaseAxisPointer)
+        })(BaseAxisPointer)
       );
       function getCartesian(grid, axis) {
         var opt = {};
@@ -72375,7 +72378,7 @@ var require_echarts = __commonJS({
       }
       var AxisPointerModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(AxisPointerModel2, _super);
           function AxisPointerModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -72436,7 +72439,7 @@ var require_echarts = __commonJS({
             }
           };
           return AxisPointerModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var inner$d = makeInner();
       var each$7 = each;
@@ -72519,7 +72522,7 @@ var require_echarts = __commonJS({
       }
       var AxisPointerView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(AxisPointerView2, _super);
           function AxisPointerView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -72548,7 +72551,7 @@ var require_echarts = __commonJS({
           };
           AxisPointerView2.type = "axisPointer";
           return AxisPointerView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function findPointFromSeries(finder, ecModel) {
         var point = [];
@@ -72911,7 +72914,7 @@ var require_echarts = __commonJS({
       }
       var PolarAxisPointer = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PolarAxisPointer2, _super);
           function PolarAxisPointer2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -72938,7 +72941,7 @@ var require_echarts = __commonJS({
             buildLabelElOption(elOption, axisModel, axisPointerModel, api, labelPos);
           };
           return PolarAxisPointer2;
-        }(BaseAxisPointer)
+        })(BaseAxisPointer)
       );
       function getLabelPosition(value, axisModel, axisPointerModel, polar, labelMargin) {
         var axis = axisModel.axis;
@@ -73008,7 +73011,7 @@ var require_echarts = __commonJS({
       };
       var PolarModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PolarModel2, _super);
           function PolarModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -73034,11 +73037,11 @@ var require_echarts = __commonJS({
             radius: "80%"
           };
           return PolarModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var PolarAxisModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PolarAxisModel2, _super);
           function PolarAxisModel2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -73048,12 +73051,12 @@ var require_echarts = __commonJS({
           };
           PolarAxisModel2.type = "polarAxis";
           return PolarAxisModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       mixin(PolarAxisModel, AxisModelCommonMixin);
       var AngleAxisModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(AngleAxisModel2, _super);
           function AngleAxisModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -73062,11 +73065,11 @@ var require_echarts = __commonJS({
           }
           AngleAxisModel2.type = "angleAxis";
           return AngleAxisModel2;
-        }(PolarAxisModel)
+        })(PolarAxisModel)
       );
       var RadiusAxisModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RadiusAxisModel2, _super);
           function RadiusAxisModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -73075,11 +73078,11 @@ var require_echarts = __commonJS({
           }
           RadiusAxisModel2.type = "radiusAxis";
           return RadiusAxisModel2;
-        }(PolarAxisModel)
+        })(PolarAxisModel)
       );
       var RadiusAxis = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RadiusAxis2, _super);
           function RadiusAxis2(scale2, radiusExtent) {
             return _super.call(this, "radius", scale2, radiusExtent) || this;
@@ -73088,14 +73091,14 @@ var require_echarts = __commonJS({
             return this.polar.pointToData(point, clamp2)[this.dim === "radius" ? 0 : 1];
           };
           return RadiusAxis2;
-        }(Axis)
+        })(Axis)
       );
       RadiusAxis.prototype.dataToRadius = Axis.prototype.dataToCoord;
       RadiusAxis.prototype.radiusToData = Axis.prototype.coordToData;
       var inner$f = makeInner();
       var AngleAxis = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(AngleAxis2, _super);
           function AngleAxis2(scale2, angleExtent) {
             return _super.call(this, "angle", scale2, angleExtent || [0, 360]) || this;
@@ -73132,14 +73135,14 @@ var require_echarts = __commonJS({
             return interval;
           };
           return AngleAxis2;
-        }(Axis)
+        })(Axis)
       );
       AngleAxis.prototype.dataToAngle = Axis.prototype.dataToCoord;
       AngleAxis.prototype.angleToData = Axis.prototype.coordToData;
       var polarDimensions = ["radius", "angle"];
       var Polar = (
         /** @class */
-        function() {
+        (function() {
           function Polar2(name) {
             this.dimensions = polarDimensions;
             this.type = "polar";
@@ -73269,7 +73272,7 @@ var require_echarts = __commonJS({
             return coordSys === this ? this.pointToData(pixel) : null;
           };
           return Polar2;
-        }()
+        })()
       );
       function getCoordSys$2(finder) {
         var seriesModel = finder.seriesModel;
@@ -73393,7 +73396,7 @@ var require_echarts = __commonJS({
       }
       var AngleAxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(AngleAxisView2, _super);
           function AngleAxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -73430,7 +73433,7 @@ var require_echarts = __commonJS({
           };
           AngleAxisView2.type = "angleAxis";
           return AngleAxisView2;
-        }(AxisView)
+        })(AxisView)
       );
       var angelAxisElementsBuilders = {
         axisLine: function(group, angleAxisModel, polar, ticksAngles, minorTickAngles, radiusExtent) {
@@ -73651,7 +73654,7 @@ var require_echarts = __commonJS({
       var selfBuilderAttrs$1 = ["splitLine", "splitArea", "minorSplitLine"];
       var RadiusAxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RadiusAxisView2, _super);
           function RadiusAxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -73687,7 +73690,7 @@ var require_echarts = __commonJS({
           };
           RadiusAxisView2.type = "radiusAxis";
           return RadiusAxisView2;
-        }(AxisView)
+        })(AxisView)
       );
       var axisElementBuilders$1 = {
         splitLine: function(group, radiusAxisModel, polar, axisAngle, radiusExtent, ticksCoords) {
@@ -74003,7 +74006,7 @@ var require_echarts = __commonJS({
       };
       var PolarView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PolarView2, _super);
           function PolarView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -74012,7 +74015,7 @@ var require_echarts = __commonJS({
           }
           PolarView2.type = "polar";
           return PolarView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function install$v(registers) {
         use(install$t);
@@ -74072,7 +74075,7 @@ var require_echarts = __commonJS({
       var selfBuilderAttrs$2 = ["splitArea", "splitLine", "breakArea"];
       var SingleAxisView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SingleAxisView2, _super);
           function SingleAxisView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -74103,7 +74106,7 @@ var require_echarts = __commonJS({
           };
           SingleAxisView2.type = "singleAxis";
           return SingleAxisView2;
-        }(AxisView)
+        })(AxisView)
       );
       var axisElementBuilders$2 = {
         splitLine: function(axisView, group, axisGroup, axisModel, api) {
@@ -74177,7 +74180,7 @@ var require_echarts = __commonJS({
       };
       var SingleAxisModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SingleAxisModel2, _super);
           function SingleAxisModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -74233,12 +74236,12 @@ var require_echarts = __commonJS({
             jitterMargin: 2
           };
           return SingleAxisModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       mixin(SingleAxisModel, AxisModelCommonMixin.prototype);
       var SingleAxis = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SingleAxis2, _super);
           function SingleAxis2(dim, scale2, coordExtent, axisType, position2) {
             var _this = _super.call(this, dim, scale2, coordExtent) || this;
@@ -74254,12 +74257,12 @@ var require_echarts = __commonJS({
             return this.coordinateSystem.pointToData(point)[0];
           };
           return SingleAxis2;
-        }(Axis)
+        })(Axis)
       );
       var singleDimensions = ["single"];
       var Single = (
         /** @class */
-        function() {
+        (function() {
           function Single2(axisModel, ecModel, api) {
             this.type = "single";
             this.dimension = "single";
@@ -74376,7 +74379,7 @@ var require_echarts = __commonJS({
             return coordSys === this ? this.pointToData(pixel) : null;
           };
           return Single2;
-        }()
+        })()
       );
       function getCoordSys$3(finder) {
         var seriesModel = finder.seriesModel;
@@ -74408,7 +74411,7 @@ var require_echarts = __commonJS({
       var WH$2 = ["width", "height"];
       var SingleAxisPointer = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SingleAxisPointer2, _super);
           function SingleAxisPointer2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -74465,7 +74468,7 @@ var require_echarts = __commonJS({
             };
           };
           return SingleAxisPointer2;
-        }(BaseAxisPointer)
+        })(BaseAxisPointer)
       );
       var pointerShapeBuilder$2 = {
         line: function(axis, pixelValue, otherExtent) {
@@ -74494,7 +74497,7 @@ var require_echarts = __commonJS({
       }
       var SingleView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SingleView2, _super);
           function SingleView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -74503,7 +74506,7 @@ var require_echarts = __commonJS({
           }
           SingleView2.type = "single";
           return SingleView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function install$w(registers) {
         use(install$t);
@@ -74516,7 +74519,7 @@ var require_echarts = __commonJS({
       }
       var CalendarModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CalendarModel2, _super);
           function CalendarModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -74599,7 +74602,7 @@ var require_echarts = __commonJS({
             }
           };
           return CalendarModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       function mergeAndNormalizeLayoutParams(target, raw) {
         var cellSize = target.cellSize;
@@ -74625,7 +74628,7 @@ var require_echarts = __commonJS({
       }
       var CalendarView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(CalendarView2, _super);
           function CalendarView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -74946,12 +74949,12 @@ var require_echarts = __commonJS({
           };
           CalendarView2.type = "calendar";
           return CalendarView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var PROXIMATE_ONE_DAY = 864e5;
       var Calendar = (
         /** @class */
-        function() {
+        (function() {
           function Calendar2(calendarModel, ecModel, api) {
             this.type = "calendar";
             this.dimensions = Calendar2.dimensions;
@@ -75218,7 +75221,7 @@ var require_echarts = __commonJS({
           };
           Calendar2.dimensions = ["time", "value"];
           return Calendar2;
-        }()
+        })()
       );
       function getCoordSys$4(finder) {
         var calendarModel = finder.calendarModel;
@@ -75398,7 +75401,7 @@ var require_echarts = __commonJS({
       }
       var MatrixDim = (
         /** @class */
-        function() {
+        (function() {
           function MatrixDim2(dim, dimModel) {
             this._cells = [];
             this._levels = [];
@@ -75633,7 +75636,7 @@ var require_echarts = __commonJS({
             return this._ordinalMeta;
           };
           return MatrixDim2;
-        }()
+        })()
       );
       function createUniqueValueGenerator(dim) {
         var dimUpper = dim.toUpperCase();
@@ -75668,7 +75671,7 @@ var require_echarts = __commonJS({
       }
       var MatrixBodyCorner = (
         /** @class */
-        function() {
+        (function() {
           function MatrixBodyCorner2(kind, bodyOrCornerModel, dims) {
             this._model = bodyOrCornerModel;
             this._dims = dims;
@@ -75811,7 +75814,7 @@ var require_echarts = __commonJS({
             resolveXYLocatorRangeByCellMerge(locatorRange, null, list, list.length);
           };
           return MatrixBodyCorner2;
-        }()
+        })()
       );
       var _tmpERBCMLocator = [];
       function makeCellMapKey(x2, y2) {
@@ -75874,7 +75877,7 @@ var require_echarts = __commonJS({
       };
       var MatrixModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MatrixModel2, _super);
           function MatrixModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -75910,11 +75913,11 @@ var require_echarts = __commonJS({
           MatrixModel2.layoutMode = "box";
           MatrixModel2.defaultOption = defaultMatrixOption;
           return MatrixModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var MatrixDimensionModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MatrixDimensionModel2, _super);
           function MatrixDimensionModel2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -75923,7 +75926,7 @@ var require_echarts = __commonJS({
             return this.dim.getOrdinalMeta();
           };
           return MatrixDimensionModel2;
-        }(Model)
+        })(Model)
       );
       var round$4 = Math.round;
       var Z2_BACKGROUND = 0;
@@ -75938,7 +75941,7 @@ var require_echarts = __commonJS({
       };
       var MatrixView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MatrixView2, _super);
           function MatrixView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -75992,7 +75995,7 @@ var require_echarts = __commonJS({
           };
           MatrixView2.type = "matrix";
           return MatrixView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function renderDimensionCells(group, matrixModel, ecModel) {
         renderOnDimension(0);
@@ -76170,7 +76173,7 @@ var require_echarts = __commonJS({
       }
       var Matrix = (
         /** @class */
-        function() {
+        (function() {
           function Matrix2(matrixModel, ecModel, api) {
             this.dimensions = Matrix2.dimensions;
             this.type = "matrix";
@@ -76294,7 +76297,7 @@ var require_echarts = __commonJS({
           };
           Matrix2.dimensions = ["x", "y", "value"];
           return Matrix2;
-        }()
+        })()
       );
       var _dtpOutDataToLayout = {
         rect: createNaNRectLike()
@@ -76592,7 +76595,7 @@ var require_echarts = __commonJS({
       }
       var GraphicComponentModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GraphicComponentModel2, _super);
           function GraphicComponentModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -76659,7 +76662,7 @@ var require_echarts = __commonJS({
             // parentId: null
           };
           return GraphicComponentModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var nonShapeGraphicElements = {
         // Reserved but not supported in graphic component.
@@ -76673,7 +76676,7 @@ var require_echarts = __commonJS({
       var inner$g = makeInner();
       var GraphicComponentView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(GraphicComponentView2, _super);
           function GraphicComponentView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -76874,7 +76877,7 @@ var require_echarts = __commonJS({
           };
           GraphicComponentView2.type = "graphic";
           return GraphicComponentView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function newEl(graphicType) {
         if (true) {
@@ -77065,7 +77068,7 @@ var require_echarts = __commonJS({
       }
       var DataZoomAxisInfo = (
         /** @class */
-        function() {
+        (function() {
           function DataZoomAxisInfo2() {
             this.indexList = [];
             this.indexMap = [];
@@ -77077,11 +77080,11 @@ var require_echarts = __commonJS({
             }
           };
           return DataZoomAxisInfo2;
-        }()
+        })()
       );
       var DataZoomModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(DataZoomModel2, _super);
           function DataZoomModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -77345,7 +77348,7 @@ var require_echarts = __commonJS({
             end: 100
           };
           return DataZoomModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       function retrieveRawOption(option) {
         var ret = {};
@@ -77356,7 +77359,7 @@ var require_echarts = __commonJS({
       }
       var SelectDataZoomModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SelectDataZoomModel2, _super);
           function SelectDataZoomModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -77365,11 +77368,11 @@ var require_echarts = __commonJS({
           }
           SelectDataZoomModel2.type = "dataZoom.select";
           return SelectDataZoomModel2;
-        }(DataZoomModel)
+        })(DataZoomModel)
       );
       var DataZoomView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(DataZoomView2, _super);
           function DataZoomView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -77383,11 +77386,11 @@ var require_echarts = __commonJS({
           };
           DataZoomView2.type = "dataZoom";
           return DataZoomView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var SelectDataZoomView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SelectDataZoomView2, _super);
           function SelectDataZoomView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -77396,13 +77399,13 @@ var require_echarts = __commonJS({
           }
           SelectDataZoomView2.type = "dataZoom.select";
           return SelectDataZoomView2;
-        }(DataZoomView)
+        })(DataZoomView)
       );
       var each$8 = each;
       var asc$1 = asc;
       var AxisProxy = (
         /** @class */
-        function() {
+        (function() {
           function AxisProxy2(dimName, axisIndex, dataZoomModel, ecModel) {
             this._dimName = dimName;
             this._axisIndex = axisIndex;
@@ -77586,7 +77589,7 @@ var require_echarts = __commonJS({
             rawExtentInfo.freeze();
           };
           return AxisProxy2;
-        }()
+        })()
       );
       function calculateDataExtent(axisProxy, axisDim, seriesModels) {
         var dataExtent = [Infinity, -Infinity];
@@ -77687,11 +77690,11 @@ var require_echarts = __commonJS({
       }
       var ToolboxFeature = (
         /** @class */
-        /* @__PURE__ */ function() {
+        /* @__PURE__ */ (function() {
           function ToolboxFeature2() {
           }
           return ToolboxFeature2;
-        }()
+        })()
       );
       var features = {};
       function registerFeature(name, ctor) {
@@ -77702,7 +77705,7 @@ var require_echarts = __commonJS({
       }
       var ToolboxModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ToolboxModel2, _super);
           function ToolboxModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -77761,7 +77764,7 @@ var require_echarts = __commonJS({
             }
           };
           return ToolboxModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       function makeBackground(rect, componentModel) {
         var padding = normalizeCssArray$1(componentModel.get("padding"));
@@ -77783,7 +77786,7 @@ var require_echarts = __commonJS({
       }
       var ToolboxView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ToolboxView2, _super);
           function ToolboxView2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -77994,14 +77997,14 @@ var require_echarts = __commonJS({
           };
           ToolboxView2.type = "toolbox";
           return ToolboxView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function isUserFeatureName(featureName) {
         return featureName.indexOf("my") === 0;
       }
       var SaveAsImage = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SaveAsImage2, _super);
           function SaveAsImage2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -78085,13 +78088,13 @@ var require_echarts = __commonJS({
             return defaultOption2;
           };
           return SaveAsImage2;
-        }(ToolboxFeature)
+        })(ToolboxFeature)
       );
       var INNER_STACK_KEYWORD = "__ec_magicType_stack__";
       var radioTypes = [["line", "bar"], ["stack"]];
       var MagicType = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MagicType2, _super);
           function MagicType2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -78193,7 +78196,7 @@ var require_echarts = __commonJS({
             });
           };
           return MagicType2;
-        }(ToolboxFeature)
+        })(ToolboxFeature)
       );
       var seriesOptGenreator = {
         "line": function(seriesType2, seriesId, seriesModel, model) {
@@ -78426,7 +78429,7 @@ var require_echarts = __commonJS({
       }
       var DataView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(DataView2, _super);
           function DataView2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -78552,7 +78555,7 @@ var require_echarts = __commonJS({
             return defaultOption2;
           };
           return DataView2;
-        }(ToolboxFeature)
+        })(ToolboxFeature)
       );
       function tryMergeDataOption(newData, originalData) {
         return map(newData, function(newVal, idx) {
@@ -78659,7 +78662,7 @@ var require_echarts = __commonJS({
       }
       var RestoreOption = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(RestoreOption2, _super);
           function RestoreOption2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -78681,7 +78684,7 @@ var require_echarts = __commonJS({
             return defaultOption2;
           };
           return RestoreOption2;
-        }(ToolboxFeature)
+        })(ToolboxFeature)
       );
       registerAction({
         type: "restore",
@@ -78693,7 +78696,7 @@ var require_echarts = __commonJS({
       var INCLUDE_FINDER_MAIN_TYPES = ["grid", "xAxis", "yAxis", "geo", "graph", "polar", "radiusAxis", "angleAxis", "bmap"];
       var BrushTargetManager = (
         /** @class */
-        function() {
+        (function() {
           function BrushTargetManager2(finder, ecModel, opt) {
             var _this = this;
             this._targetInfoList = [];
@@ -78782,7 +78785,7 @@ var require_echarts = __commonJS({
             return true;
           };
           return BrushTargetManager2;
-        }()
+        })()
       );
       function formatMinMax(minMax) {
         minMax[0] > minMax[1] && minMax.reverse();
@@ -78955,7 +78958,7 @@ var require_echarts = __commonJS({
       var DATA_ZOOM_ID_BASE = makeInternalComponentId("toolbox-dataZoom_");
       var DataZoomFeature = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(DataZoomFeature2, _super);
           function DataZoomFeature2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -79061,7 +79064,7 @@ var require_echarts = __commonJS({
             return defaultOption2;
           };
           return DataZoomFeature2;
-        }(ToolboxFeature)
+        })(ToolboxFeature)
       );
       var handlers$1 = {
         zoom: function() {
@@ -79155,7 +79158,7 @@ var require_echarts = __commonJS({
       }
       var TooltipModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TooltipModel2, _super);
           function TooltipModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -79233,7 +79236,7 @@ var require_echarts = __commonJS({
             }
           };
           return TooltipModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       function shouldTooltipConfine(tooltipModel) {
         var confineOption = tooltipModel.get("confine");
@@ -79392,7 +79395,7 @@ var require_echarts = __commonJS({
       }
       var TooltipHTMLContent = (
         /** @class */
-        function() {
+        (function() {
           function TooltipHTMLContent2(api, opt) {
             this._show = false;
             this._styleCoord = [0, 0, 0, 0];
@@ -79567,11 +79570,11 @@ var require_echarts = __commonJS({
             this.el = this._container = null;
           };
           return TooltipHTMLContent2;
-        }()
+        })()
       );
       var TooltipRichContent = (
         /** @class */
-        function() {
+        (function() {
           function TooltipRichContent2(api) {
             this._show = false;
             this._styleCoord = [0, 0, 0, 0];
@@ -79693,7 +79696,7 @@ var require_echarts = __commonJS({
             this._zr.remove(this.el);
           };
           return TooltipRichContent2;
-        }()
+        })()
       );
       function mathMaxWith0(val) {
         return Math.max(0, val);
@@ -79725,7 +79728,7 @@ var require_echarts = __commonJS({
       });
       var TooltipView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TooltipView2, _super);
           function TooltipView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -80256,7 +80259,7 @@ var require_echarts = __commonJS({
           };
           TooltipView2.type = "tooltip";
           return TooltipView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function buildTooltipModel(modelCascade, globalTooltipModel, defaultTooltipOption) {
         var ecModel = globalTooltipModel.ecModel;
@@ -80807,7 +80810,7 @@ var require_echarts = __commonJS({
       }
       var BrushView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BrushView2, _super);
           function BrushView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -80858,11 +80861,11 @@ var require_echarts = __commonJS({
           };
           BrushView2.type = "brush";
           return BrushView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var BrushModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BrushModel2, _super);
           function BrushModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -80919,7 +80922,7 @@ var require_echarts = __commonJS({
             defaultOutOfBrushColor: tokens.color.disabled
           };
           return BrushModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       function generateBrushOption(option, brushOption) {
         return merge({
@@ -80934,7 +80937,7 @@ var require_echarts = __commonJS({
       var ICON_TYPES = ["rect", "polygon", "lineX", "lineY", "keep", "clear"];
       var BrushFeature = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(BrushFeature2, _super);
           function BrushFeature2() {
             return _super !== null && _super.apply(this, arguments) || this;
@@ -81016,7 +81019,7 @@ var require_echarts = __commonJS({
             return defaultOption2;
           };
           return BrushFeature2;
-        }(ToolboxFeature)
+        })(ToolboxFeature)
       );
       function install$D(registers) {
         registers.registerComponentView(BrushView);
@@ -81049,7 +81052,7 @@ var require_echarts = __commonJS({
       }
       var TitleModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TitleModel2, _super);
           function TitleModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -81087,11 +81090,11 @@ var require_echarts = __commonJS({
             }
           };
           return TitleModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var TitleView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TitleView2, _super);
           function TitleView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -81209,7 +81212,7 @@ var require_echarts = __commonJS({
           };
           TitleView2.type = "title";
           return TitleView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function install$E(registers) {
         registers.registerComponentModel(TitleModel);
@@ -81217,7 +81220,7 @@ var require_echarts = __commonJS({
       }
       var TimelineModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TimelineModel2, _super);
           function TimelineModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -81327,11 +81330,11 @@ var require_echarts = __commonJS({
             data: []
           };
           return TimelineModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var SliderTimelineModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SliderTimelineModel2, _super);
           function SliderTimelineModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -81433,12 +81436,12 @@ var require_echarts = __commonJS({
             data: []
           });
           return SliderTimelineModel2;
-        }(TimelineModel)
+        })(TimelineModel)
       );
       mixin(SliderTimelineModel, DataFormatMixin.prototype);
       var TimelineView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TimelineView2, _super);
           function TimelineView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -81447,11 +81450,11 @@ var require_echarts = __commonJS({
           }
           TimelineView2.type = "timeline";
           return TimelineView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var TimelineAxis = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(TimelineAxis2, _super);
           function TimelineAxis2(dim, scale2, coordExtent, axisType) {
             var _this = _super.call(this, dim, scale2, coordExtent) || this;
@@ -81465,13 +81468,13 @@ var require_echarts = __commonJS({
             return this.model.get("orient") === "horizontal";
           };
           return TimelineAxis2;
-        }(Axis)
+        })(Axis)
       );
       var PI$8 = Math.PI;
       var labelDataIndexStore = makeInner();
       var SliderTimelineView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SliderTimelineView2, _super);
           function SliderTimelineView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -81915,12 +81918,13 @@ var require_echarts = __commonJS({
           };
           SliderTimelineView2.type = "timeline.slider";
           return SliderTimelineView2;
-        }(TimelineView)
+        })(TimelineView)
       );
       function createScaleByModel$1(model, axisType) {
         axisType = axisType || model.get("type");
         if (axisType) {
           switch (axisType) {
+            // Buildin scale
             case "category":
               return new OrdinalScale({
                 ordinalMeta: model.getCategories(),
@@ -82141,7 +82145,7 @@ var require_echarts = __commonJS({
       var inner$i = makeInner();
       var MarkerModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkerModel2, _super);
           function MarkerModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -82243,12 +82247,12 @@ var require_echarts = __commonJS({
           MarkerModel2.type = "marker";
           MarkerModel2.dependencies = ["series", "grid", "polar", "geo"];
           return MarkerModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       mixin(MarkerModel, DataFormatMixin.prototype);
       var MarkPointModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkPointModel2, _super);
           function MarkPointModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -82283,7 +82287,7 @@ var require_echarts = __commonJS({
             }
           };
           return MarkPointModel2;
-        }(MarkerModel)
+        })(MarkerModel)
       );
       function hasXOrY(item) {
         return !(isNaN(parseFloat(item.x)) && isNaN(parseFloat(item.y)));
@@ -82410,7 +82414,7 @@ var require_echarts = __commonJS({
       var inner$j = makeInner();
       var MarkerView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkerView2, _super);
           function MarkerView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -82454,7 +82458,7 @@ var require_echarts = __commonJS({
           };
           MarkerView2.type = "marker";
           return MarkerView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function updateZ$2(ecModel, markerGroupMap, type) {
         ecModel.eachSeries(function(seriesModel) {
@@ -82501,7 +82505,7 @@ var require_echarts = __commonJS({
       }
       var MarkPointView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkPointView2, _super);
           function MarkPointView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -82577,7 +82581,7 @@ var require_echarts = __commonJS({
           };
           MarkPointView2.type = "markPoint";
           return MarkPointView2;
-        }(MarkerView)
+        })(MarkerView)
       );
       function createData(coordSys, seriesModel, mpModel) {
         var coordDimsInfos;
@@ -82616,7 +82620,7 @@ var require_echarts = __commonJS({
       }
       var MarkLineModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkLineModel2, _super);
           function MarkLineModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -82657,7 +82661,7 @@ var require_echarts = __commonJS({
             animationEasing: "linear"
           };
           return MarkLineModel2;
-        }(MarkerModel)
+        })(MarkerModel)
       );
       var inner$k = makeInner();
       var markLineTransform = function(seriesModel, coordSys, mlModel, item) {
@@ -82769,7 +82773,7 @@ var require_echarts = __commonJS({
       }
       var MarkLineView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkLineView2, _super);
           function MarkLineView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -82881,7 +82885,7 @@ var require_echarts = __commonJS({
           };
           MarkLineView2.type = "markLine";
           return MarkLineView2;
-        }(MarkerView)
+        })(MarkerView)
       );
       function createList$1(coordSys, seriesModel, mlModel) {
         var coordDimsInfos;
@@ -82935,7 +82939,7 @@ var require_echarts = __commonJS({
       }
       var MarkAreaModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkAreaModel2, _super);
           function MarkAreaModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -82973,7 +82977,7 @@ var require_echarts = __commonJS({
             }
           };
           return MarkAreaModel2;
-        }(MarkerModel)
+        })(MarkerModel)
       );
       var inner$l = makeInner();
       var markAreaTransform = function(seriesModel, coordSys, maModel, item) {
@@ -83082,7 +83086,7 @@ var require_echarts = __commonJS({
       var dimPermutations = [["x0", "y0"], ["x1", "y0"], ["x1", "y1"], ["x0", "y1"]];
       var MarkAreaView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(MarkAreaView2, _super);
           function MarkAreaView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -83211,7 +83215,7 @@ var require_echarts = __commonJS({
           };
           MarkAreaView2.type = "markArea";
           return MarkAreaView2;
-        }(MarkerView)
+        })(MarkerView)
       );
       function createList$2(coordSys, seriesModel, maModel) {
         var areaData;
@@ -83279,7 +83283,7 @@ var require_echarts = __commonJS({
       };
       var LegendModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LegendModel2, _super);
           function LegendModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -83515,14 +83519,14 @@ var require_echarts = __commonJS({
             triggerEvent: false
           };
           return LegendModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var curry$1 = curry;
       var each$c = each;
       var Group$2 = Group;
       var LegendView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(LegendView2, _super);
           function LegendView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -83849,7 +83853,7 @@ var require_echarts = __commonJS({
           };
           LegendView2.type = "legend.plain";
           return LegendView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function getLegendStyle(iconType, legendItemModel, lineVisualStyle, itemVisualStyle, drawType, isSelected, api) {
         function handleCommonProps(style, visualStyle) {
@@ -84027,7 +84031,7 @@ var require_echarts = __commonJS({
       }
       var ScrollableLegendModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ScrollableLegendModel2, _super);
           function ScrollableLegendModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -84066,7 +84070,7 @@ var require_echarts = __commonJS({
             animationDurationUpdate: 800
           });
           return ScrollableLegendModel2;
-        }(LegendModel)
+        })(LegendModel)
       );
       function mergeAndNormalizeLayoutParams$1(legendModel, target, raw) {
         var orient = legendModel.getOrient();
@@ -84082,7 +84086,7 @@ var require_echarts = __commonJS({
       var XY$3 = ["x", "y"];
       var ScrollableLegendView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ScrollableLegendView2, _super);
           function ScrollableLegendView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -84376,7 +84380,7 @@ var require_echarts = __commonJS({
           };
           ScrollableLegendView2.type = "legend.scroll";
           return ScrollableLegendView2;
-        }(LegendView)
+        })(LegendView)
       );
       function installScrollableLegendAction(registers) {
         registers.registerAction("legendScroll", "legendscroll", function(payload, ecModel) {
@@ -84402,7 +84406,7 @@ var require_echarts = __commonJS({
       }
       var InsideZoomModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(InsideZoomModel2, _super);
           function InsideZoomModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -84419,7 +84423,7 @@ var require_echarts = __commonJS({
             preventDefaultMouseMove: true
           });
           return InsideZoomModel2;
-        }(DataZoomModel)
+        })(DataZoomModel)
       );
       var inner$m = makeInner();
       function setViewInfoToCoordSysRecord(api, dataZoomModel, getRange) {
@@ -84584,7 +84588,7 @@ var require_echarts = __commonJS({
       }
       var InsideZoomView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(InsideZoomView2, _super);
           function InsideZoomView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -84614,7 +84618,7 @@ var require_echarts = __commonJS({
           };
           InsideZoomView2.type = "dataZoom.inside";
           return InsideZoomView2;
-        }(DataZoomView)
+        })(DataZoomView)
       );
       var getRangeHandlers = {
         zoom: function(coordSysInfo, coordSysMainType, controller, e2) {
@@ -84728,7 +84732,7 @@ var require_echarts = __commonJS({
       }
       var SliderZoomModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SliderZoomModel2, _super);
           function SliderZoomModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -84811,7 +84815,7 @@ var require_echarts = __commonJS({
             defaultLocationEdgeGap: 15
           });
           return SliderZoomModel2;
-        }(DataZoomModel)
+        })(DataZoomModel)
       );
       var Rect$2 = Rect;
       var DEFAULT_FRAME_BORDER_WIDTH = 1;
@@ -84828,7 +84832,7 @@ var require_echarts = __commonJS({
       };
       var SliderZoomView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(SliderZoomView2, _super);
           function SliderZoomView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -85502,7 +85506,7 @@ var require_echarts = __commonJS({
           };
           SliderZoomView2.type = "dataZoom.slider";
           return SliderZoomView2;
-        }(DataZoomView)
+        })(DataZoomView)
       );
       function getOtherDim(thisDim) {
         var map2 = {
@@ -85576,7 +85580,7 @@ var require_echarts = __commonJS({
       var linearMap$1 = linearMap;
       var VisualMapModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(VisualMapModel2, _super);
           function VisualMapModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -85828,12 +85832,12 @@ var require_echarts = __commonJS({
             }
           };
           return VisualMapModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var DEFAULT_BAR_BOUND = [20, 140];
       var ContinuousModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ContinuousModel2, _super);
           function ContinuousModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -85982,7 +85986,7 @@ var require_echarts = __commonJS({
             // }
           });
           return ContinuousModel2;
-        }(VisualMapModel)
+        })(VisualMapModel)
       );
       function getColorStopValues(visualMapModel, valueState, dataExtent) {
         if (dataExtent[0] === dataExtent[1]) {
@@ -86001,7 +86005,7 @@ var require_echarts = __commonJS({
       }
       var VisualMapView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(VisualMapView2, _super);
           function VisualMapView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -86085,7 +86089,7 @@ var require_echarts = __commonJS({
           };
           VisualMapView2.type = "visualMap";
           return VisualMapView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       var paramsSet = [["left", "right", "width"], ["top", "bottom", "height"]];
       function getItemAlign(visualMapModel, api, itemSize) {
@@ -86128,7 +86132,7 @@ var require_echarts = __commonJS({
       var HOVER_LINK_OUT = 6;
       var ContinuousView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ContinuousView2, _super);
           function ContinuousView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -86665,7 +86669,7 @@ var require_echarts = __commonJS({
           };
           ContinuousView2.type = "visualMap.continuous";
           return ContinuousView2;
-        }(VisualMapView)
+        })(VisualMapView)
       );
       function createPolygon(points2, cursor, onDrift, onDragEnd) {
         return new Polygon({
@@ -86822,7 +86826,7 @@ var require_echarts = __commonJS({
       }
       var PiecewiseModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PiecewiseModel2, _super);
           function PiecewiseModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -87029,7 +87033,7 @@ var require_echarts = __commonJS({
             // Enable hover highlight.
           });
           return PiecewiseModel2;
-        }(VisualMapModel)
+        })(VisualMapModel)
       );
       var resetMethods = {
         splitNumber: function(outPieceList) {
@@ -87145,7 +87149,7 @@ var require_echarts = __commonJS({
       }
       var PiecewiseVisualMapView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(PiecewiseVisualMapView2, _super);
           function PiecewiseVisualMapView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -87300,7 +87304,7 @@ var require_echarts = __commonJS({
           };
           PiecewiseVisualMapView2.type = "visualMap.piecewise";
           return PiecewiseVisualMapView2;
-        }(VisualMapView)
+        })(VisualMapView)
       );
       function install$Q(registers) {
         registers.registerComponentModel(PiecewiseModel);
@@ -87313,7 +87317,7 @@ var require_echarts = __commonJS({
       }
       var ThumbnailBridgeImpl = (
         /** @class */
-        function() {
+        (function() {
           function ThumbnailBridgeImpl2(thumbnailModel) {
             this._thumbnailModel = thumbnailModel;
           }
@@ -87346,11 +87350,11 @@ var require_echarts = __commonJS({
             });
           };
           return ThumbnailBridgeImpl2;
-        }()
+        })()
       );
       var ThumbnailModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ThumbnailModel2, _super);
           function ThumbnailModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -87428,11 +87432,11 @@ var require_echarts = __commonJS({
             z: 10
           };
           return ThumbnailModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var ThumbnailView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(ThumbnailView2, _super);
           function ThumbnailView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -87634,7 +87638,7 @@ var require_echarts = __commonJS({
           };
           ThumbnailView2.type = "thumbnail";
           return ThumbnailView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function makeRoamPayload(baseMapProvider, params) {
         var type = baseMapProvider.mainType === "series" ? baseMapProvider.subType + "Roam" : baseMapProvider.mainType + "Roam";
@@ -87876,7 +87880,7 @@ var require_echarts = __commonJS({
       };
       var RegExpEvaluator = (
         /** @class */
-        function() {
+        (function() {
           function RegExpEvaluator2(rVal) {
             var condValue = this._condVal = isString(rVal) ? new RegExp(rVal) : isRegExp(rVal) ? rVal : null;
             if (condValue == null) {
@@ -87892,22 +87896,22 @@ var require_echarts = __commonJS({
             return isString(type) ? this._condVal.test(lVal) : isNumber(type) ? this._condVal.test(lVal + "") : false;
           };
           return RegExpEvaluator2;
-        }()
+        })()
       );
       var ConstConditionInternal = (
         /** @class */
-        function() {
+        (function() {
           function ConstConditionInternal2() {
           }
           ConstConditionInternal2.prototype.evaluate = function() {
             return this.value;
           };
           return ConstConditionInternal2;
-        }()
+        })()
       );
       var AndConditionInternal = (
         /** @class */
-        function() {
+        (function() {
           function AndConditionInternal2() {
           }
           AndConditionInternal2.prototype.evaluate = function() {
@@ -87920,11 +87924,11 @@ var require_echarts = __commonJS({
             return true;
           };
           return AndConditionInternal2;
-        }()
+        })()
       );
       var OrConditionInternal = (
         /** @class */
-        function() {
+        (function() {
           function OrConditionInternal2() {
           }
           OrConditionInternal2.prototype.evaluate = function() {
@@ -87937,22 +87941,22 @@ var require_echarts = __commonJS({
             return false;
           };
           return OrConditionInternal2;
-        }()
+        })()
       );
       var NotConditionInternal = (
         /** @class */
-        function() {
+        (function() {
           function NotConditionInternal2() {
           }
           NotConditionInternal2.prototype.evaluate = function() {
             return !this.child.evaluate();
           };
           return NotConditionInternal2;
-        }()
+        })()
       );
       var RelationalConditionInternal = (
         /** @class */
-        function() {
+        (function() {
           function RelationalConditionInternal2() {
           }
           RelationalConditionInternal2.prototype.evaluate = function() {
@@ -87968,7 +87972,7 @@ var require_echarts = __commonJS({
             return true;
           };
           return RelationalConditionInternal2;
-        }()
+        })()
       );
       function parseOption(exprOption, getters) {
         if (exprOption === true || exprOption === false) {
@@ -88071,7 +88075,7 @@ var require_echarts = __commonJS({
       }
       var ConditionalExpressionParsed = (
         /** @class */
-        function() {
+        (function() {
           function ConditionalExpressionParsed2(exprOption, getters) {
             this._cond = parseOption(exprOption, getters);
           }
@@ -88079,7 +88083,7 @@ var require_echarts = __commonJS({
             return this._cond.evaluate();
           };
           return ConditionalExpressionParsed2;
-        }()
+        })()
       );
       function parseConditionalExpression(exprOption, getters) {
         return new ConditionalExpressionParsed(exprOption, getters);
@@ -88237,7 +88241,7 @@ var require_echarts = __commonJS({
       }
       var DatasetModel = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(DatasetModel2, _super);
           function DatasetModel2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -88264,11 +88268,11 @@ var require_echarts = __commonJS({
             seriesLayoutBy: SERIES_LAYOUT_BY_COLUMN
           };
           return DatasetModel2;
-        }(ComponentModel)
+        })(ComponentModel)
       );
       var DatasetView = (
         /** @class */
-        function(_super) {
+        (function(_super) {
           __extends(DatasetView2, _super);
           function DatasetView2() {
             var _this = _super !== null && _super.apply(this, arguments) || this;
@@ -88277,7 +88281,7 @@ var require_echarts = __commonJS({
           }
           DatasetView2.type = "dataset";
           return DatasetView2;
-        }(ComponentView)
+        })(ComponentView)
       );
       function install$V(registers) {
         registers.registerComponentModel(DatasetModel);
@@ -90001,7 +90005,7 @@ var require_echarts = __commonJS({
       }
       var ScaleBreakContextImpl = (
         /** @class */
-        function() {
+        (function() {
           function ScaleBreakContextImpl2() {
             this.breaks = [];
             this._elapsedExtent = [Infinity, -Infinity];
@@ -90096,7 +90100,7 @@ var require_echarts = __commonJS({
             return unelapsedVal;
           };
           return ScaleBreakContextImpl2;
-        }()
+        })()
       );
       function createScaleBreakContext() {
         return new ScaleBreakContextImpl();
@@ -90984,15 +90988,15 @@ var require_echarts = __commonJS({
       exports3.zrUtil = util;
       exports3.zrender = zrender;
       Object.defineProperty(exports3, "__esModule", { value: true });
-    });
+    }));
   }
 });
 
-// mcl_sdk/browser/dist/render/RendererAdapter.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/RendererAdapter.js
 var require_RendererAdapter = __commonJS({
-  "mcl_sdk/browser/dist/render/RendererAdapter.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/RendererAdapter.js"(exports2) {
     "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? function(o, m2, k, k2) {
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m2, k, k2) {
       if (k2 === void 0) k2 = k;
       var desc = Object.getOwnPropertyDescriptor(m2, k);
       if (!desc || ("get" in desc ? !m2.__esModule : desc.writable || desc.configurable)) {
@@ -91001,16 +91005,16 @@ var require_RendererAdapter = __commonJS({
         } };
       }
       Object.defineProperty(o, k2, desc);
-    } : function(o, m2, k, k2) {
+    }) : (function(o, m2, k, k2) {
       if (k2 === void 0) k2 = k;
       o[k2] = m2[k];
-    });
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? function(o, v2) {
+    }));
+    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v2) {
       Object.defineProperty(o, "default", { enumerable: true, value: v2 });
-    } : function(o, v2) {
+    }) : function(o, v2) {
       o["default"] = v2;
     });
-    var __importStar = exports2 && exports2.__importStar || /* @__PURE__ */ function() {
+    var __importStar = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
       var ownKeys = function(o) {
         ownKeys = Object.getOwnPropertyNames || function(o2) {
           var ar = [];
@@ -91028,7 +91032,7 @@ var require_RendererAdapter = __commonJS({
         __setModuleDefault(result, mod);
         return result;
       };
-    }();
+    })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DOMRendererAdapter = void 0;
     var ChartRuntime_1 = require_ChartRuntime();
@@ -91766,9 +91770,9 @@ var require_RendererAdapter = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/style.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/style.js
 var require_style = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/style.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/style.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.StyleSheet = void 0;
@@ -92439,9 +92443,9 @@ var require_style = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/text.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/text.js
 var require_text = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/text.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/text.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ApproximateTextMeasurer = void 0;
@@ -92648,9 +92652,9 @@ var require_text = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/layout.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/layout.js
 var require_layout = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/layout.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/layout.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.MAX_DEPTH = void 0;
@@ -93455,9 +93459,9 @@ var require_layout = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/paint.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/paint.js
 var require_paint = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/paint.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/paint.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.paintLayout = paintLayout;
@@ -93582,9 +93586,9 @@ var require_paint = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/hitTest.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/hitTest.js
 var require_hitTest = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/hitTest.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/hitTest.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.hitTestLayout = hitTestLayout;
@@ -93674,9 +93678,9 @@ var require_hitTest = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/eventDispatch.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/eventDispatch.js
 var require_eventDispatch = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/eventDispatch.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/eventDispatch.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.findEventHandlers = findEventHandlers;
@@ -93730,9 +93734,9 @@ var require_eventDispatch = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/surfaces.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/surfaces.js
 var require_surfaces = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/surfaces.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/surfaces.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DomCanvasSurface = exports2.RecordingSurface = void 0;
@@ -93777,6 +93781,7 @@ var require_surfaces = __commonJS({
       }
       strokeRect(rect, color, lineWidth, radius, alpha) {
         this.ops.push({ kind: "strokeRect", rect, color, radius, alpha, font: void 0 });
+        void lineWidth;
       }
       fillText(text, x2, y2, font, color, alpha) {
         this.ops.push({ kind: "fillText", text, x: x2, y: y2, font, color, alpha });
@@ -93890,9 +93895,9 @@ var require_surfaces = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/capabilityMatrix.generated.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/capabilityMatrix.generated.js
 var require_capabilityMatrix_generated = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/capabilityMatrix.generated.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/capabilityMatrix.generated.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.RENDERER_CAPABILITY_MATRIX = exports2.RENDERER_COMPONENTS = exports2.RENDERER_PRIMITIVES = exports2.RENDERER_CAPABILITY_VERSION = void 0;
@@ -94442,9 +94447,9 @@ var require_capabilityMatrix_generated = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/canvasAdapter.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/canvasAdapter.js
 var require_canvasAdapter = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/canvasAdapter.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/canvasAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.CanvasRendererAdapter = void 0;
@@ -94555,6 +94560,7 @@ var require_canvasAdapter = __commonJS({
         this.metrics.lastFrameAt = Date.now();
       }
       update(virtualTree, patches) {
+        void patches;
         if (this.domFallback) {
           this.domFallback.update(virtualTree);
           return;
@@ -95042,9 +95048,9 @@ var require_canvasAdapter = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/nativeAdapter.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/nativeAdapter.js
 var require_nativeAdapter = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/nativeAdapter.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/nativeAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.NativeRendererAdapter = void 0;
@@ -95108,6 +95114,7 @@ var require_nativeAdapter = __commonJS({
         this.metrics.mountMs = Date.now() - started;
       }
       update(virtualTree, patches) {
+        void patches;
         if (virtualTree === this.lastTree && this.rootBox)
           return;
         this.lastTree = virtualTree;
@@ -95390,9 +95397,9 @@ var require_nativeAdapter = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/factory.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/factory.js
 var require_factory = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/factory.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/factory.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.createRendererAdapter = createRendererAdapter;
@@ -95422,9 +95429,9 @@ var require_factory = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/StyleRuntime.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/StyleRuntime.js
 var require_StyleRuntime = __commonJS({
-  "mcl_sdk/browser/dist/render/StyleRuntime.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/StyleRuntime.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.StyleRuntime = void 0;
@@ -95520,9 +95527,9 @@ var require_StyleRuntime = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/render/IframeRenderHost.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/IframeRenderHost.js
 var require_IframeRenderHost = __commonJS({
-  "mcl_sdk/browser/dist/render/IframeRenderHost.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/IframeRenderHost.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.IframeRenderHost = void 0;
@@ -95738,9 +95745,9 @@ img, video, svg, canvas {
   }
 });
 
-// mcl_sdk/browser/dist/render/FallbackRenderManager.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/FallbackRenderManager.js
 var require_FallbackRenderManager = __commonJS({
-  "mcl_sdk/browser/dist/render/FallbackRenderManager.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/FallbackRenderManager.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FallbackRenderManager = void 0;
@@ -95791,9 +95798,9 @@ var require_FallbackRenderManager = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/facade/BrowserContractLoader.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/facade/BrowserContractLoader.js
 var require_BrowserContractLoader = __commonJS({
-  "mcl_sdk/browser/dist/facade/BrowserContractLoader.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/facade/BrowserContractLoader.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.BrowserContractLoader = void 0;
@@ -95817,9 +95824,9 @@ var require_BrowserContractLoader = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/facade/MCLCompileFacade.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/facade/MCLCompileFacade.js
 var require_MCLCompileFacade = __commonJS({
-  "mcl_sdk/browser/dist/facade/MCLCompileFacade.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/facade/MCLCompileFacade.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.MCLCompileFacade = void 0;
@@ -95844,9 +95851,9 @@ var require_MCLCompileFacade = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/local/FlowInterpreter.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/local/FlowInterpreter.js
 var require_FlowInterpreter = __commonJS({
-  "mcl_sdk/browser/dist/runtime/local/FlowInterpreter.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/local/FlowInterpreter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SET_METHODS = exports2.DICT_METHODS = exports2.STRING_METHODS = exports2.LIST_METHODS = exports2.FlowInterpreter = exports2.PendingMcsCall = exports2.LocalSelf = exports2.LocalComponentHandle = exports2.LocalBudgetError = exports2.LocalFallbackError = exports2.PyExceptionClass = exports2.PyException = exports2.LOCAL_MAX_DEPTH = exports2.LOCAL_MAX_MS = exports2.LOCAL_MAX_STEPS = exports2.LOCAL_IR_VERSION = void 0;
@@ -97913,9 +97920,9 @@ var require_FlowInterpreter = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/runtime/local/LocalInvoker.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/local/LocalInvoker.js
 var require_LocalInvoker = __commonJS({
-  "mcl_sdk/browser/dist/runtime/local/LocalInvoker.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/runtime/local/LocalInvoker.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.LocalInvoker = void 0;
@@ -98222,7 +98229,11 @@ var require_LocalInvoker = __commonJS({
       }
       hasLocalMethod(name) {
         const record = this.methods[name];
-        return Boolean(record && record.ir && (record.purity === "view" || record.purity === "navigate"));
+        if (!record || !record.ir)
+          return false;
+        if (record.purity !== "view" && record.purity !== "navigate")
+          return false;
+        return this.firstUnwritableWrite(record) === null;
       }
       tryInvoke(action, state, route, memo) {
         if (!this.isActive())
@@ -98236,6 +98247,10 @@ var require_LocalInvoker = __commonJS({
         const bridgeable = record?.purity === "bridge" && memo !== void 0;
         if (!record || !record.ir || record.purity !== "view" && record.purity !== "navigate" && !bridgeable) {
           return { eligible: false, reason: "LOCAL_NOT_LOCAL" };
+        }
+        const blockedRoot = this.firstUnwritableWrite(record);
+        if (blockedRoot) {
+          return { eligible: false, reason: `LOCAL_WRITE_NOT_ALLOWED:${blockedRoot}` };
         }
         const startedAt = nowMs();
         let mcsCursor = 0;
@@ -98361,11 +98376,26 @@ var require_LocalInvoker = __commonJS({
       rejected(reason, message, startedAt) {
         return { eligible: true, ok: false, reason, message, durationMs: nowMs() - startedAt };
       }
-      canWrite(root, declaredWrites) {
+      /**
+       * A local run must be able to finish with a patch the browser is allowed to
+       * own.  Ownership is per root and conservative: one root that only the cloud
+       * side may write poisons the whole patch, so the method is not local at all.
+       * Checking it here (before any bridge call) is what keeps a click to a single
+       * request instead of "bridge call, rejected patch, cloud re-run".
+       */
+      firstUnwritableWrite(record) {
+        for (const root of record.writes ?? []) {
+          if (!this.isWritableRoot(root))
+            return root;
+        }
+        return null;
+      }
+      isWritableRoot(root) {
         const owner = this.ownership[root];
-        if (owner !== "client" && owner !== "shared")
-          return false;
-        return declaredWrites.has(root);
+        return owner === "client" || owner === "shared";
+      }
+      canWrite(root, declaredWrites) {
+        return this.isWritableRoot(root) && declaredWrites.has(root);
       }
       bindTopLevelArguments(record, args, kwargs) {
         const inputNames = Object.keys(record.inputs ?? {});
@@ -98418,25 +98448,25 @@ var require_LocalInvoker = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/types.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/types.js
 var require_types = __commonJS({
-  "mcl_sdk/browser/dist/types.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/types.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/types.js
 var require_types2 = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/types.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// mcl_sdk/browser/dist/render/adapter/nativeSurface.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/nativeSurface.js
 var require_nativeSurface = __commonJS({
-  "mcl_sdk/browser/dist/render/adapter/nativeSurface.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/render/adapter/nativeSurface.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.RecordingNativeSurface = void 0;
@@ -98509,9 +98539,9 @@ var require_nativeSurface = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/devtools/DebugPanel.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/devtools/DebugPanel.js
 var require_DebugPanel = __commonJS({
-  "mcl_sdk/browser/dist/devtools/DebugPanel.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/devtools/DebugPanel.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DebugPanel = void 0;
@@ -98600,9 +98630,9 @@ var require_DebugPanel = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/devtools/DiffViewer.js
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/devtools/DiffViewer.js
 var require_DiffViewer = __commonJS({
-  "mcl_sdk/browser/dist/devtools/DiffViewer.js"(exports2) {
+  "../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/devtools/DiffViewer.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DiffViewer = void 0;
@@ -98668,8 +98698,8 @@ var require_DiffViewer = __commonJS({
   }
 });
 
-// mcl_sdk/browser/dist/index.js
-var __createBinding = exports && exports.__createBinding || (Object.create ? function(o, m2, k, k2) {
+// ../Users/Admin/Documents/AI Project/Portalis/mesocosm/mcl_sdk/browser/dist/index.js
+var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m2, k, k2) {
   if (k2 === void 0) k2 = k;
   var desc = Object.getOwnPropertyDescriptor(m2, k);
   if (!desc || ("get" in desc ? !m2.__esModule : desc.writable || desc.configurable)) {
@@ -98678,10 +98708,10 @@ var __createBinding = exports && exports.__createBinding || (Object.create ? fun
     } };
   }
   Object.defineProperty(o, k2, desc);
-} : function(o, m2, k, k2) {
+}) : (function(o, m2, k, k2) {
   if (k2 === void 0) k2 = k;
   o[k2] = m2[k];
-});
+}));
 var __exportStar = exports && exports.__exportStar || function(m2, exports2) {
   for (var p in m2) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports2, p)) __createBinding(exports2, m2, p);
 };

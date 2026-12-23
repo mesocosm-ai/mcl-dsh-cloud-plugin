@@ -15,7 +15,7 @@
 export const DEFAULTS = Object.freeze({
   apiBase: 'https://api.mesocosm.im/api/cloud/v1',
   webOrigin: 'https://www.mesocosm.im',
-  clientVersion: 'dsh-cloud-plugin/0.13.1',
+  clientVersion: 'dsh-cloud-plugin/0.13.2',
   timeoutMs: 30_000,
   allowInsecureHttp: false,
   // Plugin-level DSH Agent worker (one connection per plugin instance).
