@@ -24,7 +24,23 @@
 
 ## 安装
 
-### 方式一：npm（推荐）
+### 方式一：在 DSH 插件页安装（推荐）
+
+不用终端，最省事：
+
+1. 打开 DSH 侧栏的 **插件（Plugins）**，点 **添加插件（Add plugin）**。
+2. 粘贴插件下载地址：
+
+```text
+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
+```
+
+3. 确认安装；完成后如果还没启用，点 **立即启用**（或在已安装插件里打开它）。
+4. 刷新或重启 DSH。
+
+这里填的是压缩包下载地址，不是 npm 包名。包内容和 npm 版本完全一致。
+
+### 方式二：npm
 
 ```sh
 dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin
@@ -33,7 +49,7 @@ dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin
 `desktop` 换成你实际使用的 profile（例如 `web`）。装完重启 DSH；后续升级只需
 重新执行同一条命令并带上新版本号，或使用 DSH 的插件更新入口。
 
-### 方式二：Discover 插件库（实验）
+### 方式三：Discover 插件库（实验）
 
 1. DSH → **插件（Plugins）** → **实验插件** → 打开 **自定义插件索引（Custom plugin indexes）**。
 2. 切到 **Discover** → **添加索引源**，填：
@@ -44,7 +60,7 @@ https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json
 
 3. 在「云端 Space」卡片上点 **安装**，确认来源后完成。
 
-### 方式三：GitHub commit
+### 方式四：GitHub commit
 
 ```sh
 dsh plugin --profile desktop add \
@@ -53,15 +69,6 @@ dsh plugin --profile desktop add \
 
 commit 从 [Releases](https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases)
 对应 tag 上取 40 位 SHA；这种装法不走 npm registry。
-
-### 方式四：压缩包兜底
-
-```sh
-dsh plugin --profile desktop add \
-  https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
-```
-
-npm 或 GitHub 网络不通时用这个；包内容和 npm 版本完全一致。
 
 ### 装完三步
 
@@ -182,17 +189,22 @@ cloud page can run on this DSH. Credentials stay in the Host.
 
 Package: `@mcl-space/dsh-cloud-plugin`.
 
+Recommended: open **Plugins → Add plugin** in DSH and paste the release
+tarball URL:
+
+```text
+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
+```
+
+Or install from the registry or a pinned commit:
+
 ```sh
-# npm (recommended)
+# npm
 dsh plugin --profile desktop add @mcl-space/dsh-cloud-plugin
 
 # GitHub, pinned to a 40-hex commit
 dsh plugin --profile desktop add \
   "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex-commit>"
-
-# release tarball
-dsh plugin --profile desktop add \
-  https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
 ```
 
 After installing, enable the bundle, open **Cloud Space** in the right sidebar,
