@@ -1,5 +1,9 @@
 # Verification record
 
+> Historical record of the 0.5.0 line. Current release gates, clean-profile
+> installs and channel checks live in
+> [release-verification.md](release-verification.md).
+
 Date: 2026-12-19. Node `v22.23.3`. Running DSH: `0.3.0-rc.2` (desktop profile).
 Cloud: local Cloud API at `http://127.0.0.1:8010/api/cloud/v1`, local website at
 `http://127.0.0.1:3012`, SQLite database `/tmp/mesocosm-cloud-test.db`.
@@ -68,13 +72,13 @@ driven through the real DOM.
 
 ## Desktop profile install
 
-- `@mcl/dsh-cloud-plugin` `0.5.0` installed from the tarball into the `desktop`
+- `@mcl-space/dsh-cloud-plugin` `0.5.0` installed from the tarball into the `desktop`
   profile.
 - `@local/dsh-cloud-space-dev-config` (configuration-only bundle) installed
   after it, pointing `apiBase` at the local Cloud API and `webOrigin` at the
   local website. Remove that bundle to fall back to the production defaults.
 - The live client registration is present: the right-sidebar slot
-  `sidebar.right.pane.tab` lists `@mcl/dsh-cloud-plugin/space`, active.
+  `sidebar.right.pane.tab` lists `@mcl-space/dsh-cloud-plugin/space`, active.
 - The running desktop Host was not restarted; host-side route verification
   after the last reinstall, and the tarball's `Config` schema projection,
   require a DSH restart.

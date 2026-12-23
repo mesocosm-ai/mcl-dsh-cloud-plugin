@@ -7,7 +7,7 @@
 # Defaults are listed for discoverability; all fields are optional.
 - insert:
     - id: mcl-cloud
-      name: '@mcl/dsh-cloud-plugin'
+      name: '@mcl-space/dsh-cloud-plugin'
       config:
         # Account + Cloud Space API root. Must be http(s); plain http is only
         # accepted for loopback (or with allowInsecureHttp: true).
@@ -17,7 +17,7 @@
         # DSH web listener.
         webOrigin: 'https://www.mesocosm.im'
         # Sent as X-Mesocosm-Client-Version.
-        clientVersion: 'dsh-cloud-plugin/0.12.2'
+        clientVersion: 'dsh-cloud-plugin/0.13.0'
         # Per-attempt upstream timeout in milliseconds (1000..300000).
         timeoutMs: 30000
         # Allow a non-loopback plain-http apiBase (tests / trusted LAN only).

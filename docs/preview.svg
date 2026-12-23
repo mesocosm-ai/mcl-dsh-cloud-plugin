@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="cloud-space-preview-title cloud-space-preview-desc">
+  <title id="cloud-space-preview-title">Cloud Space in the DSH right sidebar</title>
+  <desc id="cloud-space-preview-desc">A rendered MCL page with an Agent edit badge, a sidebar Space list, a cloud badge and three tool chips.</desc>
+  <rect x="0" y="0" width="640" height="300" rx="18" fill="#f6f8fb"/>
+  <rect x="1" y="1" width="638" height="298" rx="17" fill="none" stroke="#e8edf5"/>
+
+  <rect x="36" y="32" width="64" height="64" rx="18" fill="#e9efff"/>
+  <g fill="#3b6cf6">
+    <circle cx="58" cy="64" r="9"/>
+    <circle cx="70" cy="59" r="12"/>
+    <circle cx="82" cy="64" r="8"/>
+    <rect x="58" y="64" width="26" height="9" rx="4.5"/>
+  </g>
+
+  <rect x="124" y="46" width="44" height="36" rx="12" fill="#eef3fb" stroke="#e3eaf5"/>
+  <rect x="140" y="54" width="14" height="20" rx="3" fill="none" stroke="#7c8aa5" stroke-width="1.5"/>
+  <path d="M143 60h8M143 65h6M143 70h8" stroke="#b3bfd3" stroke-width="1.5" stroke-linecap="round"/>
+
+  <rect x="176" y="46" width="44" height="36" rx="12" fill="#eef3fb" stroke="#e3eaf5"/>
+  <g fill="#3b6cf6">
+    <circle cx="190" cy="64" r="5"/>
+    <circle cx="197" cy="61" r="6.5"/>
+    <circle cx="204" cy="64" r="4.5"/>
+    <rect x="190" y="64" width="14" height="5" rx="2.5"/>
+  </g>
+
+  <rect x="228" y="46" width="44" height="36" rx="12" fill="#eef3fb" stroke="#e3eaf5"/>
+  <rect x="240" y="55" width="22" height="18" rx="4" fill="none" stroke="#7c8aa5" stroke-width="1.5"/>
+  <path d="M245 61l4 4-4 4" fill="none" stroke="#3b6cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M252 69h5" stroke="#3b6cf6" stroke-width="2" stroke-linecap="round"/>
+
+  <rect x="40" y="120" width="404" height="148" rx="14" fill="#ffffff" stroke="#dce3ee"/>
+  <rect x="48" y="128" width="388" height="24" rx="10" fill="#f0f4fa"/>
+  <circle cx="62" cy="140" r="3.5" fill="#c6d0e0"/>
+  <circle cx="74" cy="140" r="3.5" fill="#c6d0e0"/>
+  <circle cx="86" cy="140" r="3.5" fill="#c6d0e0"/>
+  <rect x="100" y="134" width="84" height="12" rx="6" fill="#e2e9f4"/>
+
+  <rect x="58" y="168" width="110" height="11" rx="5" fill="#dbe3f0"/>
+  <rect x="58" y="188" width="92" height="8" rx="4" fill="#eaeff7"/>
+  <rect x="58" y="202" width="100" height="8" rx="4" fill="#eaeff7"/>
+  <rect x="58" y="216" width="74" height="8" rx="4" fill="#eaeff7"/>
+  <rect x="58" y="240" width="64" height="8" rx="4" fill="#eaeff7"/>
+
+  <rect x="186" y="166" width="240" height="66" rx="10" fill="#f8fafe" stroke="#e1e8f3"/>
+  <rect x="202" y="182" width="120" height="10" rx="5" fill="#cfd9ea"/>
+  <rect x="202" y="200" width="176" height="8" rx="4" fill="#e5ebf4"/>
+  <rect x="202" y="214" width="140" height="8" rx="4" fill="#e5ebf4"/>
+  <rect x="382" y="198" width="2" height="16" rx="1" fill="#3b6cf6"/>
+
+  <rect x="186" y="246" width="112" height="12" rx="6" fill="#e5ebf4"/>
+  <rect x="310" y="246" width="116" height="12" rx="6" fill="#e5ebf4"/>
+
+  <circle cx="414" cy="178" r="13" fill="#3b6cf6"/>
+  <path d="M414 168l2.6 7.4 7.4 2.6-7.4 2.6L414 188l-2.6-7.4L404 178l7.4-2.6z" fill="#ffffff"/>
+
+  <rect x="460" y="120" width="140" height="148" rx="14" fill="#ffffff" stroke="#dce3ee"/>
+  <rect x="476" y="136" width="72" height="9" rx="4" fill="#dbe3f0"/>
+  <rect x="476" y="156" width="108" height="20" rx="10" fill="#e9efff"/>
+  <circle cx="488" cy="166" r="4" fill="#3b6cf6"/>
+  <rect x="498" y="162" width="66" height="8" rx="4" fill="#c9d6ec"/>
+  <rect x="476" y="186" width="108" height="20" rx="10" fill="#f6f8fc"/>
+  <circle cx="488" cy="196" r="4" fill="#c9d1e0"/>
+  <rect x="498" y="192" width="60" height="8" rx="4" fill="#e8edf6"/>
+  <rect x="476" y="212" width="108" height="20" rx="10" fill="#f6f8fc"/>
+  <circle cx="488" cy="222" r="4" fill="#c9d1e0"/>
+  <rect x="498" y="218" width="60" height="8" rx="4" fill="#e8edf6"/>
+  <rect x="476" y="238" width="108" height="20" rx="10" fill="#f6f8fc"/>
+  <circle cx="488" cy="248" r="4" fill="#c9d1e0"/>
+  <rect x="498" y="244" width="60" height="8" rx="4" fill="#e8edf6"/>
+</svg>

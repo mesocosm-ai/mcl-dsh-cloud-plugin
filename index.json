@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Mesocosm DSH plugins",
+    "zh": "Mesocosm DSH 插件"
+  },
+  "description": {
+    "en": "DeepSeek Harness bundles published by Mesocosm: hosted cloud Spaces, their MCL pages, and the Agent tools that edit them.",
+    "zh": "Mesocosm 发布的 DeepSeek Harness 组合包：云端 Space、托管的 MCL 页面，以及编辑它们的 Agent 工具。"
+  },
+  "metadata": {
+    "categories": {
+      "cloud": {
+        "title": {
+          "en": "Cloud workspace",
+          "zh": "云端工作区"
+        }
+      }
+    },
+    "labels": {
+      "official": {
+        "title": {
+          "en": "Official",
+          "zh": "官方"
+        }
+      },
+      "hosted": {
+        "title": {
+          "en": "Hosted service",
+          "zh": "托管服务"
+        }
+      },
+      "agent-tools": {
+        "title": {
+          "en": "Agent tools",
+          "zh": "Agent 工具"
+        }
+      },
+      "sidebar": {
+        "title": {
+          "en": "Right sidebar",
+          "zh": "右侧栏"
+        }
+      }
+    },
+    "sortKeys": {
+      "github_stars": {
+        "title": {
+          "en": "GitHub stars",
+          "zh": "GitHub 星标"
+        },
+        "order": "desc"
+      },
+      "npm_weekly_downloads": {
+        "title": {
+          "en": "npm weekly downloads",
+          "zh": "npm 周下载"
+        },
+        "order": "desc"
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "@mcl-space/dsh-cloud-plugin",
+      "title": {
+        "en": "Cloud Space",
+        "zh": "云端 Space"
+      },
+      "description": {
+        "en": "Render hosted Mesocosm Spaces in the right sidebar and let Agent edit them: six `cloud_space_*` tools, `/` SPACE.md references and the cloud Space authoring skill.",
+        "zh": "在右侧栏渲染托管的 Mesocosm Space，并让 Agent 直接修改：六个 `cloud_space_*` 工具、`/` 引用 SPACE.md、云端 Space 编写 skill。"
+      },
+      "icon": "icons/cloud-space.svg",
+      "author": "Mesocosm",
+      "homepage": "https://www.mesocosm.im/integrations/dsh",
+      "repository": {
+        "url": "https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin"
+      },
+      "metadata": {
+        "category": "cloud",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "mcl",
+          "cloud-space",
+          "mesocosm"
+        ],
+        "labels": [
+          "official",
+          "hosted",
+          "agent-tools",
+          "sidebar"
+        ],
+        "sortKeys": {
+          "github_stars": 0,
+          "npm_weekly_downloads": null
+        }
+      },
+      "versions": [
+        {
+          "version": "0.13.0",
+          "publishTimestamp": 1798000693,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin",
+            "commit": "3f81b23d15e63ffff713a9fbe7a4973ecbc6db43"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+          }
+        }
+      ]
+    }
+  ]
+}

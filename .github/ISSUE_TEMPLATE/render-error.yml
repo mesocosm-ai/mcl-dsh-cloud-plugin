@@ -1,0 +1,49 @@
+name: Page render error
+description: A cloud Space page fails to render, or a page action fails.
+labels:
+  - render
+body:
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version and plugin version
+      placeholder: DSH 0.3.0-rc.4, plugin 0.13.0
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Space route
+      description: The route shown in the panel, such as `/sub_pages/plan`.
+      placeholder: /
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the page should show
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What it shows instead
+      description: Include the banner text and any diagnostic code the panel prints.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console or Host log excerpt
+      description: Redact tokens, cookies and account identifiers.
+      render: text
+  - type: checkboxes
+    id: reproducibility
+    attributes:
+      label: Reproducibility
+      options:
+        - label: It reproduces after reopening the panel.
+          required: false
+        - label: It reproduces in a new session.
+          required: false
