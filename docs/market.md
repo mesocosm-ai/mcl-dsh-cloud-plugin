@@ -43,18 +43,19 @@ relative reference resolved against the index URL.
 - `metadata.github_stars` is the real repository value (`0`); a real zero is a
   value, not missing data. `npm_weekly_downloads` is `null` until the package is
   on npm, which the format defines as unavailable.
-- Versions are Git-only for now:
-  `0.12.0 → b5dc0b4b1b87a0a3f34cfee2b0caa66d4a9c11e6` and
-  `0.11.0 → 1df40b088d549c5ac85fbe642268184193a44159`, both 40-hex commits on
-  the public repository. `publishTimestamp` is the tag commit time
-  (1797953569 / 1797930276), not the script run time.
-- `engines.dsh` matches the tagged package: `>=0.2.1-rc.5 <0.4.0-0`.
-- **0.11.1 is not listed.** It was an interim tarball build with no public tag
-  or commit; its blank-Space fix is already inside the 0.12.0 commit
-  `b5dc0b4`. Listing it as Git would require inventing a commit, which the
-  format check rejects on principle even when it is syntactically valid.
-- 0.13.0 is intentionally absent until the release workflow appends it. The
-  repository checkout may be ahead of the published index.
+- One Git version, `0.13.0 → 90104b69fc2a8450da348ae75b4d15ad761e72df`, a
+  40-hex commit whose `package.json` is already
+  `@mesocosm/dsh-cloud-plugin@0.13.0`. The tag `v0.13.0` is created after the
+  scope rename is merged; until then the commit check notes that no tag exists.
+- `engines.dsh` matches the package: `>=0.3.0-rc.2 <0.4.0-0`.
+- **Scope rename (2026-12-23):** `@mcl` is taken on npm, so the package moved to
+  `@mesocosm/dsh-cloud-plugin`. The old `@mcl` entries (0.12.0 / 0.11.0) are
+  retired from the index: those commits still contain the old package name and
+  cannot be installed under the new entry. 0.11.1 was a tarball-only interim
+  build whose fix is already in 0.12.2. The website tarball remains the
+  fallback for the 0.12.x line.
+- The release workflow replaces this Git record with the npm record for the same
+  version (`0.13.0`) when the tag publishes.
 
 ## Validation
 
@@ -111,36 +112,33 @@ would point at a 404.
 
 ## Install paths
 
-Four input paths must produce the same 0.12.0 package, plus the website tarball
+Four input paths must produce the same 0.13.0 package, plus the website tarball
 as a fallback. Status on 2026-12-23:
 
 | # | Path | Resolution | Status |
 | :- | :--- | :--- | :--- |
-| 1 | Discover → npm entry | `@mesocosm/dsh-cloud-plugin@0.12.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
-| 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#b5dc0b4…` | Index and spec resolve; install blocked on this host (see below) |
-| 3 | Add plugin → package name | `@mesocosm/dsh-cloud-plugin` / `@0.12.0` | **Blocked by T1** (same `404`) |
+| 1 | Discover → npm entry | `@mesocosm/dsh-cloud-plugin@0.13.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
+| 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#90104b6…` | Index and spec resolve; install blocked on this host (see below) |
+| 3 | Add plugin → package name | `@mesocosm/dsh-cloud-plugin` / `@0.13.0` | **Blocked by T1** (same `404`) |
 | 4 | Add plugin → `git+https://…#<40-hex>` | same commit-pinned spec as #2 | Same GitHub network block |
-| 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.12.0.tgz` | **Verified end to end** |
+| 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.12.0.tgz` | **Verified end to end for the pre-rename package**; 0.13.0 tarball is published with the release |
 
 ### What was verified
 
-- The live index parses with the running validator and yields exactly the two
-  install specs above; `0.12.0` is the recommended version for DSH
+- The live index parses with the running validator and yields the install spec
+  above; `0.13.0` is the recommended version for DSH
   `0.3.0-rc.4` (highest compatible non-prerelease).
-- A clean profile (`DSH_HOME` outside the desktop profile) installed the
-  commit-pinned Git spec from a local mirror of the public repository:
-  `@mesocosm/dsh-cloud-plugin@0.12.0`, and `dsh --profile … --dump-config` shows the
-  `mcl-cloud` row with `clientVersion: dsh-cloud-plugin/0.12.0`. That proves the
-  commit checkout, package identity and bundle patch, without the desktop
-  profile's link/file dependencies.
-- The same clean-profile method installed the older 0.11.0 commit
-  (`1df40b0…`) and the resulting composition reports
-  `clientVersion: dsh-cloud-plugin/0.11.0`, so an older version stays
-  installable when a user picks it from the Versions list.
+- Before the rename, a clean profile (`DSH_HOME` outside the desktop profile)
+  installed the commit-pinned Git spec from a local mirror of the public
+  repository (`0.12.0`, `0.11.0`), proving the commit checkout, package
+  identity and bundle patch without the desktop profile's link/file
+  dependencies. The same method must be repeated for `90104b6…` once the
+  `@mesocosm` scope exists.
 - A second clean profile installed the website tarball; the same `mcl-cloud` row
   appears with the same version.
-- `npm view @mesocosm/dsh-cloud-plugin@0.12.0` returns `404`; `curl` of the tarball
-  returns `200` (926007 B); `gh api` confirms commit `b5dc0b4` exists.
+- `npm view @mesocosm/dsh-cloud-plugin@0.13.0` returns `404` until the tag
+  publishes; `curl` of the 0.12.0 tarball returns `200` (926007 B); `gh api`
+  confirms commit `90104b6` exists.
 - GitHub Pages serves the index with `cache-control: max-age=600`, the same
   10-minute window as Discover's default `cacheTtlMs`.
 

@@ -100,27 +100,15 @@
       },
       "versions": [
         {
-          "version": "0.12.0",
-          "publishTimestamp": 1797953569,
+          "version": "0.13.0",
+          "publishTimestamp": 1798000063,
           "source": {
             "type": "git",
             "url": "https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin",
-            "commit": "b5dc0b4b1b87a0a3f34cfee2b0caa66d4a9c11e6"
+            "commit": "90104b69fc2a8450da348ae75b4d15ad761e72df"
           },
           "engines": {
-            "dsh": ">=0.2.1-rc.5 <0.4.0-0"
-          }
-        },
-        {
-          "version": "0.11.0",
-          "publishTimestamp": 1797930276,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin",
-            "commit": "1df40b088d549c5ac85fbe642268184193a44159"
-          },
-          "engines": {
-            "dsh": ">=0.2.1-rc.5 <0.4.0-0"
+            "dsh": ">=0.3.0-rc.2 <0.4.0-0"
           }
         }
       ]
