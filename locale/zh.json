@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "云端 Space",
-    "description": "登录 Mesocosm，在右侧栏浏览并渲染云端 Space。"
+    "description": "在右侧栏登录 Mesocosm，浏览并渲染云端 Space 的 MCL 页面，让 Agent 直接改。新增六个 `cloud_space_*` 工具（list / inspect / create / write / invoke / compile）、把 Space 的 SPACE.md 注入上下文的 `/` 引用，以及 `cloud-space-mcl-code-editor` skill。登录态只存在 Host 的 `ctx.credentials`，请求由 Host 签名发往 `api.mesocosm.im`，侧栏拿不到 token。页面动作在云端运行时执行；侧栏在线时，云页面发起的 Agent 任务也会落到这台 DSH。停用该 bundle 会移除侧栏页签、工具与 skill，Space 及其数据仍留在 Mesocosm。验证：打开「云端 Space」→ 登录 → 在新会话里执行 `cloud_space_list`。",
+    "detail": "docs/DETAIL.zh.md"
   }
 }

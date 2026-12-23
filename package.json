@@ -1,7 +1,7 @@
 {
   "name": "@mcl/dsh-cloud-plugin",
   "description": "DeepSeek Harness bundle: a right-sidebar tab that signs in to Mesocosm, lists hosted cloud Spaces, renders their MCL pages through the Host bridge, and ships the cloud Space authoring skill.",
-  "version": "0.12.2",
+  "version": "0.13.0",
   "type": "module",
   "icon": "./icon.svg",
   "main": "host/index.js",
@@ -21,13 +21,39 @@
     "icon.svg",
     "locale/*.json",
     "skills/**",
-    "docs/**/*.md"
+    "docs"
   ],
   "license": "MIT",
+  "author": {
+    "name": "Mesocosm",
+    "url": "https://www.mesocosm.im"
+  },
+  "homepage": "https://www.mesocosm.im/integrations/dsh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "mcl",
+    "cloud-space",
+    "mesocosm",
+    "agent"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node scripts/build-client.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "check:pack": "node scripts/check-pack.mjs",
+    "market:verify": "node scripts/verify-market-index.mjs"
   },
   "dsh": {
     "bundle": {
@@ -42,12 +68,14 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.5 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.18.1"
   },
   "devDependencies": {
+    "@deepseek-ai/cordis": "~4.2.1",
+    "@deepseek-ai/dsh-plugin-market-index": "0.3.0-rc.4",
     "esbuild": "^0.25.10"
   }
 }

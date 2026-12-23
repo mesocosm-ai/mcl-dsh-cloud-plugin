@@ -5,10 +5,59 @@ It signs in to the user's Mesocosm account, lists hosted Spaces, renders their
 real MCL pages with the bundled `@mcl/browser-renderer`, and forwards page
 actions through the DSH Host to the cloud runtime.
 
-- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.12.2`
-- DSH engine range: `>=0.2.1-rc.5 <0.4.0-0` (developed against 0.3.0-rc.2 APIs)
+- Host + Client halves, package `@mcl/dsh-cloud-plugin` `0.13.0`
+- DSH engine range: `>=0.3.0-rc.2 <0.4.0-0` (verified on 0.3.0-rc.2 and 0.3.0-rc.4)
 - Cloud credentials live **only** in the Host, stored through `ctx.credentials`
 - No local-only features (tasks, terminal, local skills, MCP, file packages) are shown
+
+## Install
+
+```sh
+# npm registry (recommended; updates through `dsh plugin update`)
+dsh plugin --profile desktop add @mcl/dsh-cloud-plugin@0.13.0
+
+# GitHub, pinned to the 40-hex commit of a tag (no registry needed)
+git ls-remote --tags https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin | grep 'v0.13.0$'
+dsh plugin --profile desktop add "git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex-commit>"
+
+# fallback: the tarball attached to each GitHub release and mirrored on the website
+dsh plugin --profile desktop add https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.13.0.tgz
+```
+
+Then open the right sidebar and pick **Cloud Space**. Signing in once is enough:
+the session is stored in the Host. Upgrading and removing differ per channel, and
+the same package is listed in the plugin index that Discover reads:
+
+- [Install, upgrade and rollback per channel](docs/install.md)
+- [Plugin index and Discover](docs/market.md)
+- Index URL: `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json`
+
+## Changelog
+
+### 0.13.0
+
+Release engineering only; the runtime behaviour is the 0.12.2 line.
+
+- **Publishable identity**: `repository`, `homepage`, `bugs`, `keywords`,
+  `author` and `publishConfig.access` are set, so the package can be read back
+  from a registry and shown in a market listing.
+- **Narrower `engines.dsh`**: `>=0.3.0-rc.2 <0.4.0-0`, matching the versions the
+  plugin was actually run on. Unverified DSH releases are now refused at install
+  time instead of failing later.
+- **Detail page**: `locale/*.json` declares `meta.detail`
+  (`docs/DETAIL.md` / `docs/DETAIL.zh.md`) with one featured image
+  (`docs/preview.svg`), so Plugin Manager shows the delivered panel instead of
+  falling back to this README.
+- **Plugin index**: `index.json` (format 1) and `icons/cloud-space.svg` are in
+  the repository and validated with the official
+  `@deepseek-ai/dsh-plugin-market-index` (including its negative cases).
+- **Release gates**: `npm run check:pack` asserts the packed file list, identity
+  fields, locale detail wiring, size budgets and the absence of local paths or
+  credential-shaped strings; `.github/workflows/` runs the gates on every push
+  and publishes only from a `v*` tag.
+- **Docs**: `docs/install.md` covers the three channels plus upgrade and removal
+  semantics and states six tools (not eight); new
+  `docs/release-verification.md`, `docs/rollback.md` and `docs/market.md`.
 
 ### 0.12.2
 
@@ -242,7 +291,7 @@ and that the tool names in the body exist.
 | --- | --- | --- |
 | `apiBase` | `https://api.mesocosm.im/api/cloud/v1` | Account + Cloud Space API root. `http` is allowed only for loopback unless `allowInsecureHttp` is true. |
 | `webOrigin` | `https://www.mesocosm.im` | Mesocosm website origin for "Open in Mesocosm" (`/spaces/{id}`). Empty also means this product site; it is never the DSH listener origin. |
-| `clientVersion` | `dsh-cloud-plugin/0.12.2` | Sent as `X-Mesocosm-Client-Version`. |
+| `clientVersion` | `dsh-cloud-plugin/0.12.0` | Sent as `X-Mesocosm-Client-Version`. |
 | `timeoutMs` | `30000` | Per-attempt upstream timeout (1000..300000). |
 | `allowInsecureHttp` | `false` | Permit a non-loopback plain-http `apiBase` (tests/trusted LAN only). |
 | `renderSdkDir` | empty | Optional absolute path to a local `mesocosm/mcl_sdk` checkout. Enables `cloud_space_inspect action="render"` by locating `browser/dist/index.js` and its `jsdom` dependency. `MCL_SDK_DIR` overrides this at process level. |
@@ -321,6 +370,9 @@ dependency; `MCL_RENDERER_ENTRY` and `ESBUILD_BIN` override discovery.
 - [Install and integration](docs/install.md)
 - [Authentication and token lifecycle](docs/auth.md)
 - [Limitations and non-goals](docs/limitations.md)
+- [Plugin index and Discover](docs/market.md)
+- [Release verification matrix](docs/release-verification.md)
+- [Rollback runbook](docs/rollback.md)
 - [Verification record](docs/verification.md)
 
 ## License
