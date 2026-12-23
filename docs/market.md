@@ -43,10 +43,11 @@ relative reference resolved against the index URL.
 - `metadata.github_stars` is the real repository value (`0`); a real zero is a
   value, not missing data. `npm_weekly_downloads` is `null` until the package is
   on npm, which the format defines as unavailable.
-- One npm version, `0.13.0`, with `publishTimestamp`
-  `1798001720` (2026-12-23T04:55:20Z). Before the first publish this entry was
-  a Git record pinned to `3f81b23…`; the release workflow replaced it with the
-  npm record for the same version.
+- Two npm versions: `0.13.1` (`publishTimestamp` `1798009651`,
+  2026-12-23T07:07:19Z) and `0.13.0` (`1798001720`,
+  2026-12-23T04:55:20Z). Before the first publish the 0.13.0 entry was a Git
+  record pinned to `3f81b23…`; each tag workflow appends the npm record for its
+  version.
 - `engines.dsh` matches the package: `>=0.3.0-rc.2 <0.4.0-0`.
 - **Scope rename (2026-12-23):** `@mcl` and `@mesocosm` are taken on npm, so the
   package lives under the organization `mcl-space` as
@@ -133,25 +134,25 @@ would point at a 404.
 
 ## Install paths
 
-Four input paths must produce the same 0.13.0 package, plus the website tarball
+Four input paths must produce the same 0.13.1 package, plus the website tarball
 as a fallback. Status on 2026-12-23:
 
 | # | Path | Resolution | Status |
 | :- | :--- | :--- | :--- |
-| 1 | Discover → npm entry | `@mcl-space/dsh-cloud-plugin@0.13.0` | **Verified**: clean profile installed the public npm version |
+| 1 | Discover → npm entry | `@mcl-space/dsh-cloud-plugin@0.13.1` | **Verified**: clean profile installed the public npm version |
 | 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#3f81b23…` | Index and spec resolve; install blocked on this host (see below) |
-| 3 | Add plugin → package name | `@mcl-space/dsh-cloud-plugin` / `@0.13.0` | **Verified** with and without the version suffix |
+| 3 | Add plugin → package name | `@mcl-space/dsh-cloud-plugin` / `@0.13.1` | **Verified** with and without the version suffix |
 | 4 | Add plugin → `git+https://…#<40-hex>` | same commit-pinned spec as #2 | Same GitHub network block |
-| 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.0.tgz` | 0.13.0 tarball is staged in the website source; deploy is the remaining step |
+| 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.0.tgz` | 0.13.0 tarball is staged in the website source; the site deploy is still pending |
 
 ### What was verified
 
 - The live index parses with the running validator and yields
-  `@mcl-space/dsh-cloud-plugin@0.13.0`; `0.13.0` is the recommended version for DSH
+  `@mcl-space/dsh-cloud-plugin@0.13.1`; `0.13.1` is the recommended version for DSH
   `0.3.0-rc.4` (highest compatible non-prerelease).
-- A clean profile installed `@mcl-space/dsh-cloud-plugin@0.13.0` from the
+- A clean profile installed `@mcl-space/dsh-cloud-plugin@0.13.1` from the
   public registry; `--dump-config` shows the `mcl-cloud` row and
-  `clientVersion: dsh-cloud-plugin/0.13.0`.
+  `clientVersion: dsh-cloud-plugin/0.13.1`.
 - The commit-pinned Git spec resolves to
   `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#3f81b23…`, and
   `gh api` confirms that commit's `package.json` is the same
@@ -160,8 +161,10 @@ as a fallback. Status on 2026-12-23:
   of the same commit proved the checkout and bundle patch.
 - The GitHub release asset, the registry tarball and the locally packed tarball
   all have sha256
-  `36aae5827bef3050bc11d8ac837badf406792888f07e22b3e9c79addea205e10`
-  (943679 B); `npm view` reports the same version, engines and repository.
+  `097ad5b6f47cf7137e19dac474e90080255e69fd9a6752f04f31ef0cc62dc82e`
+  (944955 B) for 0.13.1; `npm view` reports the same version, engines and
+  repository. 0.13.0 remains available at
+  `36aae5827bef3050bc11d8ac837badf406792888f07e22b3e9c79addea205e10`.
 - GitHub Pages serves the index with `cache-control: max-age=600`, the same
   10-minute window as Discover's default `cacheTtlMs`.
 
