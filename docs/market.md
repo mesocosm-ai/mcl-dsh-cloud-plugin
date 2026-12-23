@@ -43,7 +43,7 @@ relative reference resolved against the index URL.
 - `metadata.github_stars` is the real repository value (`0`); a real zero is a
   value, not missing data. `npm_weekly_downloads` is `null` until the package is
   on npm, which the format defines as unavailable.
-- One Git version, `0.13.0 → 90104b69fc2a8450da348ae75b4d15ad761e72df`, a
+- One Git version, `0.13.0 → 3f81b23d15e63ffff713a9fbe7a4973ecbc6db43`, a
   40-hex commit whose `package.json` is already
   `@mcl-space/dsh-cloud-plugin@0.13.0`. The tag `v0.13.0` is created after the
   scope rename is merged; until then the commit check notes that no tag exists.
@@ -119,7 +119,7 @@ as a fallback. Status on 2026-12-23:
 | # | Path | Resolution | Status |
 | :- | :--- | :--- | :--- |
 | 1 | Discover → npm entry | `@mcl-space/dsh-cloud-plugin@0.13.0` | **Blocked by T1**: the npm package is still `404`, so no npm entry exists |
-| 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#90104b6…` | Index and spec resolve; install blocked on this host (see below) |
+| 2 | Discover → Git entry | `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#3f81b23…` | Index and spec resolve; install blocked on this host (see below) |
 | 3 | Add plugin → package name | `@mcl-space/dsh-cloud-plugin` / `@0.13.0` | **Blocked by T1** (same `404`) |
 | 4 | Add plugin → `git+https://…#<40-hex>` | same commit-pinned spec as #2 | Same GitHub network block |
 | 5 | Website tarball (fallback) | `https://www.mesocosm.im/downloads/mcl-dsh-cloud-plugin-0.12.0.tgz` | **Verified end to end for the pre-rename package**; 0.13.0 tarball is published with the release |
@@ -133,7 +133,7 @@ as a fallback. Status on 2026-12-23:
   installed the commit-pinned Git spec from a local mirror of the public
   repository (`0.12.0`, `0.11.0`), proving the commit checkout, package
   identity and bundle patch without the desktop profile's link/file
-  dependencies. The same method must be repeated for `90104b6…` once the
+  dependencies. The same method must be repeated for `3f81b23…` once the
   `@mesocosm` scope exists.
 - A second clean profile installed the website tarball; the same `mcl-cloud` row
   appears with the same version.
