@@ -134,8 +134,9 @@ would point at a 404.
 
 ## Install paths
 
-Four input paths must produce the same 0.13.1 package, plus the website tarball
-as a fallback. Status on 2026-12-23:
+Four input paths must produce the same 0.16.0 package, plus the website tarball
+as a fallback. The table below is the **0.13.1 record (2026-12-23)** kept for
+history; re-run every row for 0.16.0 after the `v0.16.0` tag:
 
 | # | Path | Resolution | Status |
 | :- | :--- | :--- | :--- |

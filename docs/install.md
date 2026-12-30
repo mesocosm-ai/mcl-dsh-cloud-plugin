@@ -9,8 +9,8 @@ itself: **Add plugin → paste the release tarball URL**. See
 
 | Channel | Command / entry | Notes |
 | :--- | :--- | :--- |
-| DSH plugin page (recommended) | Plugins → **Add plugin** → paste `https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz` | No terminal; confirm and choose Enable now. |
-| Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.13.1` | Published on npm; omit the version to take `latest`. |
+| DSH plugin page (recommended) | Plugins → **Add plugin** → paste `https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.16.0/mcl-space-dsh-cloud-plugin-0.16.0.tgz` | No terminal; confirm and choose Enable now. |
+| Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.16.0` | Published on npm; omit the version to take `latest`. |
 | Git commit | Add plugin → `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>` | No registry involved; the spec is printed by `npm run market:verify`. |
 | Discover | Plugins → **Custom plugin indexes** → Add index source → `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json` | Experimental bundle; installs the recommended version after a confirmation. |
 
@@ -27,7 +27,7 @@ After installing, choose **Enable now** when prompted; the bundle is listed in
 | Git commit | change the 40-hex commit in the spec; branch, tag and range specs are not recognized as updatable by DSH 0.3.0-rc.4 | same remove command, then remove the bundle entry if it remains |
 | Tarball | install the new tarball URL (DSH does not treat tarball installs as updatable) | same remove command |
 
-Removing the bundle deletes the tab, the six tools and the skill from that
+Removing the bundle deletes the tab, the hosted and preview tools and the skill from that
 profile; Spaces and their data stay in Mesocosm. A bad published version is
 deprecated and superseded by a patch release, never deleted — see
 [rollback.md](rollback.md).
@@ -58,7 +58,7 @@ deprecated and superseded by a patch release, never deleted — see
    the next DSH start.
 4. Open the right sidebar and pick **Cloud Space**; sign in with a Mesocosm
    account.
-5. The Host also registers six `cloud_space_*` Agent tools and the
+5. The Host also registers ten `cloud_space_*` Agent tools and the
    `cloud-space-mcl-code-editor` skill. The tools use the same stored session,
    so no separate login or token is needed; `cloud_space_list` is the discovery
    entry point. If they return `AUTH_REQUIRED`, sign in from the sidebar first.
@@ -77,7 +77,7 @@ Set overrides under the inserted row:
   config:
     apiBase: 'https://api.mesocosm.im/api/cloud/v1'
     webOrigin: 'https://www.mesocosm.im'
-    clientVersion: 'dsh-cloud-plugin/0.13.1'
+    clientVersion: 'dsh-cloud-plugin/0.16.0'
     timeoutMs: 30000
     allowInsecureHttp: false
 ```

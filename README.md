@@ -9,7 +9,7 @@
 ## 它解决什么问题
 
 - **不用来回切浏览器**：云 Space 的页面、文件和数据都在右侧栏里打开，改完立刻看效果。
-- **Agent 拿得到真实上下文**：六个 `cloud_space_*` 工具直接读写云 Space 的 MCL/MCS
+- **Agent 拿得到真实上下文**：十个 `cloud_space_*` 工具（六个托管 + 四个本地预览）直接读写云 Space 的 MCL/MCS
   源码；用 `/` 引用一个 Space，会把它的 `SPACE.md` 注入当前会话。
 - **改完能验证**：编辑后用 `cloud_space_compile` 编译，用 `cloud_space_invoke`
   跑一次服务和页面动作，不用等发布。
@@ -32,7 +32,7 @@
 2. 粘贴插件下载地址：
 
 ```text
-https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.16.0/mcl-space-dsh-cloud-plugin-0.16.0.tgz
 ```
 
 3. 确认安装；完成后如果还没启用，点 **立即启用**（或在已安装插件里打开它）。
@@ -108,7 +108,7 @@ Agent 会用 `cloud_space_inspect` 读源码、`cloud_space_write` 写文件（�
 云页面里的 Agent 任务可以交给本机 DSH：侧栏在线时，Host 会认领任务、在发起任务的
 工作区里创建会话并执行，结果回写页面。适合让云端的表单/看板直接驱动本地 Agent。
 
-### 六个 Agent 工具
+### 十个 Agent 工具
 
 | 工具 | 作用 |
 | --- | --- |
@@ -118,6 +118,10 @@ Agent 会用 `cloud_space_inspect` 读源码、`cloud_space_write` 写文件（�
 | `cloud_space_write` | 写入/替换文件，带 `expected_etag` 乐观锁 |
 | `cloud_space_invoke` | 调用 MCS 服务或页面动作 |
 | `cloud_space_compile` | 编译 MCL/MCS，返回诊断 |
+| `cloud_space_preview_open` | 在本地 Chromium 里打开 Space 页面预览，返回 `previewId` |
+| `cloud_space_preview_get` | 读取预览状态、当前路由与控制台错误 |
+| `cloud_space_preview_reset` | 重置预览到初始页面 |
+| `cloud_space_preview_close` | 关闭预览并释放进程 |
 
 读取有预算：`cloud_space_inspect` 默认 `verbosity: "summary"`，只给方法名 / 描述 / 计数，
 不展开 `input_schema`；查单个方法用 `method: "save_task"`。推荐顺序是**先聚合、后局部**：
@@ -136,7 +140,7 @@ Agent 会用 `cloud_space_inspect` 读源码、`cloud_space_write` 写文件（�
 - 登录态只存在 Host，侧栏和渲染页面拿不到 token；请求由 Host 签名发往
   `api.mesocosm.im`。
 - 页面动作在云端运行时执行；写文件要带当前 etag，避免覆盖别人的修改。
-- 停用插件只会移除侧栏、六个工具和 skill；Space 及其数据仍留在 Mesocosm。
+- 停用插件只会移除侧栏、托管工具、预览工具和 skill；Space 及其数据仍留在 Mesocosm。
 - 需要 `@deepseek-ai/schemastery` 一个运行时依赖；renderer 已经打进 client，
   安装时不会联网拉额外脚本。
 
@@ -160,7 +164,7 @@ Agent 会用 `cloud_space_inspect` 读源码、`cloud_space_write` 写文件（�
 
 Mesocosm 客户端的云 Space 面板已接入本地预览（Host `0.16.0` / 客户端云 Space bundle `0.3.0`）：在原有 6 个托管工具之外注册 `cloud_space_preview_open/get/reset/close`，统一的 `cloud_space_invoke` 接受 `previewId`，用真实 Chromium + 生产 DOM 渲染器执行本地点击/输入/路由等。预览使用客户端自带 Python/Pydantic 和插件内自包含的 SDK + 纯 Python WebSocket 运行时，不把包安装到宿主 Space 或回退到生产，也无需额外 SDK checkout。运行预览需本机有 Google Chrome 或 Chromium（可用配置指定），不会自动下载浏览器。普通托管工具保持不变。
 
-当前源码已包含插件包及 Mesocosm 客户端 staging 资源；**本次没有发布 npm/GitHub 包、重签或替换 `/Applications/Mesocosm.app` 中的正式应用**。要让已安装客户端使用预览，需要用这套源码按 Mesocosm 桌面构建流程重新构建并安装；DSH 桌面端自身 profile 是另一个加载位置。完整配置、工具/错误语义、客户端打包实测与已知限制见 [本地预览说明](docs/preview-local.md) 与 [实测记录](docs/preview-verification.md)。
+`0.16.0` 起插件包自带预览运行时，安装后即可用这四个预览工具；运行预览需本机有 Google Chrome 或 Chromium，不会自动下载浏览器，也不需要 Mesocosm 客户端参与（客户端侧的预览入口另见 [本地预览说明](docs/preview-local.md)）。完整配置、工具/错误语义与已知限制见 [本地预览说明](docs/preview-local.md) 与 [实测记录](docs/preview-verification.md)。
 
 ## 配置（可选）
 
@@ -171,7 +175,7 @@ Mesocosm 客户端的云 Space 面板已接入本地预览（Host `0.16.0` / 客
   config:
     apiBase: 'https://api.mesocosm.im/api/cloud/v1'
     webOrigin: 'https://www.mesocosm.im'
-    clientVersion: 'dsh-cloud-plugin/0.15.0'
+    clientVersion: 'dsh-cloud-plugin/0.16.0'
     timeoutMs: 30000
     # 本地预览可选；不配置时不会自动指向任意 SDK 或浏览器
     # previewSdkRoot: '/path/to/mesocosm'
@@ -205,7 +209,7 @@ MIT。renderer 的第三方许可见
 
 **Cloud Space for DeepSeek Harness** — open, inspect and edit Mesocosm cloud
 Spaces in the DSH right sidebar, and let Agent change their MCL pages and MCS
-services with the six `cloud_space_*` tools. A `/` reference injects a Space's
+services with ten `cloud_space_*` tools (six hosted, four local preview). A `/` reference injects a Space's
 `SPACE.md` into the session; while the tab is online, Agent tasks started from a
 cloud page can run on this DSH. Credentials stay in the Host.
 
@@ -215,7 +219,7 @@ Recommended: open **Plugins → Add plugin** in DSH and paste the release
 tarball URL:
 
 ```text
-https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz
+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.16.0/mcl-space-dsh-cloud-plugin-0.16.0.tgz
 ```
 
 Or install from the registry or a pinned commit:
