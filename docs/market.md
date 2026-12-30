@@ -43,11 +43,12 @@ relative reference resolved against the index URL.
 - `metadata.github_stars` is the real repository value (`0`); a real zero is a
   value, not missing data. `npm_weekly_downloads` is `null` until the package is
   on npm, which the format defines as unavailable.
-- Two npm versions: `0.13.1` (`publishTimestamp` `1798009651`,
-  2026-12-23T07:07:19Z) and `0.13.0` (`1798001720`,
-  2026-12-23T04:55:20Z). Before the first publish the 0.13.0 entry was a Git
-  record pinned to `3f81b23…`; each tag workflow appends the npm record for its
-  version.
+- Four npm versions, newest first: `0.16.0` (`publishTimestamp` `1798611391`,
+  2026-12-30T06:16:14Z), `0.13.2`, `0.13.1` (`1798009651`,
+  2026-12-23T07:07:19Z) and `0.13.0` (`1798001720`, 2026-12-23T04:55:20Z).
+  Before the first publish the 0.13.0 entry was a Git record pinned to
+  `3f81b23…`; each tag workflow appends the npm record for its version and
+  never rewrites an older one.
 - `engines.dsh` matches the package: `>=0.4.0-rc.1`.
 - **Scope rename (2026-12-23):** `@mcl` and `@mesocosm` are taken on npm, so the
   package lives under the organization `mcl-space` as
@@ -149,8 +150,9 @@ history; re-run every row for 0.16.0 after the `v0.16.0` tag:
 ### What was verified
 
 - The live index parses with the running validator and yields
-  `@mcl-space/dsh-cloud-plugin@0.13.1`; `0.13.1` is the recommended version for DSH
-  `0.3.0-rc.4` (highest compatible non-prerelease).
+  `@mcl-space/dsh-cloud-plugin@0.16.0`; `0.16.0` is the recommended version for
+  DSH `0.4.0-rc.1` and newer (`>=0.4.0-rc.1`). The 0.13.x line stays
+  installable for DSH `>=0.3.0-rc.2 <0.4.0-0`.
 - A clean profile installed `@mcl-space/dsh-cloud-plugin@0.13.1` from the
   public registry; `--dump-config` shows the `mcl-cloud` row and
   `clientVersion: dsh-cloud-plugin/0.13.1`.
