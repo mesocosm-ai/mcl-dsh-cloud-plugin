@@ -5,7 +5,7 @@
  * the same way its real tools/skills service does; no cloud request is made.
  */
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -14,6 +14,10 @@ import { createCloudTools } from '../host/tools.js'
 import { createPreviewTools } from '../host/preview-tools.js'
 
 const CLIENT_ENTRY = resolve('..', 'mesocosm', 'cloud-space-bundle', 'index.js')
+// The Mesocosm client checkout is a sibling directory in the author's workspace
+// and absent in CI; the registry assertions below still run there, the client
+// integration ones only where the bundle exists.
+const CLIENT_BUNDLE = resolve('..', 'mesocosm', 'cloud-space-bundle')
 
 function officeFake() {
   const tools = []; const skills = []; const disposers = []; const events = []
@@ -42,7 +46,7 @@ function officeFake() {
   return { ctx, tools, skills, disposers, events, services }
 }
 
-test('actual Mesocosm cloud-space bundle exports Host and registers ten cloud tools including four preview lifecycle tools', async () => {
+test('actual Mesocosm cloud-space bundle exports Host and registers ten cloud tools including four preview lifecycle tools', { skip: existsSync(CLIENT_ENTRY) ? false : 'mesocosm client checkout is not a sibling directory' }, async () => {
   const fake = officeFake(); const saved = []
   try {
     const entry = await import(pathToFileURL(CLIENT_ENTRY).href + `?office=${Date.now()}`)
@@ -81,9 +85,13 @@ test('actual Mesocosm cloud-space bundle exports Host and registers ten cloud to
   } finally { for (const dispose of fake.disposers) { try { await dispose() } catch {} } }
 })
 
-test('Mesocosm client build source pins 0.16.0 client edition and native bundled preview dependencies', async () => {
+test('Mesocosm client build source pins 0.16.0 client edition and native bundled preview dependencies', async t => {
   const fs = await import('node:fs')
   const path = await import('node:path')
+  if (!existsSync(path.join(CLIENT_BUNDLE, 'package.json'))) {
+    t.skip('mesocosm client checkout is not a sibling directory')
+    return
+  }
   const repo = resolve('..', 'mesocosm')
   const bundle = JSON.parse(fs.readFileSync(path.join(repo, 'cloud-space-bundle', 'package.json'), 'utf8'))
   assert.equal(bundle.version, '0.3.0')
