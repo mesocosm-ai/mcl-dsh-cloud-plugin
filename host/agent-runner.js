@@ -114,21 +114,47 @@ async function workspaceFor(ctx, initiatorSessionId, cwd) {
 }
 
 /**
+ * The main directory a Workspace's new Sessions start in.
+ *
+ * DSH 0.4 moved the directory off the Workspace record: `Workspace.path` is
+ * gone and the workspace owns an environment whose first resource is the main
+ * directory, read through `ctx.workspaceRegistry.environments.mainDirectory()`.
+ * The 0.3 `path` field stays as a fallback so one build serves both releases.
+ *
+ * @returns the directory, or '' when neither form is available.
+ */
+function workspaceDirectory(ctx, workspace) {
+  if (workspace === undefined || workspace === null) return ''
+  const registry = serviceOf(ctx, 'workspaceRegistry')
+  const environmentId = workspace.defaultEnvironmentId
+  if (registry !== undefined && typeof environmentId === 'string' && environmentId !== '') {
+    try {
+      const directory = registry.environments?.mainDirectory?.(environmentId)
+      if (typeof directory === 'string' && directory !== '') return directory
+    } catch {
+      // Unknown environment: fall through to the pre-0.4 field, never throw.
+    }
+  }
+  return typeof workspace.path === 'string' ? workspace.path : ''
+}
+
+/**
  * Attach a Session to a Workspace so the Harness sidebar groups it with its
  * siblings. Grouping is convenience and must never fail a cloud turn.
  */
-async function attachToWorkspace(workspace, sessionId) {
+async function attachToWorkspace(ctx, workspace, sessionId) {
   if (workspace === undefined) return
   try {
     await workspace.attachSession(sessionId)
   } catch (error) {
-    console.warn(`mcl-cloud: session ${String(sessionId)} did not join workspace at ${workspace.path}: ${exportError(error)}`)
+    const at = workspaceDirectory(ctx, workspace)
+    console.warn(`mcl-cloud: session ${String(sessionId)} did not join workspace${at === '' ? '' : ` at ${at}`}: ${exportError(error)}`)
   }
 }
 
 async function joinWorkspace(ctx, sessionId, cwd, initiatorSessionId = '') {
   if (!cwd && !initiatorSessionId) return
-  await attachToWorkspace(await workspaceFor(ctx, initiatorSessionId, cwd), sessionId)
+  await attachToWorkspace(ctx, await workspaceFor(ctx, initiatorSessionId, cwd), sessionId)
 }
 
 /** Resolve the preset to compose: requested, else standard, else registry default. */
@@ -199,6 +225,115 @@ function resolveNewSessionCwd(ctx, turn, options) {
   const fallback = workingDirectory?.defaultDirectory
   if (typeof fallback === 'string' && isAbsolutePath(fallback.trim())) return { cwd: fallback.trim(), source: 'dsh_default' }
   return { cwd: '', source: 'none' }
+}
+
+/**
+ * Forward one running agent's live frames to the cloud relay.
+ *
+ * Two sources are joined: `agent/assistant-stream` carries the model deltas
+ * (text and reasoning), and `session/event` carries the tool lifecycle. Both are
+ * filtered to this agent, so a user's own foreground session in the same Host
+ * never leaks into the cloud run.
+ *
+ * @param {object} ctx - Host context owning the event registrations.
+ * @param {object} agent - the agent running this turn.
+ * @param {{delta: Function, reasoning: Function, toolStart: Function, toolResult: Function}} relay
+ * @returns {() => void} detaches both subscriptions.
+ */
+function attachTurnRelay(ctx, agent, relay) {
+  if (typeof ctx?.on !== 'function') return () => {}
+  const target = String(agent?.id ?? '')
+  const disposers = []
+
+  const onStream = payload => {
+    try {
+      const source = payload?.agent ?? payload?.subject
+      if (source !== undefined && String(source?.id ?? source) !== target) return
+      const frame = payload?.frame ?? payload
+      if (frame?.type !== 'chunk') return
+      const chunk = frame.chunk
+      if (chunk === undefined || chunk === null) return
+      if (chunk.type === 'text-delta' && typeof chunk.text === 'string') relay.delta(chunk.text)
+      else if (chunk.type === 'reasoning-delta' && typeof chunk.text === 'string') relay.reasoning(chunk.text)
+    } catch {
+      // A malformed frame must never disturb the turn.
+    }
+  }
+
+  const onSession = (session, event) => {
+    try {
+      if (session === undefined || String(session.id ?? '') !== target) return
+      const data = event?.data ?? {}
+      if (event?.type === 'tool/call') {
+        const callId = String(data.callId ?? data.call_id ?? data.id ?? '')
+        if (callId === '') return
+        relay.toolStart({
+          call_id: callId,
+          name: String(data.name ?? ''),
+          args: data.arguments ?? data.args ?? {},
+        })
+        return
+      }
+      if (event?.type === 'tool/result') {
+        const callId = String(data.callId ?? data.call_id ?? data.id ?? '')
+        if (callId === '') return
+        relay.toolResult({
+          call_id: callId,
+          name: String(data.name ?? ''),
+          ok: data.isError === true ? false : data.ok !== false,
+          summary: toolResultSummary(data),
+          duration_ms: Number(data.durationMs ?? data.duration_ms ?? 0) || 0,
+        })
+      }
+    } catch {
+      // Same rule as above: reporting is best effort.
+    }
+  }
+
+  try {
+    const off = ctx.on('agent/assistant-stream', onStream)
+    if (typeof off === 'function') disposers.push(off)
+  } catch {
+    // Older Hosts without the live frame event simply get no deltas.
+  }
+  try {
+    const off = ctx.on('session/event', onSession, { global: true })
+    if (typeof off === 'function') disposers.push(off)
+  } catch {
+    // Tool cards then appear only after completion.
+  }
+  return () => {
+    for (const dispose of disposers.splice(0)) {
+      try {
+        dispose()
+      } catch {
+        // Disposal must never throw into the turn.
+      }
+    }
+  }
+}
+
+/** Best-effort text of a tool result, for the cloud tool card. */
+function toolResultSummary(data) {
+  if (typeof data.summary === 'string' && data.summary.trim() !== '') return data.summary
+  const content = data.content
+  if (typeof content === 'string') return content
+  if (Array.isArray(content)) {
+    const text = content
+      .filter(block => block?.type === 'text' && typeof block.text === 'string')
+      .map(block => block.text)
+      .join('')
+    if (text !== '') return text
+  }
+  if (typeof data.error === 'string') return data.error
+  if (data.error !== undefined && data.error !== null) {
+    try {
+      return JSON.stringify(data.error)
+    } catch {
+      return ''
+    }
+  }
+  return ''
 }
 
 function waitForTurn(agent, timeoutMs, state) {
@@ -295,9 +430,10 @@ export async function runCloudTurn(ctx, turn, options = {}) {
     const preset = await selectPreset(ctx, options.agentPreset ?? DEFAULT_AGENT_PRESET)
     const meta = {}
     // A registered Workspace owns its canonical path. Using it (instead of the
-    // initiator's possibly symlinked spelling) keeps `attachSession`'s header
-    // cwd check satisfied, which is what puts the session in the group.
-    const cwd = workspace === undefined ? resolvedCwd.cwd : workspace.path
+    // initiator's possibly symlinked spelling) keeps the new Session grouped
+    // with its siblings, which is what puts it in the Workspace.
+    const workspaceDirectoryPath = workspaceDirectory(ctx, workspace)
+    const cwd = workspaceDirectoryPath === '' ? resolvedCwd.cwd : workspaceDirectoryPath
     if (cwd) meta.cwd = cwd
     if (preset !== undefined) meta.agentPreset = preset.id
     try {
@@ -314,7 +450,7 @@ export async function runCloudTurn(ctx, turn, options = {}) {
     } catch (error) {
       return { ok: false, error_code: 'create_failed', error_message: exportError(error) }
     }
-    await attachToWorkspace(workspace, agent.id)
+    await attachToWorkspace(ctx, workspace, agent.id)
   }
 
   const dshSessionId = String(agent.id)
@@ -327,9 +463,12 @@ export async function runCloudTurn(ctx, turn, options = {}) {
     options.onSessionBound(dshSessionId, turn.space_id)
   }
 
-  const before = typeof agent.session?.deriveMessages === 'function'
-    ? agent.session.deriveMessages().length
-    : 0
+  const beforeMessages = typeof agent.session?.deriveMessages === 'function'
+    ? agent.session.deriveMessages()
+    : []
+  const beforeLastAssistant = lastAssistantText(beforeMessages)
+  const relay = options.relay
+  const detachRelay = relay === undefined ? () => {} : attachTurnRelay(ctx, agent, relay)
   const build = options.createUserMessage ?? defaultCreateUserMessage
   const fullPrompt = promptWithSpaceContext(prompt, turn)
   const followupState = { error: null }
@@ -346,11 +485,25 @@ export async function runCloudTurn(ctx, turn, options = {}) {
   const timeoutMs = Number.isFinite(Number(options.turnTimeoutMs)) && Number(options.turnTimeoutMs) > 0
     ? Number(options.turnTimeoutMs)
     : DEFAULT_TURN_TIMEOUT_MS
-  const waited = await waitForTurn(agent, timeoutMs, followupState)
+  let waited
+  try {
+    waited = await waitForTurn(agent, timeoutMs, followupState)
+  } finally {
+    detachRelay()
+    // The tail of the stream must land before the turn is reported complete,
+    // otherwise the final answer and the last delta race each other.
+    if (relay !== undefined && typeof relay.flush === 'function') await relay.flush()
+  }
+  // DSH 0.4 compaction replaces answered history with a checkpoint, so a
+  // message-count offset captured before the turn no longer addresses the
+  // same messages afterwards. Compare the last assistant text instead: after
+  // compaction the last assistant message is the turn's reply, and an
+  // unchanged text means this turn produced no assistant text.
   const messages = typeof agent.session?.deriveMessages === 'function'
     ? agent.session.deriveMessages()
     : []
-  const assistant = lastAssistantText(messages.slice(before))
+  const afterLastAssistant = lastAssistantText(messages)
+  const assistant = afterLastAssistant === beforeLastAssistant ? '' : afterLastAssistant
   if (!waited.ok) {
     return {
       ok: false,

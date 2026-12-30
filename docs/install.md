@@ -1,18 +1,18 @@
 # Install and integration
 
-This checkout produces the bundle contents. The release workflow publishes the
-same package to npm; until then the website tarball and the commit-pinned Git
-URL are the supported public channels. See [market.md](market.md) for the
-published plugin index and its install matrix.
+The release workflow publishes the same package to npm and attaches the same
+tarball to the GitHub release. The recommended path is the DSH plugin page
+itself: **Add plugin → paste the release tarball URL**. See
+[market.md](market.md) for the published plugin index and its install matrix.
 
 ## Channels
 
 | Channel | Command / entry | Notes |
 | :--- | :--- | :--- |
-| Discover | Plugins → **Custom plugin indexes** → Add index source → `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json` | Experimental bundle; installs the recommended version after a confirmation. Move to npm entries once T1 publishes them. |
-| Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.13.0` | Available after the `v0.13.0` tag publishes it; before that the registry returns `404`. |
+| DSH plugin page (recommended) | Plugins → **Add plugin** → paste `https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin/releases/download/v0.13.1/mcl-space-dsh-cloud-plugin-0.13.1.tgz` | No terminal; confirm and choose Enable now. |
+| Package name | Add plugin → `@mcl-space/dsh-cloud-plugin@0.13.1` | Published on npm; omit the version to take `latest`. |
 | Git commit | Add plugin → `git+https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin.git#<40-hex>` | No registry involved; the spec is printed by `npm run market:verify`. |
-| Website tarball | `https://www.mesocosm.im/downloads/mcl-space-dsh-cloud-plugin-0.13.0.tgz` | Fallback when neither registry nor GitHub is reachable. |
+| Discover | Plugins → **Custom plugin indexes** → Add index source → `https://mesocosm-ai.github.io/mcl-dsh-cloud-plugin/index.json` | Experimental bundle; installs the recommended version after a confirmation. |
 
 Any channel installs the same package: the Host half, the client bundle, the
 patch row and the skill are identical, so capabilities do not differ by channel.
@@ -77,7 +77,7 @@ Set overrides under the inserted row:
   config:
     apiBase: 'https://api.mesocosm.im/api/cloud/v1'
     webOrigin: 'https://www.mesocosm.im'
-    clientVersion: 'dsh-cloud-plugin/0.13.0'
+    clientVersion: 'dsh-cloud-plugin/0.13.1'
     timeoutMs: 30000
     allowInsecureHttp: false
 ```

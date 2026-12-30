@@ -14,6 +14,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { runCloudTurn } from './agent-runner.js'
+import { createTurnRelay } from './turn-relay.js'
 
 export const AGENT_CLIENT_RECORD_KEY = 'mcl-cloud-space/agent-client'
 const RECORD_VERSION = 1
@@ -21,6 +22,70 @@ const CLIENT_ID_PREFIX = 'agc_'
 const DEFAULT_CLAIM_WAIT_MS = 15_000
 const MIN_BACKOFF_MS = 1_000
 const MAX_BACKOFF_MS = 15_000
+/** How often a stopped presence retries itself without any UI interaction. */
+const WATCHDOG_MS = 30_000
+
+/**
+ * How many cloud turns this Host may execute at the same time.
+ *
+ * The cloud already serialises one session's turns (`session_busy`) and the
+ * claim contract allows a client to hold more than one claimed turn, so the
+ * cap only bounds local resource use. It must be greater than one: the cloud
+ * gives a pending turn a five-minute TTL, and a worker that awaits a whole
+ * turn before claiming again drops every dispatch made while that turn runs
+ * (turn_expired, no DSH session). One active turn per *session* is still
+ * guaranteed by the cloud, not by this number.
+ */
+export const DEFAULT_MAX_CONCURRENT_TURNS = 3
+
+/**
+ * Bounded fire-and-forget pool for claimed cloud turns.
+ *
+ * `start()` never rejects: a failed turn is reported through `onError` so the
+ * claim loop keeps running. `waitForSlot()` resolves as soon as one active
+ * turn finishes, which is what lets the loop claim again without ever
+ * exceeding the cap.
+ */
+export class TurnPool {
+  constructor({ run, limit = DEFAULT_MAX_CONCURRENT_TURNS, onError } = {}) {
+    this.run = run
+    this.limit = Math.max(1, Math.floor(Number(limit) || DEFAULT_MAX_CONCURRENT_TURNS))
+    this.onError = onError
+    this.active = new Set()
+  }
+
+  get size() {
+    return this.active.size
+  }
+
+  get full() {
+    return this.active.size >= this.limit
+  }
+
+  start(task) {
+    const promise = Promise.resolve()
+      .then(() => this.run(task))
+      .catch(error => {
+        if (typeof this.onError === 'function') this.onError(error)
+      })
+      .finally(() => {
+        this.active.delete(promise)
+      })
+    this.active.add(promise)
+    return promise
+  }
+
+  /** Resolve when at least one active turn has finished. */
+  async waitForSlot() {
+    if (this.active.size === 0) return
+    await Promise.race(this.active)
+  }
+
+  /** Wait until every in-flight turn settles (tests and orderly shutdown). */
+  async drain() {
+    while (this.active.size > 0) await Promise.race(this.active)
+  }
+}
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -38,6 +103,15 @@ function isAuthError(error) {
   return errorCode(error) === 'AUTH_REQUIRED' || Number(error?.status) === 401
 }
 
+function isInstanceConflict(error) {
+  const code = errorCode(error)
+  return code === 'AGENT_CLIENT_INSTANCE_CONFLICT'
+    || code === 'AGENT_CLIENT_INSTANCE_REQUIRED'
+    // A second live process in the same home: this process must get its own
+    // client id instead of sharing the row's claim queue.
+    || code === 'AGENT_CLIENT_RUNTIME_CONFLICT'
+}
+
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, Math.max(0, ms)))
 }
@@ -46,28 +120,85 @@ export class AgentClientPresence {
   /**
    * @param {{ client: any, tokens: any, config: any, bindings?: any, logger?: any }} options
    */
-  constructor({ client, tokens, config, bindings, logger }) {
+  constructor({ client, tokens, config, bindings, logger, runTurn }) {
     this.client = client
     this.tokens = tokens
     this.config = config
     this.bindings = bindings
     this.logger = logger
+    // Test seam: the real worker runs a DSH turn; tests inject a fake.
+    this.runTurn = typeof runTurn === 'function' ? runTurn : runCloudTurn
     this.agentContext = null
     this.agentsAvailable = false
     this.clientId = ''
     this.secret = ''
+    // Stable id of *this* DSH home. The client id/secret identify the account
+    // device; the instance id identifies the home that owns it, so a copied
+    // ~/.dsh cannot keep polling the same claim queue.
+    this.instanceId = ''
+    // Id of *this* process, one level below the home. It is deliberately not
+    // persisted: a restart is a new runtime, and the cloud hands pending turns
+    // over to it when the same home registers again.
+    this.runtimeId = randomUUID()
+    this.nextEnsureAt = 0
+    this.ensureBackoffMs = MIN_BACKOFF_MS
+    this.watchdogTimer = null
     this.accepting = config.acceptWebTasks !== false
     this.online = false
     this.running = false
     this.starting = null
     this.loopPromise = null
     this.heartbeatTimer = null
+    this.rebindTimer = null
     this.loaded = false
     this.lastHeartbeatAt = ''
     this.lastError = ''
     this.heartbeatMs = Math.max(5, Math.min(60, Number(config.heartbeatSeconds) || 25)) * 1000
     this.leaseSeconds = Math.max(30, Math.min(600, Number(config.leaseSeconds) || 90))
     this.claimWaitMs = Math.max(0, Math.min(25_000, Number(config.claimWaitSeconds) || DEFAULT_CLAIM_WAIT_MS / 1000) * 1000)
+    this.maxConcurrentTurns = Math.max(
+      1,
+      Math.min(8, Number(config.maxConcurrentTurns) || DEFAULT_MAX_CONCURRENT_TURNS),
+    )
+    this.turns = new TurnPool({
+      run: turn => this.handleTurn(turn),
+      limit: this.maxConcurrentTurns,
+      onError: error => {
+        this.lastError = `${errorCode(error)}: ${errorMessage(error)}`
+      },
+    })
+    this.startWatchdog()
+  }
+
+  /**
+   * Restart presence if it is not running.
+   *
+   * Presence used to be started exactly once at plugin load. If that one
+   * attempt hit a cold proxy or an access token that was being refreshed, the
+   * client stayed invisible for the rest of the process lifetime: the Space
+   * bridge still worked, so a dispatch was accepted without a client proof and
+   * the cloud routed it to another online Host. A failed attempt now backs off
+   * and retries instead of giving up forever.
+   */
+  async ensure() {
+    if (this.running) return true
+    const now = Date.now()
+    if (now < this.nextEnsureAt) return false
+    const started = await this.ensureStarted()
+    if (started) {
+      this.nextEnsureAt = 0
+      this.ensureBackoffMs = MIN_BACKOFF_MS
+      return true
+    }
+    this.nextEnsureAt = Date.now() + this.ensureBackoffMs
+    this.ensureBackoffMs = Math.min(MAX_BACKOFF_MS, this.ensureBackoffMs * 2)
+    return false
+  }
+
+  startWatchdog() {
+    if (this.watchdogTimer !== null) return
+    this.watchdogTimer = setInterval(() => { void this.ensure() }, WATCHDOG_MS)
+    if (typeof this.watchdogTimer.unref === 'function') this.watchdogTimer.unref()
   }
 
   /**
@@ -128,6 +259,7 @@ export class AgentClientPresence {
       apiBase: this.config.apiBase,
       clientId: this.clientId,
       clientSecret: this.secret,
+      instanceId: this.instanceId,
     }
     await credentials.modifyRecord(AGENT_CLIENT_RECORD_KEY, async () => ({ kind: 'grant', payload }))
   }
@@ -135,6 +267,10 @@ export class AgentClientPresence {
   async load() {
     if (this.loaded) return
     this.loaded = true
+    // Every DSH home gets its own instance id, including homes with no stored
+    // identity yet and homes that inherited another home's credentials before
+    // this field existed.
+    if (!this.instanceId) this.instanceId = randomUUID()
     let record = null
     try {
       record = await this.readRecord()
@@ -144,6 +280,9 @@ export class AgentClientPresence {
     if (!isRecord(record)) return
     if (typeof record.clientId === 'string' && record.clientId) this.clientId = record.clientId
     if (typeof record.clientSecret === 'string' && record.clientSecret) this.secret = record.clientSecret
+    if (typeof record.instanceId === 'string' && record.instanceId) {
+      this.instanceId = record.instanceId
+    }
   }
 
   applyHeartbeatSeconds(seconds) {
@@ -177,22 +316,47 @@ export class AgentClientPresence {
     // Existing identity: re-register with the one-time secret.
     if (this.clientId && this.secret) {
       try {
-        const result = await this.client.agentRegister({ ...info, client_id: this.clientId }, this.secret)
+        const result = await this.client.agentRegister(
+          { ...info, client_id: this.clientId },
+          this.secret,
+          this.instanceId,
+          this.runtimeId,
+        )
         this.afterRegister(result)
         return true
       } catch (error) {
         if (isAuthError(error)) throw error
         const code = errorCode(error)
-        if (!['AGENT_CLIENT_UNAUTHORIZED', 'AGENT_CLIENT_NOT_FOUND', 'AGENT_CLIENT_OFFLINE'].includes(code)) throw error
-        // The cloud row expired/was removed (or belongs to a rotated secret):
-        // register a fresh plugin-level client id.
+        if (![
+          'AGENT_CLIENT_UNAUTHORIZED',
+          'AGENT_CLIENT_NOT_FOUND',
+          'AGENT_CLIENT_OFFLINE',
+          // Another DSH home already owns this client id (copied ~/.dsh), or
+          // this call is missing the instance header a bound row requires:
+          // this home must get its own row.
+          'AGENT_CLIENT_INSTANCE_CONFLICT',
+          'AGENT_CLIENT_INSTANCE_REQUIRED',
+          'AGENT_CLIENT_RUNTIME_CONFLICT',
+        ].includes(code)) throw error
+        if (code === 'AGENT_CLIENT_INSTANCE_CONFLICT'
+          || code === 'AGENT_CLIENT_INSTANCE_REQUIRED'
+          || code === 'AGENT_CLIENT_RUNTIME_CONFLICT') {
+          this.lastError = 'This DSH home shared another home’s cloud identity; registering a new one.'
+        }
+        // The cloud row expired/was removed, belongs to a rotated secret, or is
+        // bound to another DSH home: register a fresh client id.
         this.clientId = ''
         this.secret = ''
       }
     }
     this.clientId = this.newClientId()
     this.secret = ''
-    const result = await this.client.agentRegister({ ...info, client_id: this.clientId })
+    const result = await this.client.agentRegister(
+      { ...info, client_id: this.clientId },
+      '',
+      this.instanceId,
+      this.runtimeId,
+    )
     const secret = typeof result?.client_secret === 'string' ? result.client_secret : ''
     if (!secret) {
       this.clientId = ''
@@ -289,22 +453,65 @@ export class AgentClientPresence {
       clearInterval(this.heartbeatTimer)
       this.heartbeatTimer = null
     }
+    if (this.rebindTimer !== null) {
+      clearTimeout(this.rebindTimer)
+      this.rebindTimer = null
+    }
     if (disconnect && this.clientId && this.secret) {
       try {
-        await this.client.agentDisconnect(this.clientId, this.secret)
+        await this.client.agentDisconnect(this.clientId, this.secret, this.instanceId, this.runtimeId)
       } catch {
         // Offline cleanup is best effort; the lease expires on its own.
       }
     }
   }
 
+  /**
+   * Drop an identity the cloud has bound to a different DSH home and register
+   * this home as its own client. Called when a worker call answers
+   * AGENT_CLIENT_INSTANCE_CONFLICT (a copied ~/.dsh).
+   */
+  async rebindIdentity() {
+    this.online = false
+    this.lastError = 'This DSH home shared another home’s cloud identity; registering a new one.'
+    this.clientId = ''
+    this.secret = ''
+    try {
+      await this.registerPresence()
+      if (this.clientId && this.secret) {
+        this.online = true
+        this.lastError = ''
+        return true
+      }
+    } catch (error) {
+      this.lastError = `${errorCode(error)}: ${errorMessage(error)}`
+    }
+    return false
+  }
+
+  /** Retry the whole presence handshake after a failed rebind. */
+  scheduleRebind() {
+    if (this.rebindTimer !== null) return
+    this.rebindTimer = setTimeout(() => {
+      this.rebindTimer = null
+      void this.onAuthChanged()
+    }, 5_000)
+    if (typeof this.rebindTimer.unref === 'function') this.rebindTimer.unref()
+  }
+
   async heartbeat() {
     if (!this.running || !this.clientId || !this.secret) return
     try {
-      const result = await this.client.agentHeartbeat(this.clientId, this.secret, {
-        accepting_web_tasks: this.accepting,
-        capabilities: this.capabilities(),
-      })
+      const result = await this.client.agentHeartbeat(
+        this.clientId,
+        this.secret,
+        {
+          accepting_web_tasks: this.accepting,
+          capabilities: this.capabilities(),
+        },
+        this.instanceId,
+        this.runtimeId,
+      )
       if (!this.running) return
       this.online = true
       this.lastError = ''
@@ -319,6 +526,14 @@ export class AgentClientPresence {
         this.online = false
         this.lastError = 'AUTH_REQUIRED: sign in again.'
         await this.stop()
+        return
+      }
+      if (isInstanceConflict(error)) {
+        const rebound = await this.rebindIdentity()
+        if (!rebound) {
+          this.running = false
+          this.scheduleRebind()
+        }
         return
       }
       this.online = false
@@ -338,8 +553,22 @@ export class AgentClientPresence {
   async claimLoop() {
     let backoff = MIN_BACKOFF_MS
     while (this.running && this.clientId && this.secret) {
+      // Hold the claim while the local cap is reached instead of awaiting the
+      // turn: awaiting it left every later dispatch pending until the current
+      // Agent turn finished, so it expired after five minutes without ever
+      // creating a DSH session.
+      if (this.turns.full) {
+        await this.turns.waitForSlot()
+        if (!this.running) break
+      }
       try {
-        const result = await this.client.agentClaim(this.clientId, this.secret, this.claimWaitMs)
+        const result = await this.client.agentClaim(
+          this.clientId,
+          this.secret,
+          this.claimWaitMs,
+          this.instanceId,
+          this.runtimeId,
+        )
         if (!this.running) break
         this.online = true
         this.lastError = ''
@@ -347,7 +576,7 @@ export class AgentClientPresence {
         backoff = MIN_BACKOFF_MS
         const turn = isRecord(result) ? result.turn : null
         if (isRecord(turn)) {
-          await this.handleTurn(turn)
+          this.turns.start(turn)
         }
       } catch (error) {
         if (!this.running) break
@@ -356,6 +585,16 @@ export class AgentClientPresence {
           this.lastError = 'AUTH_REQUIRED: sign in again.'
           this.running = false
           break
+        }
+        if (isInstanceConflict(error)) {
+          const rebound = await this.rebindIdentity()
+          if (!rebound) {
+            this.running = false
+            this.scheduleRebind()
+            break
+          }
+          backoff = MIN_BACKOFF_MS
+          continue
         }
         this.online = false
         this.lastError = `${errorCode(error)}: ${errorMessage(error)}`
@@ -375,13 +614,37 @@ export class AgentClientPresence {
       return
     }
     let started = false
+    // A delegated run executes here, so its deltas, reasoning and tool frames
+    // are reported into the cloud run log as they happen; the Web dock streams
+    // that log for both executors.
+    const relay = createTurnRelay({
+      post: events => this.client.agentTurnEvents(
+        this.clientId,
+        this.secret,
+        turn.id,
+        events,
+        this.instanceId,
+        this.runtimeId,
+      ),
+      onError: error => {
+        this.lastRelayError = `${errorCode(error)}: ${errorMessage(error)}`
+      },
+    })
     try {
-      const outcome = await runCloudTurn(this.agentContext, turn, {
+      const outcome = await this.runTurn(this.agentContext, turn, {
         agentPreset: this.config.agentPreset,
         defaultWorkspace: this.config.defaultWorkspace,
         turnTimeoutMs: this.config.turnTimeoutMs,
+        relay,
         onSession: async (dshSessionId) => {
-          await this.client.agentStartTurn(this.clientId, this.secret, turn.id, dshSessionId)
+          await this.client.agentStartTurn(
+            this.clientId,
+            this.secret,
+            turn.id,
+            dshSessionId,
+            this.instanceId,
+            this.runtimeId,
+          )
           started = true
         },
         onSessionBound: (dshSessionId, spaceId) => {
@@ -390,6 +653,7 @@ export class AgentClientPresence {
           }
         },
       })
+      await relay.dispose()
       if (outcome.ok) {
         await this.complete(turn.id, {
           status: 'idle',
@@ -404,6 +668,7 @@ export class AgentClientPresence {
         })
       }
     } catch (error) {
+      await relay.dispose().catch(() => undefined)
       // If start-turn was rejected (lease expired / cancelled) completion may
       // also be rejected; never claim success in that case.
       if (!started || !isAuthError(error)) {
@@ -420,7 +685,14 @@ export class AgentClientPresence {
   async complete(turnId, payload) {
     if (!turnId) return
     try {
-      await this.client.agentCompleteTurn(this.clientId, this.secret, turnId, payload)
+      await this.client.agentCompleteTurn(
+        this.clientId,
+        this.secret,
+        turnId,
+        payload,
+        this.instanceId,
+        this.runtimeId,
+      )
     } catch (error) {
       if (isAuthError(error)) {
         this.online = false
@@ -443,7 +715,7 @@ export class AgentClientPresence {
       return this.status()
     }
     if (!this.running) {
-      await this.ensureStarted()
+      await this.ensure()
       return this.status()
     }
     await this.heartbeat()
@@ -454,12 +726,16 @@ export class AgentClientPresence {
   status() {
     return {
       client_id: this.clientId,
+      instance_id: this.instanceId,
+      runtime_id: this.runtimeId,
       online: Boolean(this.running && this.online),
       connected: Boolean(this.running),
       accepting_web_tasks: this.accepting,
       capabilities: this.capabilities(),
       last_heartbeat_at: this.lastHeartbeatAt,
       last_error: this.lastError,
+      active_turns: this.turns.size,
+      max_concurrent_turns: this.maxConcurrentTurns,
       lease_seconds: this.leaseSeconds,
       heartbeat_seconds: Math.round(this.heartbeatMs / 1000),
       workspace: this.config.defaultWorkspace || '',
@@ -474,7 +750,12 @@ export class AgentClientPresence {
   /** Proof headers for the Host's own runtime/invoke request. */
   agentAuth() {
     if (!this.clientId || !this.secret) return null
-    return { clientId: this.clientId, secret: this.secret }
+    return {
+      clientId: this.clientId,
+      secret: this.secret,
+      instanceId: this.instanceId,
+      runtimeId: this.runtimeId,
+    }
   }
 }
 

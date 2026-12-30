@@ -612,3 +612,31 @@ Cloud Space panel there, run "派发给 AI", and confirm the new session appears
 in that workspace instead of `default-workspace`. The Host log carries
 `mcl-cloud: a page/service trigger created its Agent session outside the caller
 workspace …` if any hop drops the id again.
+
+## Concurrent cloud turns (2026-12-24, 0.13.3)
+
+Symptom: with one cloud-triggered Agent session already running, a new dispatch
+produced no DSH session. The trigger returned `success` with a cloud session id
+and `agent_session_state` later answered `unknown` / `turn_expired` ("The DSH
+client did not claim this turn before it expired"). Cause: `claimLoop` awaited
+`handleTurn`, so while one cloud session worked the plugin issued no claim at
+all; the next dispatch stayed `pending` and the cloud dropped it after the
+five-minute pending TTL.
+
+Fix: claimed turns run in a bounded `TurnPool` (`maxConcurrentTurns`, default
+3, 1–8) and the claim loop keeps polling until the cap is reached. One turn per
+*cloud session* is still the cloud's `session_busy` rule, and the Host
+heartbeat keeps refreshing the leases of all in-flight turns.
+
+```sh
+node --test test/*.test.mjs
+```
+
+New coverage: `test/agent-claim.test.mjs` — a second claimed turn starts while
+the first is still running; `maxConcurrentTurns: 1` restores the old serial
+order; a failing turn is completed as `failed` without stopping the loop; the
+config clamps to 1–8 and defaults above one.
+
+Live check after reinstalling and restarting DSH: dispatch task A, then task B
+while A's session is still running — B must appear as its own session within a
+few seconds instead of expiring after five minutes.

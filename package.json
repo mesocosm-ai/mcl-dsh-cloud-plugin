@@ -1,7 +1,7 @@
 {
   "name": "@mcl-space/dsh-cloud-plugin",
   "description": "DeepSeek Harness bundle: a right-sidebar tab that signs in to Mesocosm, lists hosted cloud Spaces, renders their MCL pages through the Host bridge, and ships the cloud Space authoring skill.",
-  "version": "0.13.0",
+  "version": "0.16.0",
   "type": "module",
   "icon": "./icon.svg",
   "main": "host/index.js",
@@ -15,6 +15,19 @@
   },
   "files": [
     "host/**/*.js",
+    "preview/runtime/**/*.py",
+    "preview/runtime/sdk/**/*.py",
+    "preview/runtime/vendor/**/*.py",
+    "preview/runtime/vendor/websockets/LICENSE",
+    "preview/runtime/vendor/README.md",
+    "preview/runtime/vendor-python.build.json",
+    "preview/scripts/vendor-python.mjs",
+    "preview/host/preview-app.js",
+    "preview/host/build.json",
+    "preview/scripts/build-harness.mjs",
+    "preview/web/app.js",
+    "preview/fixtures/**/*.json",
+    "preview/fixtures/**/*.css",
     "client/client.js",
     "client/THIRD_PARTY_NOTICES.md",
     "cordis.patch.yml",
@@ -53,7 +66,8 @@
     "build:client": "node scripts/build-client.mjs",
     "test": "node --test test/*.test.mjs",
     "check:pack": "node scripts/check-pack.mjs",
-    "market:verify": "node scripts/verify-market-index.mjs"
+    "market:verify": "node scripts/verify-market-index.mjs",
+    "vendor:preview": "node preview/scripts/vendor-python.mjs"
   },
   "dsh": {
     "bundle": {
@@ -68,7 +82,7 @@
     }
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+    "dsh": ">=0.4.0-rc.1"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.18.1"

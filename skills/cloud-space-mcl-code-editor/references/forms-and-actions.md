@@ -76,15 +76,32 @@ def handle_search:
 
 ## Upload
 
-`[upload]` copies chosen files into the cloud runtime snapshot and reports managed copies through
-`input_context` (`file_name`, `file_size`, `file_type`, `file_path`).
+`[upload]` writes the picked file into the Space file library when the host supplies an upload
+adapter. The Cloud Space panel does; a plain web page or the renderer without an adapter shows the
+normal "unavailable" state.
 
-- Upload paths are managed copies inside the Space runtime snapshot and expire when the snapshot
-  changes; move anything you must keep into `db`/`self.data` or a Space file during the same call.
-- Host the read inside MCS: `files.read_bytes`/`files.read_text` on `file_path`, then write a durable
-  copy through the `files` port or persist fields in `db`.
-- A hosted Space does not fetch remote URLs or run shell commands; an upload is the only inbound file
-  path besides the Space file tree itself.
+The descriptor in `input_context` is an object with:
+
+| field | meaning |
+| :--- | :--- |
+| `file_name` / `file_size` / `file_type` | original name, bytes, MIME |
+| `file_path` | host-managed path (Space-relative in the Cloud panel) |
+| `url` | short-lived read URL (1 hour); render it now, never store it |
+| `storage_path` | durable `assets/uploads/...` path; store **this** in `db`/`self.data` |
+| `expires_at` | when `url` stops working |
+
+- P0 accepts images only: png / jpg / jpeg / webp / gif. The bridge caps at 50 MiB and the cloud
+  re-checks the tier limit and the real bytes (a renamed `.png` is rejected).
+- Re-sign on read instead of persisting the URL: `space_files.sign(storage_path)` returns a fresh
+  `{url, token, expires_at}`; the cloud binds it to the Space and the viewer's account. List/detail
+  MCS methods should call it per request, not cache the URL.
+- Deleting an asset must delete its file (`DELETE /files/{path}` through the files port) and clear
+  `storage_path`; rendered pages then stop serving the old URL.
+- Uploads are not runtime-snapshot copies: the file appears in `GET /files`, in the export zip and
+  is removed with the Space (soft delete window + purge). Do not tell page authors that the file
+  expires with a snapshot.
+- A hosted Space still cannot fetch remote URLs or run shell commands; `[upload]` is the only
+  inbound file path besides the Space file tree itself.
 
 ## Actions
 

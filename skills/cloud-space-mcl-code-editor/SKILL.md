@@ -101,7 +101,7 @@ def list_tasks:
 
 The source of truth is the cloud file tree; there is no local checkout to `read`/`edit`. Use these tools for code work — their schemas carry the arguments and return shapes:
 
-- **Search:** `cloud_space_inspect` `action: "grep"` finds a file, route, handler, component id or text.
+- **Search:** `cloud_space_inspect` `action: "grep"` finds a file, route, handler, component id or text. Scope with `path` (one file or a directory prefix) and/or `include` (glob); the result echoes `searchedPaths`.
 - **Read:** `cloud_space_inspect` `action: "read"` returns the current numbered source and its `etag`.
 - **View:** `cloud_space_inspect` `action: "render"` shows the page as plain text after `init` with all styles stripped — headings, buttons, inputs, conditions, loops, open dialogs.
 - **Edit:** `cloud_space_write` `action: "edit"` changes existing code by anchor; `action: "write"` creates or fully replaces a file; `action: "delete"` removes one file.
@@ -114,10 +114,14 @@ The source of truth is the cloud file tree; there is no local checkout to `read`
 - **Keep `verify` on** for `.mcl`/`.mcs`: the write compiles itself and returns `verify.diagnostics`; fix errors before invoking.
 - **Never mix local and cloud tools.** `mcl_compile` cannot compile a hosted Space, and a cloud id is not a local Space path.
 
+## Optional local preview
+
+When the DSH plugin has `previewSdkRoot` / `previewPython` configured and a real browser is available, a developer can verify a **local draft** with real Chromium and the production DOM renderer without publishing or touching hosted data. The same `cloud_space_invoke` takes `previewId` + real `@ui.*` actions; lifecycle is `cloud_space_preview_open/get/reset/close`. Use it for visible controls, CSS/computed styles and real screenshots; use hosted tools for the actual cloud state. Direct methods prove runtime only (`visualEffect:"not_checked"`). Read `references/local-preview.md` before the first preview, on a failed/stale ref, for the synthetic `devspace` workflow and for known renderer/capability gaps (dialog dismissal and select automation are not claimed working). Preview is optional: never silently replace a hosted call with a local one when a preview ID is invalid/expired.
+
 ## Workflow
 
 1. **Locate the target.** The `space` argument takes an id, display name or slug; call `cloud_space_list` when the id is unknown, and `cloud_space_create` for a new Space.
-2. **Map the page before editing it.** `cloud_space_inspect` with `targets: ["mcl", "mcs", "files"]` lists pages, routes, page and service methods, diagnostics and the file manifest; `action: "grep"` locates a handler or component, `action: "read"` returns the exact current text and `etag` of the file you will change. `action: "render"` shows what the page actually renders, without source.
+2. **Aggregate first, then narrow.** If the Space exposes an aggregate service method (`overview` / `board` / `digest` — check the method list), call it once with `cloud_space_invoke`: one small result carries the KPI counts, current iteration, directories and the tasks to advance. Only then inspect, one target at a time. `cloud_space_inspect` defaults to `verbosity: "summary"` (page routes + method names, service name/description/access, counts — no schemas); pass `method: "save_task"` for just that method's schema, and raise `verbosity` to `"schema"` only when every schema is really needed. Ask for `targets: ["mcl"]`, `["mcs"]`, `["data"]` or `["files"]` separately — never start with `["mcl", "mcs", "data", "files"]`: on a real Space that is ~184 KB and gets truncated. `action: "grep"` locates a handler or component (`path` scopes, `include` filters), `action: "read"` returns the exact current text and `etag` of the file you will change, and `action: "render"` shows what the page actually renders, without source. Watch `_meta.bytes`: when a result is over budget it says `truncated: true`, gives per-target counts in `summary`, and writes the full JSON to `.dsh/spill/` in this workspace — open that path with `read` or `grep` instead of re-issuing the same wide inspect.
 3. **Choose the data shape.** Small configuration and derived values: page state or `self.data` roots. Records and lists: `db`. Details in `references/services-and-data.md`.
 4. **Write the page.** Structure and layout in `<view>`, visuals in `<style>`, behavior in `<script>`. Copy the property-block indentation exactly.
 5. **Write the service.** `main.mcs` methods with `@desc` / `@input` / `@return` / `@flow`. Page and service names must not collide.
@@ -154,6 +158,7 @@ Do not read front to back. Pick the one scenario that matches the request, open 
 | `references/forms-and-actions.md` | Search boxes, forms, validation, upload, submit, button feedback | Inputs & `input_context` · Form field & rules · Upload · Actions · Notice · Event payloads · Submit flow |
 | `references/data-views.md` | Lists and tables, sorting/paging, detail dialogs, menus, charts | Table · Lists · Pagination · Empty/loading · Charts · Dialog/menu/popover/tooltip · Badge/progress · Events · Complete example |
 | `references/services-and-data.md` | Writing MCS methods, saving/querying data, hosted runtime boundaries, files port, errors | Service methods · Structured subset & budgets · Namespaces · `self.data` · `db` · Hosted boundaries · Capability ports · Errors & verification · Complete examples |
+| `references/local-preview.md` | Explicit local preview setup needed by the host; real browser click/typing vs runtime calls; screenshot/style/ref workflow; paused polls; reset/expiry; known gaps |
 | `references/troubleshooting.md` | Compile errors, unstyled page, dead button, data not saved, runtime exception, wrong render | Where errors surface · Triage · Codes by family · Silent traps · Runtime limits · Reproduce |
 
 Cloud has no `agent-sessions.md` or `scheduled-tasks.md` reference. DSH Agent sessions are conditionally usable via the DSH plugin (see `references/services-and-data.md` → Hosted boundaries); scheduled tasks remain unavailable in hosted code.

@@ -1,0 +1,137 @@
+name: finalize
+
+# Recovery/finish path for a version that is already public on npm.
+#
+# Use it when the `release` workflow stopped after `npm publish` (npm staged the
+# version, the registry was still propagating, or a later step failed). It never
+# publishes to npm; it only verifies the public version, creates the GitHub
+# release from the exact registry tarball, and appends the npm entry to the
+# market index.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published version, for example 0.13.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finalize-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: '@mcl-space/dsh-cloud-plugin'
+
+jobs:
+  finalize:
+    name: release assets and index for a public version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'v${{ inputs.version }}'
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dev tooling
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: The version is public on npm
+        run: |
+          set -euo pipefail
+          version="${{ inputs.version }}"
+          if ! npm view "${PACKAGE_NAME}@${version}" version >/dev/null 2>&1; then
+            echo "::error::${PACKAGE_NAME}@${version} is not public. Approve the staged version first (npm stage list / npmjs.com), then run this workflow again."
+            npm dist-tag ls "${PACKAGE_NAME}" || true
+            exit 1
+          fi
+
+      - name: Host and client tests
+        run: npm test
+
+      - name: Packed file list and identity
+        run: npm run check:pack
+
+      - name: Plugin index
+        run: npm run market:verify
+
+      - name: The release asset is the registry tarball
+        id: pack
+        run: |
+          set -euo pipefail
+          version="${{ inputs.version }}"
+          npm pack --ignore-scripts
+          tarball="$(ls -1 ./*-dsh-cloud-plugin-*.tgz | head -1)"
+          url="$(npm view "${PACKAGE_NAME}@${version}" dist.tarball)"
+          curl -fsSL "${url}" -o /tmp/registry.tgz
+          local_sum="$(sha256sum "${tarball}" | cut -d' ' -f1)"
+          registry_sum="$(sha256sum /tmp/registry.tgz | cut -d' ' -f1)"
+          echo "repository ${local_sum}"
+          echo "registry   ${registry_sum}"
+          if [ "${local_sum}" != "${registry_sum}" ]; then
+            echo "::error::the registry tarball differs from the packed tarball"
+            exit 1
+          fi
+          cp /tmp/registry.tgz "${tarball}"
+          sha256sum "${tarball}" > SHA256SUMS
+          echo "tarball=${tarball}" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub release if it does not exist yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${{ inputs.version }}"
+          tarball="${{ steps.pack.outputs.tarball }}"
+          if gh release view "v${version}" >/dev/null 2>&1; then
+            echo "release v${version} already exists; leaving it unchanged"
+            exit 0
+          fi
+          notes="docs/release-notes/${version}.md"
+          if [ -f "${notes}" ]; then
+            gh release create "v${version}" "${tarball}" SHA256SUMS \
+              --title "v${version}" --notes-file "${notes}"
+          else
+            gh release create "v${version}" "${tarball}" SHA256SUMS \
+              --title "v${version}" --generate-notes
+          fi
+
+      - name: Append the npm version to the market index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${{ inputs.version }}"
+          published_at="$(npm view "${PACKAGE_NAME}@${version}" time --json | node -e '
+            let raw = ""
+            process.stdin.on("data", chunk => { raw += chunk })
+            process.stdin.on("end", () => {
+              const value = JSON.parse(raw)[process.argv[1]]
+              if (!value) process.exit(2)
+              console.log(Math.floor(Date.parse(value) / 1000))
+            })
+          ' "${version}")"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          work="$(mktemp -d)"
+          git clone --quiet --depth 1 --branch market-index "${remote}" "${work}"
+          cp "${work}/index.json" index.json
+          node scripts/build-market-index.mjs --source=npm --published-at="${published_at}"
+          cp index.json "${work}/index.json"
+          mkdir -p "${work}/icons"
+          cp icons/cloud-space.svg "${work}/icons/cloud-space.svg"
+          git -C "${work}" add -A
+          if git -C "${work}" diff --cached --quiet; then
+            echo "market index already lists ${PACKAGE_NAME}@${version}"
+            exit 0
+          fi
+          git -C "${work}" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m "market: ${PACKAGE_NAME}@${version}"
+          git -C "${work}" push --quiet origin market-index

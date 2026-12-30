@@ -7,11 +7,11 @@ import { CloudBridgeError } from '../host/errors.js'
 import { CloudClient } from '../host/cloud-client.js'
 import { createCloudHandler } from '../host/routes.js'
 
-async function withBridge(client, run) {
+async function withBridge(client, run, config = {}) {
   const handler = createCloudHandler({
     client,
     tokens: { read: async () => null },
-    config: { apiBase: 'https://api.mesocosm.im/api/cloud/v1', clientVersion: 'test' },
+    config: { apiBase: 'https://api.mesocosm.im/api/cloud/v1', clientVersion: 'test', ...config },
     resolveWebOrigin: () => 'https://www.mesocosm.im',
   })
   const server = createServer((req, res) => { void handler(req, res) })
@@ -132,19 +132,109 @@ test('GET space templates selects locale and returns a safe compact catalog', as
       templates: [
         {
           id: 'tpl-1',
+          slug: '',
           name: 'Research',
           description: 'Start research.',
+          overview: '',
           previewUrl: 'https://cdn.example.test/research.png',
+          screenshots: [
+            'https://cdn.example.test/research.png',
+            'https://cdn.example.test/second.png',
+          ],
+          category: '',
+          version: '',
+          creator: '',
+          updatedAt: '',
+          skillCount: 0,
+          mcpCount: 0,
+          hasBackend: false,
         },
         {
           id: 'tpl-2',
+          slug: '',
           name: 'Unsafe preview',
           description: '',
+          overview: '',
           previewUrl: 'https://cdn.example.test/safe.png',
+          screenshots: ['https://cdn.example.test/safe.png'],
+          category: '',
+          version: '',
+          creator: '',
+          updatedAt: '',
+          skillCount: 0,
+          mcpCount: 0,
+          hasBackend: false,
         },
-        { id: 'tpl-3', name: 'No preview', description: '', previewUrl: '' },
+        {
+          id: 'tpl-3',
+          slug: '',
+          name: 'No preview',
+          description: '',
+          overview: '',
+          previewUrl: '',
+          screenshots: [],
+          category: '',
+          version: '',
+          creator: '',
+          updatedAt: '',
+          skillCount: 0,
+          mcpCount: 0,
+          hasBackend: false,
+        },
       ],
     })
+  })
+})
+
+test('GET space templates/:slug/detail forwards the public detail rows', async () => {
+  let received
+  const client = {
+    getSpaceTemplate: async (slug, locale) => {
+      received = { slug, locale }
+      return {
+        id: 'tpl-1',
+        public_slug: 'dev-workspace',
+        name: 'Dev Workspace',
+        description: 'One page for the whole project.',
+        overview: '## What it does\n\n- Project map',
+        category: 'research',
+        version: '1.2',
+        creator_name: 'Mesocosm',
+        screenshot_urls: ['https://cdn.example.test/dev.png'],
+        skill_count: 2,
+        mcp_count: 1,
+        skills: [
+          { name: 'project-map', description: 'Map the repo.', source: 'builtin' },
+          { name: 'research', description: '', source: 'market' },
+        ],
+        mcps: [
+          { server_name: 'search', purpose: 'Web search', required: true },
+        ],
+      }
+    },
+  }
+  await withBridge(client, async base => {
+    const response = await fetch(`${base}/api/cloud-space/space-templates/dev-workspace/detail?locale=zh-CN`)
+    assert.equal(response.status, 200)
+    assert.deepEqual(received, { slug: 'dev-workspace', locale: 'zh-CN' })
+    const payload = await response.json()
+    assert.equal(payload.template.name, 'Dev Workspace')
+    assert.equal(payload.template.slug, 'dev-workspace')
+    assert.equal(payload.template.skillCount, 2)
+    assert.equal(payload.template.overview.startsWith('## What it does'), true)
+    assert.deepEqual(payload.template.skills, [
+      { name: 'project-map', description: 'Map the repo.', source: 'builtin' },
+      { name: 'research', description: '', source: 'market' },
+    ])
+    assert.deepEqual(payload.template.mcps, [
+      { serverName: 'search', purpose: 'Web search', required: true },
+    ])
+
+    const wrongMethod = await fetch(`${base}/api/cloud-space/space-templates/dev-workspace/detail`, {
+      method: 'POST',
+    })
+    assert.equal(wrongMethod.status, 405)
+    assert.equal(wrongMethod.headers.get('allow'), 'GET')
   })
 })
 
@@ -228,4 +318,219 @@ test('CloudClient loads the public published-template catalog without a template
   assert.equal(request.init.headers.authorization, undefined)
   assert.equal(templates[0].id, 'published-template-id')
   assert.equal(templates[0].public_slug, 'research-starter')
+})
+
+test('PATCH spaces/:id forwards a trimmed rename and never clears the description', async () => {
+  let received
+  const client = {
+    updateSpace: async (spaceId, patch) => {
+      received = { spaceId, patch }
+      return { space: { id: spaceId, name: patch.name, description: 'kept' } }
+    },
+  }
+  await withBridge(client, async base => {
+    const response = await fetch(`${base}/api/cloud-space/spaces/space-1`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: '  Renamed  ' }),
+    })
+    assert.equal(response.status, 200)
+    assert.deepEqual(received, { spaceId: 'space-1', patch: { name: 'Renamed' } })
+
+    const empty = await fetch(`${base}/api/cloud-space/spaces/space-1`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    })
+    assert.equal(empty.status, 400)
+    assert.equal((await empty.json()).code, 'INVALID_BODY')
+
+    const extra = await fetch(`${base}/api/cloud-space/spaces/space-1`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'x', runtime_mode: 'strict' }),
+    })
+    assert.equal(extra.status, 400)
+
+    const blank = await fetch(`${base}/api/cloud-space/spaces/space-1`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: '   ' }),
+    })
+    assert.equal(blank.status, 400)
+  })
+})
+
+test('POST spaces/:id/save-as-template forwards the admin template metadata', async () => {
+  let received
+  const client = {
+    saveSpaceAsTemplate: async (spaceId, body) => {
+      received = { spaceId, body }
+      return { template: { id: 'tpl-1', name: body.translations['en-US'].name } }
+    },
+  }
+  await withBridge(client, async base => {
+    const body = {
+      translations: {
+        'en-US': { name: 'Research starter', description: 'Start here' },
+        'zh-CN': { name: '调研起步', description: '从这里开始' },
+      },
+      category: 'research',
+      displayVersion: '1.0',
+      publicSlug: 'research-starter',
+      screenshotUrls: ['https://cdn.example.test/a.png'],
+      mcpOverrides: [{ server_name: 'search', purpose: 'Web search' }],
+      isEnabled: true,
+      changeSummary: 'From the client',
+      includeData: true,
+    }
+    const response = await fetch(`${base}/api/cloud-space/spaces/space-1/save-as-template`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    assert.equal(response.status, 201)
+    assert.deepEqual(await response.json(), { template: { id: 'tpl-1', name: 'Research starter' } })
+    assert.deepEqual(received, { spaceId: 'space-1', body })
+
+    const unsupported = await fetch(`${base}/api/cloud-space/spaces/space-1/save-as-template`)
+    assert.equal(unsupported.status, 405)
+    assert.match(unsupported.headers.get('allow') || '', /POST/)
+  })
+})
+
+test('POST space-templates/images forwards a raw multipart upload', async () => {
+  let received
+  const client = {
+    uploadTemplateImage: async (rawBody, contentType) => {
+      received = { rawBody, contentType }
+      return { url: 'https://cdn.example.test/template.png' }
+    },
+  }
+  await withBridge(client, async base => {
+    const form = new FormData()
+    form.append('file', new Blob([Buffer.from('89504e470d0a1a0a', 'hex')], { type: 'image/png' }), 'shot.png')
+    const response = await fetch(`${base}/api/cloud-space/space-templates/images`, {
+      method: 'POST',
+      body: form,
+    })
+    assert.equal(response.status, 201)
+    assert.deepEqual(await response.json(), { url: 'https://cdn.example.test/template.png' })
+    assert.ok(Buffer.isBuffer(received.rawBody))
+    assert.match(received.contentType, /^multipart\/form-data;\s*boundary=/i)
+    assert.ok(received.rawBody.includes(Buffer.from('name="file"')))
+
+    const wrongType = await fetch(`${base}/api/cloud-space/space-templates/images`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    })
+    assert.equal(wrongType.status, 400)
+    assert.equal((await wrongType.json()).code, 'INVALID_BODY')
+  })
+})
+
+test('DELETE spaces/:id forwards a soft delete', async () => {
+  let received
+  const client = {
+    deleteSpace: async (spaceId) => {
+      received = spaceId
+      return { space: { id: spaceId, status: 'deleted' }, purge_after: '2027-01-25T00:00:00Z' }
+    },
+  }
+  await withBridge(client, async base => {
+    const response = await fetch(`${base}/api/cloud-space/spaces/space-1`, { method: 'DELETE' })
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), {
+      space: { id: 'space-1', status: 'deleted' },
+      purge_after: '2027-01-25T00:00:00Z',
+    })
+    assert.equal(received, 'space-1')
+
+    const unsupported = await fetch(`${base}/api/cloud-space/spaces/space-1`, { method: 'PUT' })
+    assert.equal(unsupported.status, 405)
+    assert.match(unsupported.headers.get('allow') || '', /GET, PATCH, DELETE/)
+  })
+})
+
+test('GET capabilities exposes the Host upload switch', async () => {
+  await withBridge({}, async base => {
+    const enabled = await fetch(`${base}/api/cloud-space/capabilities`)
+    assert.equal(enabled.status, 200)
+    assert.deepEqual(await enabled.json(), {
+      file_upload: true,
+      max_upload_bytes: 50 * 1024 * 1024,
+    })
+  })
+  await withBridge({}, async base => {
+    const disabled = await fetch(`${base}/api/cloud-space/capabilities`)
+    assert.equal((await disabled.json()).file_upload, false)
+  }, { fileUpload: false })
+})
+
+test('POST files/upload writes bytes and returns a durable descriptor', async () => {
+  const writes = []
+  const client = {
+    apiBase: 'https://api.mesocosm.im/api/cloud/v1',
+    writeBytes: async (spaceId, path, body, contentType) => {
+      writes.push({ spaceId, path, body: Buffer.from(body), contentType })
+      return { file: { path } }
+    },
+    signFile: async (spaceId, path, ttlSeconds) => ({
+      path,
+      url: null,
+      token: 'tok-1',
+      account_id: 'acct-1',
+      expires_at: '2026-12-29T10:00:00',
+      ttl_seconds: ttlSeconds,
+    }),
+  }
+  await withBridge(client, async base => {
+    const image = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])
+    const response = await fetch(
+      `${base}/api/cloud-space/spaces/space-1/files/upload?filename=${encodeURIComponent('相册 01.png')}`,
+      { method: 'POST', headers: { 'content-type': 'image/png' }, body: image },
+    )
+    assert.equal(response.status, 201)
+    const payload = await response.json()
+    assert.equal(payload.file.file_name, '相册 01.png')
+    assert.equal(payload.file.file_size, image.length)
+    assert.equal(payload.file.file_type, 'image/png')
+    assert.match(payload.file.storage_path, /^assets\/uploads\/\d{6}\/[0-9a-f-]{36}\.png$/)
+    assert.equal(payload.file.file_path, payload.file.storage_path)
+    // Local blob stores have no presigned URL: the bridge composes the API one.
+    assert.match(payload.file.url, /\/spaces\/space-1\/files\/download\?/)
+    assert.match(payload.file.url, /token=tok-1/)
+    assert.match(payload.file.url, /account_id=acct-1/)
+    assert.equal(writes.length, 1)
+    assert.equal(writes[0].spaceId, 'space-1')
+    assert.equal(writes[0].contentType, 'image/png')
+    assert.deepEqual(writes[0].body, image)
+  })
+})
+
+test('POST files/upload rejects non-images and disables cleanly', async () => {
+  const client = { writeBytes: async () => { throw new Error('must not write') } }
+  await withBridge(client, async base => {
+    const svg = await fetch(
+      `${base}/api/cloud-space/spaces/space-1/files/upload?filename=note.svg`,
+      { method: 'POST', headers: { 'content-type': 'image/svg+xml' }, body: '<svg/>' },
+    )
+    assert.equal(svg.status, 415)
+    assert.equal((await svg.json()).code, 'UNSUPPORTED_FILE_TYPE')
+
+    const traversal = await fetch(
+      `${base}/api/cloud-space/spaces/space-1/files/upload?filename=${encodeURIComponent('../../x.txt')}`,
+      { method: 'POST', body: 'hello' },
+    )
+    assert.equal(traversal.status, 415)
+  })
+  await withBridge(client, async base => {
+    const disabled = await fetch(
+      `${base}/api/cloud-space/spaces/space-1/files/upload?filename=a.png`,
+      { method: 'POST', body: 'x' },
+    )
+    assert.equal(disabled.status, 403)
+    assert.equal((await disabled.json()).code, 'FILE_UPLOAD_DISABLED')
+  }, { fileUpload: false })
 })

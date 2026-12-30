@@ -20,6 +20,16 @@ export const SPACE_CONTEXT_CLOSE = '[/Mesocosm Cloud Space - trusted context]'
 /** Durable user-message source kind for the injected block. */
 export const SPACE_CONTEXT_SOURCE = 'mcl-cloud-space'
 
+/**
+ * Message sources whose text carries `/cloud-space-<id>` references.
+ *
+ * `user` is the composer's claim; `schedule` is a delivered automation task,
+ * whose stored prompt is user-authored text that may hold the same chips.
+ * Every other source — including this plugin's own injected block — is
+ * excluded so one injection can never trigger another.
+ */
+export const REFERENCE_MESSAGE_SOURCES = Object.freeze(['user', 'schedule'])
+
 const REFERENCE_PATTERN = /(?<![\w/-])\/cloud-space-([A-Za-z0-9_-]{1,64})/gu
 const TRUNCATION_HINT = '完整内容用 `cloud_space_inspect` 读 `SPACE.md`'
 
@@ -58,7 +68,7 @@ export function extractReferencesFromMessages(messages) {
   const out = []
   for (const message of Array.isArray(messages) ? messages : []) {
     if (!isRecord(message) || message.role !== 'user') continue
-    if (message.source?.kind !== 'user') continue
+    if (!REFERENCE_MESSAGE_SOURCES.includes(message.source?.kind)) continue
     for (const block of Array.isArray(message.content) ? message.content : []) {
       if (isRecord(block) && block.type === 'text' && typeof block.text === 'string') {
         out.push(...extractSpaceReferences(block.text))

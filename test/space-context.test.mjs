@@ -59,6 +59,15 @@ test('extractSpaceReferences mirrors the composer userText rule', () => {
   assert.deepEqual(extractReferencesFromMessages(messages).map(item => item.ref), ['space-1'])
 })
 
+test('extractReferencesFromMessages also reads a scheduled delivery, never its own block', () => {
+  const messages = [
+    { role: 'user', source: { kind: 'schedule' }, content: [{ type: 'text', text: '每天汇总 /cloud-space-space-1 的变化' }] },
+    { role: 'user', source: { kind: 'mcl-cloud-space' }, content: [{ type: 'text', text: '/cloud-space-space-2' }] },
+    { role: 'assistant', source: { kind: 'schedule' }, content: [{ type: 'text', text: '/cloud-space-space-3' }] },
+  ]
+  assert.deepEqual(extractReferencesFromMessages(messages).map(item => item.ref), ['space-1'])
+})
+
 test('resolveReference uses the same id / name / slug rules as the tools', async () => {
   const client = fakeClient({ spaces: [space(), space({ id: 'space-2', slug: 'beta', name: 'Beta' })] })
   assert.equal((await resolveReference({ client }, 'space-1')).id, 'space-1')
@@ -402,4 +411,27 @@ test('the built client bundle carries the signed-out / entry hint', async () => 
   assert.ok(source.includes('先登录 Mesocosm'))
   assert.ok(source.includes("error?.status === 401 || error?.code === 'AUTH_REQUIRED'"))
   assert.ok(source.includes('openCloudSpaceTab(sidebarRight, null)'))
+})
+
+test('pre-step injects Space context for a scheduled delivery', async () => {
+  const client = fakeClient()
+  const bindings = new SessionSpaceBindings()
+  const handler = createSpaceContextPreStep({
+    client,
+    bindings,
+    now: () => NOW,
+    makeMessage: (text, meta) => ({ id: 'ctx', role: 'user', content: [{ type: 'text', text }], source: { kind: 'mcl-cloud-space', ...meta } }),
+  })
+  const payload = { agent: { id: 'session-scheduled' }, signal: { aborted: false } }
+  const scheduled = {
+    id: 'm-schedule',
+    role: 'user',
+    source: { kind: 'schedule' },
+    content: [{ type: 'text', text: '每天汇总 /cloud-space-space-1 的变化' }],
+  }
+  const result = await handler(payload, async () => ({ kind: 'enter', messages: [scheduled] }))
+  assert.equal(result.messages.length, 2)
+  assert.equal(result.messages[1].source.kind, 'mcl-cloud-space')
+  assert.ok(result.messages[1].content[0].text.includes('Alpha body.'))
+  assert.equal(bindings.resolve('session-scheduled'), 'space-1')
 })

@@ -44,7 +44,30 @@ function fakeWorkspace(path, sessionIds = []) {
   }
 }
 
-function fakeContext({ initiator, workspaces = [], byPath = new Map(), defaultDirectory = '' } = {}) {
+/**
+ * A Workspace as DSH 0.4 records it: the directory lives on the workspace's
+ * environment, and the record itself no longer has a `path` field.
+ */
+function fakeEnvironmentWorkspace(directory, sessionIds = []) {
+  return {
+    id: `ws-${directory}`,
+    defaultEnvironmentId: `env-${directory}`,
+    directory,
+    sessionIds,
+    attached: [],
+    async attachSession(sessionId) {
+      this.attached.push(sessionId)
+    },
+  }
+}
+
+function fakeContext({
+  initiator,
+  workspaces = [],
+  byPath = new Map(),
+  defaultDirectory = '',
+  environments = undefined,
+} = {}) {
   const created = []
   const resumed = []
   return {
@@ -64,7 +87,11 @@ function fakeContext({ initiator, workspaces = [], byPath = new Map(), defaultDi
     get: name => {
       if (name === 'agentDefaultModel') return { currentSelection: () => ({ provider: 'deepseek', model: 'test' }) }
       if (name === 'workspaceRegistry') {
-        return { list: () => workspaces, resolveByPath: async path => byPath.get(path) }
+        return {
+          list: () => workspaces,
+          resolveByPath: async path => byPath.get(path),
+          ...(environments === undefined ? {} : { environments }),
+        }
       }
       if (name === 'workingDirectory') return defaultDirectory === '' ? undefined : { defaultDirectory }
       return undefined
@@ -145,6 +172,53 @@ test('a new session is created at the workspace canonical path, not the symlinke
 
   assert.equal(ctx.created[0].meta.cwd, '/work/alpha-real')
   assert.deepEqual(workspace.attached.length, 1)
+})
+
+// DSH 0.4 removed `Workspace.path`; the directory moved to the workspace's
+// environment and is read through `workspaceRegistry.environments`.
+test('a 0.4 workspace starts the session in its default environment directory', async () => {
+  const workspace = fakeEnvironmentWorkspace('/work/alpha-real', ['session-caller'])
+  const initiator = { id: 'session-caller', agent: fakeAgent({ id: 'session-caller', cwd: '/work/alpha-link' }) }
+  const environments = { mainDirectory: id => (id === workspace.defaultEnvironmentId ? workspace.directory : undefined) }
+  const ctx = fakeContext({ initiator, workspaces: [workspace], environments })
+
+  const result = await runCloudTurn(ctx, mclTurn({ initiator_session_id: 'session-caller' }), options)
+
+  assert.equal(result.ok, true)
+  assert.equal(ctx.created[0].meta.cwd, '/work/alpha-real')
+  assert.deepEqual(workspace.attached, [result.dsh_session_id])
+})
+
+test('a 0.3 workspace without an environment still resolves through path', async () => {
+  const workspace = fakeWorkspace('/work/legacy', ['session-caller'])
+  const initiator = { id: 'session-caller', agent: fakeAgent({ id: 'session-caller', cwd: '/work/legacy-link' }) }
+  // A registry that has no `environments` table must not break the lookup.
+  const ctx = fakeContext({ initiator, workspaces: [workspace] })
+
+  await runCloudTurn(ctx, mclTurn({ initiator_session_id: 'session-caller' }), options)
+
+  assert.equal(ctx.created[0].meta.cwd, '/work/legacy')
+})
+
+test('an unreadable environment never fails the turn', async () => {
+  const workspace = fakeEnvironmentWorkspace('/work/alpha', ['session-caller'])
+  const initiator = { id: 'session-caller', agent: fakeAgent({ id: 'session-caller', cwd: '/work/link' }) }
+  const environments = {
+    mainDirectory: () => {
+      throw new Error('EnvironmentUnknownError')
+    },
+  }
+  const ctx = fakeContext({ initiator, workspaces: [workspace], environments })
+
+  const result = await runCloudTurn(ctx, mclTurn({ initiator_session_id: 'session-caller' }), {
+    ...options,
+    defaultWorkspace: '/work/beta',
+  })
+
+  assert.equal(result.ok, true)
+  // An unreadable environment never fails the turn: the initiator's own cwd is
+  // still a better answer than the configured default.
+  assert.equal(ctx.created[0].meta.cwd, '/work/link')
 })
 
 test('a session with no workspace source is created without a cwd', async () => {

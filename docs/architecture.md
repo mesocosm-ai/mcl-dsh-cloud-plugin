@@ -151,6 +151,17 @@ calling client of the same account.
   `runtime/invoke`; create and the write tool use the account lifecycle/file
   APIs; compile uses the account runtime compile/diagnostics endpoints. Quota
   failures surface `QUOTA_EXHAUSTED` with limit/used details.
+- `host/inspect-shape.js` shapes what `cloud_space_inspect` returns:
+  `verbosity` (`summary` default → `schema` → `full`), a `method` filter that
+  swaps the mcl/mcs blocks for one method's schema, `excludeInternal` (drops
+  `_` helpers), diagnostics grouped by code (`unchanged` on a repeated
+  `treeEtag`) and root families collapsed by two-segment prefix. It also owns
+  the single renderer so `_meta.bytes` equals the rendered size. When the
+  envelope exceeds 24 KB, `host/result-spill.js` writes the full JSON under
+  `<session workspace>/.dsh/spill/` and the response carries a per-target
+  summary; `dataQuery` rows over 64 KB get the same treatment. Inspect is meant
+  to be called after an aggregate `cloud_space_invoke` (overview/board), not
+  with all four targets at once.
 
 ### Source tools
 

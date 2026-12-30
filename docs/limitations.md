@@ -54,13 +54,12 @@
 - **No diagnostics UI**: compile diagnostics from the runtime are not rendered;
   page load/init errors are shown with retry.
 - **No offline/cache mode**: spaces and pages always come from the cloud.
-- **Validation is against the running 0.3 API and the current cloud contract**;
-  older DSH versions in the engine range keep the legacy admission fence but are
-  not exercised here.
+- **Validation is against the running 0.4 API and the current cloud contract**;
+  the 0.3 `Workspace.path` fallback is kept but is no longer exercised here.
 - **Real-host coverage**: the plugin has been exercised inside a running DSH
   Web GUI against a local Cloud API (login, rendering, writes, refresh,
   logout, register and reset-password); see `docs/verification.md`. The public
-  production deployment and DSH builds other than 0.3.0-rc.2 were not tested.
+  production deployment and DSH builds other than 0.4.0-rc.1 were not tested.
 - **`/` context is a snapshot, not a live subscription**: `SPACE.md` is read
   once per referenced user message (manifest etag + text). Changes made while
   the model is answering do not update the block in place; the next referenced
@@ -88,13 +87,20 @@
   default; the panel has no switch (a deployment may set `acceptWebTasks:
   false`). Tasks are sent only to a currently online client, with no offline
   long-term queue.
-- **One worker per plugin instance; one active turn per session**: a second
-  trigger for the same cloud session while `pending`/`claimed`/`running`
-  answers `session_busy`. A turn whose claim/running lease expires is marked
-  failed (`LEASE_EXPIRED`) and is not auto-replayed, to avoid duplicate local
-  execution. `model_id` from the cloud is ignored; DSH uses its own default
-  model. Results are stored as the final `assistant_message`; there is no
-  token-by-token streaming (streaming is a separate task).
+- **Bounded turn concurrency; one active turn per session**: the plugin runs
+  up to `maxConcurrentTurns` (default 3) cloud turns at the same time, one per
+  cloud session; a second trigger for the same cloud session while
+  `pending`/`claimed`/`running` answers `session_busy`. The cap must stay above
+  1: the cloud expires an unclaimed turn after five minutes (`turn_expired`),
+  so a worker that awaited a whole turn before claiming again silently dropped
+  every dispatch made while that turn ran — the Space reported "已启动 Agent
+  会话" but no DSH session was created. Turns from different dispatches
+  therefore may run in the same workspace at the same time. A turn whose
+  claim/running lease expires is marked failed (`LEASE_EXPIRED`) and is not
+  auto-replayed, to avoid duplicate local execution. `model_id` from the cloud
+  is ignored; DSH uses its own default model. Results are stored as the final
+  `assistant_message`; there is no token-by-token streaming (streaming is a
+  separate task).
 - **Local permission surface**: cloud-origin sessions run the configured DSH
   preset (default `standard`) in the configured/inherited workspace. The cloud
   cannot sandbox local tools; normal DSH approvals still apply. Use a restricted

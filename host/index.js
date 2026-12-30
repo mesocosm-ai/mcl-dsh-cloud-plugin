@@ -27,6 +27,7 @@ import { SessionSpaceBindings } from './session-bindings.js'
 import { randomUUID } from 'node:crypto'
 import { SpaceContextLedger, contextMessageSource } from './space-context.js'
 import { createSpaceContextPreStep } from './space-reference.js'
+import { createPreviewTools } from './preview-tools.js'
 
 export const name = 'mcl-cloud-space'
 
@@ -182,10 +183,26 @@ export function apply(ctx, config) {
         ?? (typeof toolScope.get === 'function' ? toolScope.get('tools') : undefined)
       if (toolsService === undefined || typeof toolsService.register !== 'function') return
       const makeTool = defineTool ?? defineToolFallback
+      // Preview has its own private stdio Runner and never receives the
+      // hosted Space credentials, tokens or client. All cloud tools remain.
+      const previewOptions = {
+        previewSdkRoot: settings.previewSdkRoot,
+        previewPython: settings.previewPython,
+        previewChromePath: settings.previewChromePath,
+        previewWorkspaceRoot: settings.previewWorkspaceRoot,
+        previewStateDir: settings.previewStateDir,
+        previewDataDir: settings.previewDataDir,
+        previewIdleTimeoutSec: settings.previewIdleTimeoutSec,
+        previewMaxActive: settings.previewMaxActive,
+        previewToolTimeoutMs: settings.previewToolTimeoutMs,
+        ctx,
+      }
+      const previewLifecycle = createPreviewTools({ config: previewOptions })
       for (const options of createCloudTools({
         client,
         defaultSpaceFor: sessionId => bindings.resolve(sessionId),
         sdkDir: settings.renderSdkDir,
+        previewBridge: previewLifecycle,
       })) {
         const tool = makeTool(options)
         toolScope.effect(
@@ -196,6 +213,10 @@ export function apply(ctx, config) {
       if (ctx.logger && typeof ctx.logger.info === 'function') {
         ctx.logger.info('mcl-cloud-space: agent tools registered (cloud_space_*)')
       }
+      toolScope.effect(
+        () => () => { void previewLifecycle.close() },
+        'mcl-cloud-space: local preview runner shutdown',
+      )
     })
 
     // `/cloud-space-<id>` references are model text, not a structured field:

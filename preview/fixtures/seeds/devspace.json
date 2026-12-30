@@ -1,0 +1,60 @@
+{
+  "fixtureVersion": 1,
+  "description": "Self-contained synthetic workspace preview: overview → iteration plan → task detail, local record editing, modal, form and paused poll. Not an export of a live Cloud Space.",
+  "appearance": "website",
+  "viewport": {
+    "width": 1180,
+    "height": 760
+  },
+  "data": {
+    "operator": "Ada",
+    "note": "Draft local preview",
+    "refreshTotal": 0
+  },
+  "collections": {
+    "tasks": [
+      {
+        "id": "task-1",
+        "iteration": "iter-1",
+        "title": "Local draft preview — verify computed styles, layout geometry, and the real rendered PNG",
+        "bucket": "doing",
+        "owner": "Ada",
+        "priority": 1,
+        "version": 3
+      },
+      {
+        "id": "task-2",
+        "iteration": "iter-1",
+        "title": "Exercise native form input",
+        "bucket": "todo",
+        "owner": "Lin",
+        "priority": 2,
+        "version": 1
+      },
+      {
+        "id": "task-3",
+        "iteration": "iter-2",
+        "title": "Check idle expiry and evidence retention",
+        "bucket": "review",
+        "owner": "Ada",
+        "priority": 3,
+        "version": 4
+      },
+      {
+        "id": "task-4",
+        "iteration": "iter-2",
+        "title": "Inspect a long card title that wraps onto more than one line at mobile width without hiding the primary action",
+        "bucket": "done",
+        "owner": "Mina",
+        "priority": 2,
+        "version": 5
+      }
+    ]
+  },
+  "sources": {
+    "main.mcl": "<view>\n[page]\n  [heading]\n    {\"id\":\"home_title\",\"text\":\"Workspace overview\",\"level\":1}\n  [text]\n    {\"id\":\"welcome\",\"text\":\"Local preview keeps every draft change in this workspace only.\"}\n  [button]\n    {\"id\":\"open_plan\",\"text\":\"Open iteration plan\",\"onClick\":\"open_plan\"}\n  [button]\n    {\"id\":\"open_task\",\"text\":\"Inspect current task\",\"onClick\":\"open_task\"}\n  [notice]\n    {\"id\":\"home_scope\",\"text\":\"Synthetic local fixture · no live workspace data\",\"kind\":\"info\"}\n[/page]\n</view>\n<script>\nstate:\n  hello(Str): \"noop\"\ndef init:\n    @flow:\n        self.hello = \"welcome:\" + self.data.operator\ndef open_plan:\n    @flow:\n        self.navigate(\"/sub_pages/plan\", {\"filter\": \"doing\"})\ndef open_task:\n    @flow:\n        self.navigate(\"/sub_pages/detail\", {\"id\": \"task-1\"})\n</script>",
+    "sub_pages/plan.mcl": "<view>\n[page]\n  [heading]\n    {\"id\":\"plan_title\",\"text\":\"Iteration plan\",\"level\":1}\n  [text]\n    {\"id\":\"plan_filter\",\"text\":\"$self.filterLabel\"}\n  [button]\n    {\"id\":\"filter_todo\",\"text\":\"Show next up\",\"onClick\":\"show_todo\"}\n  [button]\n    {\"id\":\"filter_done\",\"text\":\"Show completed\",\"onClick\":\"show_done\"}\n  [button]\n    {\"id\":\"open_card\",\"text\":\"Review long draft card\",\"onClick\":\"review_card\"}\n  [button]\n    {\"id\":\"go_home\",\"text\":\"Back to overview\",\"onClick\":\"home\"}\n[/page]\n</view>\n<script>\nstate:\n  filterLabel(Str): \"All saved tasks\"\ndef init:\n    @flow:\n        self.filterLabel = \"Filter: \" + self.route.query.get(\"filter\", \"all\")\ndef show_todo:\n    @flow:\n        self.navigate(\"/sub_pages/plan\", {\"filter\": \"todo\"})\ndef show_done:\n    @flow:\n        self.navigate(\"/sub_pages/plan\", {\"filter\": \"done\"})\ndef review_card:\n    @flow:\n        self.navigate(\"/sub_pages/detail\", {\"id\": \"task-4\"})\ndef home:\n    @flow:\n        self.navigate(\"/\")\n</script>",
+    "sub_pages/detail.mcl": "<view>\n[page]\n  [heading]\n    {\"id\":\"detail_title\",\"text\":\"$self.taskTitle\",\"level\":1}\n  [text]\n    {\"id\":\"detail_meta\",\"text\":\"$self.taskMeta\"}\n  [form_field]\n    {\"label\":\"Review note\",\"for\":\"note_input\"}\n    [input]\n      {\"id\":\"note_input\",\"placeholder\":\"Type a note for this local draft\", \"oninput\":\"capture_note\"}\n    [/form_field]\n  [button]\n    {\"id\":\"save_note\",\"text\":\"Save review note\",\"onClick\":\"save_note\"}\n  [text]\n    {\"id\":\"saved_note\",\"text\":\"$self.savedNote\"}\n  [text]\n    {\"id\":\"save_result\",\"text\":\"$self.saveResult\"}\n  [button]\n    {\"id\":\"show_dialog\",\"text\":\"Confirm local finish\",\"onClick\":\"show_dialog\"}\n  [dialog]\n    {\"id\":\"finish_dialog\",\"title\":\"Confirm in local preview\",\"open\":\"$self.dialogOpen\",\"onClose\":\"close_dialog\"}\n  [/dialog]\n[/page]\n</view>\n<script>\nstate:\n  selectedId(Str): \"task-1\"\n  taskTitle(Str): \"Unable to locate task\"\n  taskMeta(Str): \"\"\n  saveResult(Str): \"No changes saved\"\n  savedNote(Str): \"No saved review note\"\n  dialogOpen(Bool): False\n  ticks(Int): 0\n  note(Str): \"\"\ndef init:\n    @flow:\n        self.selectedId = self.route.query.get(\"id\", \"task-1\")\n        found = mcs.read_task(self.selectedId)\n        self.taskTitle = found[\"title\"]\n        self.taskMeta = found[\"meta\"]\n        self.savedNote = found[\"note\"]\n        self.note = \"\"\ndef capture_note:\n    @input:\n        input_context(Str): \"Native input payload\"\n    @flow:\n        self.note = input_context\ndef save_note:\n    @flow:\n        typed = str(self.get_view_component(\"note_input\").input_context)\n        saved = mcs.commit_note(self.selectedId, typed)\n        self.savedNote = typed\n        self.saveResult = \"Saved local revision \" + str(saved[\"answer\"])\n\ndef tick:\n    @flow:\n        self.ticks = self.ticks + 1\n        self.taskMeta = \"Manual refresh count: \" + str(self.ticks)\ndef show_dialog:\n    @flow:\n        self.dialogOpen = True\ndef close_dialog:\n    @flow:\n        self.dialogOpen = False\n        self.saveResult = \"Dialog closed; no changes pending\"\npoll progress:\n    @target:\n        method: \"tick\"\n    @interval:\n        every_ms: 3000\n    @policy:\n        auto_start: true\n        pause_when_hidden: false\n        overlap: \"skip\"\n        max_failures: 3\n        stop_when: \"manual\"\n</script>",
+    "main.mcs": "def read_task:\n  @input:\n    task_id(Str): \"Selected synthetic task\"\n  @return:\n    title(Str): \"Synthetic task title\"\n    meta(Str): \"Synthetic task metadata\"\n    note(Str): \"Synthetic canvas note\"\n  @flow:\n    row = db.get(\"tasks\", task_id)\n    if row is None:\n        return {\"title\": \"Task not found\", \"meta\": \"Choose a task from this fixture\", \"note\": \"\"}\n    return {\"title\": row[\"title\"], \"meta\": \"Owner \" + row[\"owner\"] + \" · saved version \" + str(row[\"_version\"]), \"note\": self.data.get(\"note\", \"\")}\ndef commit_note:\n  @input:\n    task_id(Str): \"Selected synthetic task\"\n    note(Str): \"Local review note\"\n  @return:\n    answer(Int): \"Saved local version\"\n  @flow:\n    row = db.get(\"tasks\", task_id)\n    updated = db.update(\"tasks\", task_id, {\"title\": row[\"title\"] + \" · reviewed\", \"owner\": \"Ada\"}, expected_version=row[\"_version\"])\n    self.data[\"note\"] = note\n    return {\"answer\": updated[\"_version\"]}\ndef refresh_counter:\n  @flow:\n    self.data[\"refreshTotal\"] = self.data.get(\"refreshTotal\", 0) + 1\n    return {\"refreshTotal\": self.data[\"refreshTotal\"]}\n"
+  }
+}

@@ -33,6 +33,7 @@ export function normalizeUser(input) {
     email: text(raw.email),
     displayName: text(raw.display_name) || text(raw.displayName) || text(raw.email),
     preferredLanguage: text(raw.preferred_language) || text(raw.preferredLanguage) || '',
+    isSuperAdmin: raw.is_super_admin === true || raw.isSuperAdmin === true,
   }
 }
 
@@ -100,6 +101,7 @@ export function publicSession(session) {
       email: session.user.email,
       displayName: session.user.displayName,
       preferredLanguage: session.user.preferredLanguage,
+      isSuperAdmin: session.user.isSuperAdmin === true,
     },
     expiresAt: session.expiresAt || '',
     refreshTokenExpiresAt: session.refreshTokenExpiresAt || '',

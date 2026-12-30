@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const EXPECTED_DSH_RANGE = '>=0.3.0-rc.2 <0.4.0-0'
-const MAX_PACKED_BYTES = 2 * 1024 * 1024
-const MAX_UNPACKED_BYTES = 6 * 1024 * 1024
+const EXPECTED_DSH_RANGE = '>=0.4.0-rc.1'
+const MAX_PACKED_BYTES = 3 * 1024 * 1024
+const MAX_UNPACKED_BYTES = 9 * 1024 * 1024
 const REQUIRED_PATHS = [
   'package.json',
   'README.md',
@@ -31,6 +31,13 @@ const REQUIRED_PATHS = [
   'docs/DETAIL.zh.md',
   'docs/preview.svg',
   'skills/cloud-space-mcl-code-editor/SKILL.md',
+  'docs/preview-local.md',
+  'docs/preview-verification.md',
+  'preview/runtime/mcl_preview/runner.py',
+  'preview/host/preview-app.js',
+  'preview/fixtures/seeds/devspace.json',
+  'preview/scripts/build-harness.mjs',
+  'preview/web/app.js',
 ]
 const FORBIDDEN_SEGMENTS = new Set(['node_modules', '.git', 'dist', 'coverage'])
 const LOCAL_PATH_PATTERNS = [
@@ -106,7 +113,7 @@ if (entry.unpackedSize > MAX_UNPACKED_BYTES) fail(`unpacked size ${entry.unpacke
 
 // Text files must not carry a developer's absolute path or a live credential.
 for (const filePath of paths) {
-  if (!/\.(js|mjs|cjs|json|md|yml|yaml|svg|txt)$/i.test(filePath)) continue
+  if (!/\.(js|mjs|cjs|json|md|yml|yaml|svg|txt|py|css)$/i.test(filePath)) continue
   const absolute = path.join(ROOT, filePath)
   if (!existsSync(absolute) || statSync(absolute).size > 1024 * 1024) continue
   const text = readFileSync(absolute, 'utf8')

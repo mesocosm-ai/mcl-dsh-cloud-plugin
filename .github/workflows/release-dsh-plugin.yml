@@ -81,6 +81,24 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance
 
+      - name: Wait until the registry exposes the version
+        env:
+          NPM_ATTEMPTS: '36'
+          NPM_INTERVAL_SECONDS: '10'
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          for attempt in $(seq 1 "${NPM_ATTEMPTS}"); do
+            if npm view "${PACKAGE_NAME}@${version}" version >/dev/null 2>&1; then
+              echo "registry exposed ${PACKAGE_NAME}@${version} after $((attempt * NPM_INTERVAL_SECONDS))s"
+              exit 0
+            fi
+            sleep "${NPM_INTERVAL_SECONDS}"
+          done
+          npm dist-tag ls "${PACKAGE_NAME}" || true
+          echo "::error::${PACKAGE_NAME}@${version} is not publicly readable yet. npm stages CI publishes for a maintainer 2FA approval: run 'npm stage list ${PACKAGE_NAME}' (npm >= 11.15) or approve the staged version on npmjs.com, then re-run this job."
+          exit 1
+
       - name: The registry serves the same bytes
         run: |
           version="${{ steps.version.outputs.version }}"

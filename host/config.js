@@ -15,7 +15,7 @@
 export const DEFAULTS = Object.freeze({
   apiBase: 'https://api.mesocosm.im/api/cloud/v1',
   webOrigin: 'https://www.mesocosm.im',
-  clientVersion: 'dsh-cloud-plugin/0.13.0',
+  clientVersion: 'dsh-cloud-plugin/0.15.0',
   timeoutMs: 30_000,
   allowInsecureHttp: false,
   // Plugin-level DSH Agent worker (one connection per plugin instance).
@@ -29,9 +29,30 @@ export const DEFAULTS = Object.freeze({
   // read-only `render` action can load browser/dist + its jsdom dependency
   // instead of answering render.available=false.
   renderSdkDir: '',
+  // Local MCL Preview (separate from hosted Space tools). The SDK checkout
+  // embeds mcl_sdk + its Python dependencies; Chromium is discovered locally.
+  // Empty means discover the client-bundled runtime beside the plugin;
+  // a developer checkout / venv or explicit app resource path can override.
+  previewSdkRoot: '',
+  previewPython: '',
+  previewChromePath: '',
+  previewWorkspaceRoot: '',
+  previewStateDir: '',
+  previewDataDir: '',
+  previewIdleTimeoutSec: 1800,
+  previewMaxActive: 1,
+  previewToolTimeoutMs: 15_000,
+  // File uploads ride the Space file library. A deployment can disable them
+  // without removing the route, which is also the rollback switch.
+  fileUpload: true,
   heartbeatSeconds: 25,
   leaseSeconds: 90,
   claimWaitSeconds: 15,
+  // Cloud turns across *different* sessions may run at the same time. One
+  // session still runs one turn at a time (the cloud answers session_busy).
+  // Keeping this above 1 is what stops a dispatch made while another Agent
+  // session is working from expiring in the five-minute pending queue.
+  maxConcurrentTurns: 3,
   turnTimeoutMs: 1_800_000,
 })
 
@@ -129,6 +150,42 @@ export function normalizeConfig(input) {
   if (renderSdkDir !== '' && !(renderSdkDir.startsWith('/') || /^[A-Za-z]:[\\/]/.test(renderSdkDir))) {
     throw new Error('mcl-cloud-space: renderSdkDir must be empty or an absolute path')
   }
+  const optionalPath = (key) => {
+    const raw = pick(key, DEFAULTS[key])
+    if (typeof raw !== 'string' || /[\u0000-\u001f\u007f]/.test(raw)) {
+      throw new Error(`mcl-cloud-space: ${key} must be a string without control characters`)
+    }
+    const value = raw.trim()
+    if (value !== '' && !(value.startsWith('/') || /^[A-Za-z]:[\\/]/.test(value))) {
+      throw new Error(`mcl-cloud-space: ${key} must be empty or an absolute path`)
+    }
+    return value
+  }
+  const previewSdkRoot = optionalPath('previewSdkRoot')
+  const previewPython = optionalPath('previewPython')
+  const previewChromePath = optionalPath('previewChromePath')
+  const previewWorkspaceRoot = optionalPath('previewWorkspaceRoot')
+  const previewStateDir = optionalPath('previewStateDir')
+  const previewDataDir = optionalPath('previewDataDir')
+  const previewIdleRaw = pick('previewIdleTimeoutSec', DEFAULTS.previewIdleTimeoutSec)
+  const previewIdleTimeoutSec = Number(previewIdleRaw)
+  if (!Number.isInteger(previewIdleTimeoutSec) || previewIdleTimeoutSec < 60 || previewIdleTimeoutSec > 3600) {
+    throw new Error('mcl-cloud-space: previewIdleTimeoutSec must be an integer between 60 and 3600')
+  }
+  const previewMaxActiveRaw = pick('previewMaxActive', DEFAULTS.previewMaxActive)
+  const previewMaxActive = Number(previewMaxActiveRaw)
+  if (!Number.isInteger(previewMaxActive) || previewMaxActive < 1 || previewMaxActive > 8) {
+    throw new Error('mcl-cloud-space: previewMaxActive must be an integer between 1 and 8')
+  }
+  const previewTimeoutRaw = pick('previewToolTimeoutMs', DEFAULTS.previewToolTimeoutMs)
+  const previewToolTimeoutMs = Number(previewTimeoutRaw)
+  if (!Number.isInteger(previewToolTimeoutMs) || previewToolTimeoutMs < 500 || previewToolTimeoutMs > 120000) {
+    throw new Error('mcl-cloud-space: previewToolTimeoutMs must be an integer between 500 and 120000')
+  }
+  const fileUploadRaw = pick('fileUpload', DEFAULTS.fileUpload)
+  if (typeof fileUploadRaw !== 'boolean') {
+    throw new Error('mcl-cloud-space: fileUpload must be a boolean')
+  }
   const numberInRange = (key, min, max, integer = true) => {
     const value = Number(pick(key, DEFAULTS[key]))
     if (!Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
@@ -142,6 +199,7 @@ export function normalizeConfig(input) {
   if (leaseSeconds < heartbeatSeconds * 2) {
     throw new Error('mcl-cloud-space: leaseSeconds must be at least twice heartbeatSeconds')
   }
+  const maxConcurrentTurns = numberInRange('maxConcurrentTurns', 1, 8)
   const turnTimeoutMs = numberInRange('turnTimeoutMs', 10_000, 3_600_000)
 
   return Object.freeze({
@@ -155,9 +213,20 @@ export function normalizeConfig(input) {
     agentPreset: agentPresetRaw.trim(),
     defaultWorkspace,
     renderSdkDir,
+    previewSdkRoot,
+    previewPython,
+    previewChromePath,
+    previewWorkspaceRoot,
+    previewStateDir,
+    previewDataDir,
+    previewIdleTimeoutSec,
+    previewMaxActive,
+    previewToolTimeoutMs,
+    fileUpload: fileUploadRaw,
     heartbeatSeconds,
     leaseSeconds,
     claimWaitSeconds,
+    maxConcurrentTurns,
     turnTimeoutMs,
   })
 }
@@ -182,9 +251,20 @@ try {
     agentPreset: z.string().default(DEFAULTS.agentPreset),
     defaultWorkspace: z.string().default(DEFAULTS.defaultWorkspace),
     renderSdkDir: z.string().default(DEFAULTS.renderSdkDir),
+    previewSdkRoot: z.string().default(DEFAULTS.previewSdkRoot),
+    previewPython: z.string().default(DEFAULTS.previewPython),
+    previewChromePath: z.string().default(DEFAULTS.previewChromePath),
+    previewWorkspaceRoot: z.string().default(DEFAULTS.previewWorkspaceRoot),
+    previewStateDir: z.string().default(DEFAULTS.previewStateDir),
+    previewDataDir: z.string().default(DEFAULTS.previewDataDir),
+    previewIdleTimeoutSec: z.number().min(60).max(3600).default(DEFAULTS.previewIdleTimeoutSec),
+    previewMaxActive: z.number().min(1).max(8).default(DEFAULTS.previewMaxActive),
+    previewToolTimeoutMs: z.number().min(500).max(120000).default(DEFAULTS.previewToolTimeoutMs),
+    fileUpload: z.boolean().default(DEFAULTS.fileUpload),
     heartbeatSeconds: z.number().min(5).max(60).default(DEFAULTS.heartbeatSeconds),
     leaseSeconds: z.number().min(30).max(600).default(DEFAULTS.leaseSeconds),
     claimWaitSeconds: z.number().min(1).max(25).default(DEFAULTS.claimWaitSeconds),
+    maxConcurrentTurns: z.number().min(1).max(8).default(DEFAULTS.maxConcurrentTurns),
     turnTimeoutMs: z.number().min(10_000).max(3_600_000).default(DEFAULTS.turnTimeoutMs),
   })
 } catch {

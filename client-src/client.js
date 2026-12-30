@@ -669,6 +669,60 @@ async function cloudRequest(path, { method = 'GET', body, headers = {}, signal, 
   return payload ?? {}
 }
 
+let fileUploadCapabilityPromise = null
+
+/** One Host capability probe per panel lifetime; failures mean "no uploads". */
+async function fetchFileUploadCapability() {
+  if (fileUploadCapabilityPromise === null) {
+    fileUploadCapabilityPromise = cloudRequest('/capabilities')
+      .then(payload => isRecord(payload) && payload.file_upload === true)
+      .catch(() => false)
+  }
+  return fileUploadCapabilityPromise
+}
+
+/**
+ * Upload one picked image through the Host bridge.
+ *
+ * The Host owns the path (`assets/uploads/<yyyymm>/<uuid>.<ext>`) and returns
+ * the durable Space path plus a short-lived read URL. The adapter passes the
+ * descriptor to `input_context` unchanged, so pages read `url` for `[img]` and
+ * store `storage_path` for a later re-sign.
+ */
+async function uploadSpaceFile(spaceId, file, maxFileSize) {
+  if (!file || typeof file.name !== 'string' || typeof file.size !== 'number') {
+    throw new Error('未选择有效文件')
+  }
+  const limit = Number.isFinite(maxFileSize) && maxFileSize > 0 ? maxFileSize : 0
+  if (limit > 0 && file.size > limit) {
+    throw new Error(`文件大小超过限制（最大 ${limit} 字节）`)
+  }
+  const response = await fetch(
+    `${API_BASE}/spaces/${encodeURIComponent(spaceId)}/files/upload?filename=${encodeURIComponent(file.name)}`,
+    {
+      method: 'POST',
+      headers: { 'content-type': file.type || 'application/octet-stream' },
+      body: file,
+      cache: 'no-store',
+    },
+  )
+  const text = await response.text()
+  let payload = null
+  try { payload = text ? JSON.parse(text) : null } catch {}
+  if (!response.ok) {
+    const error = new Error(payload?.message || `上传失败（HTTP ${response.status}）`)
+    error.status = response.status
+    error.code = typeof payload?.code === 'string' ? payload.code : ''
+    error.details = isRecord(payload?.details) ? payload.details : undefined
+    throw error
+  }
+  const descriptor = isRecord(payload?.file) ? payload.file : null
+  if (!descriptor || typeof descriptor.file_path !== 'string' || !descriptor.file_path) {
+    throw new Error('上传失败：宿主未返回文件描述符')
+  }
+  return descriptor
+}
+
 function normalizeSpaces(payload) {
   const raw = Array.isArray(payload) ? payload : Array.isArray(payload?.spaces) ? payload.spaces : []
   return raw
@@ -2011,9 +2065,11 @@ function CloudPanel(props) {
     const controller = new AbortController()
     abortRef.current = controller
     const signal = controller.signal
-    const generation = generationRef.current + 1
-    generationRef.current = generation
-    const isCurrent = () => generationRef.current === generation
+    generationRef.current += 1
+    // A retained page keeps its own closures. `generation` cannot identify the
+    // active page after another page mounts, so gate on the active page key.
+    activePageRef.current = pageKey
+    const isCurrent = () => activePageRef.current === pageKey
 
     setContentRendered(false)
     setPageState('loading')
@@ -2290,6 +2346,9 @@ function CloudPanel(props) {
       }
 
       if (typeof BrowserRenderSDK !== 'function') throw new Error(t('renderUnavailable'))
+      // Capability, not just a config guess: a Host can disable uploads and
+      // the component then renders its normal "unavailable" state.
+      const fileUploadEnabled = await fetchFileUploadCapability()
       // A page method whose only remote work is `mcs.*` runs in the panel; the
       // call is forwarded alone (no page state) and the method replays with the
       // result. Same contract as the web runtime's `mcsBridge`.
@@ -2379,6 +2438,14 @@ function CloudPanel(props) {
         },
         navigationAdapter: { navigate },
         serviceBridgeAdapter: { call: request => invoke(request) },
+        fileUploadAdapter: fileUploadEnabled
+          ? { upload: request => uploadSpaceFile(spaceId, request.file, request.maxFileSize) }
+          : undefined,
+        // The upload gate also requires a snapshot id. Hosted Spaces have no
+        // local runtime snapshot, so the tree etag is a stable stand-in.
+        runtimeSnapshotId: fileUploadEnabled
+          ? (artifact.tree_etag || `cloud:${spaceId}`)
+          : undefined,
         onFirstRender: () => {
           if (isCurrent()) setContentRendered(true)
         },

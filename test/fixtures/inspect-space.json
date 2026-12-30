@@ -1,0 +1,5627 @@
+{
+  "space": {
+    "id": "914220b1-f90e-4918-9e23-2cc4efb85bf4",
+    "name": "应用开发空间",
+    "slug": "space-2",
+    "description": "MCL SDK + DSH 插件 + Sigla 客户端的应用开发空间：记录关键目录与项目上下文，管理产品调研资料与迭代任务",
+    "status": "active",
+    "runtime_mode": "compat",
+    "data_version": 304,
+    "updated_at": "2026-12-25T05:39:42.174772"
+  },
+  "meta": {
+    "tree_etag": "274b89d66b4c96f8cd1cc5b19903874bf7cb0513fc139feb803125ba1ec92606",
+    "data_version": 304,
+    "pages": [
+      {
+        "route": "/",
+        "source_path": "main.mcl",
+        "title": "",
+        "size_bytes": 41688,
+        "is_entry": true
+      },
+      {
+        "route": "/sub_pages/context",
+        "source_path": "sub_pages/context.mcl",
+        "title": "",
+        "size_bytes": 57961,
+        "is_entry": false
+      },
+      {
+        "route": "/sub_pages/listen",
+        "source_path": "sub_pages/listen.mcl",
+        "title": "",
+        "size_bytes": 64614,
+        "is_entry": false
+      },
+      {
+        "route": "/sub_pages/plan",
+        "source_path": "sub_pages/plan.mcl",
+        "title": "搜索结果依赖正文，卡片投影里没有正文：退回一次全量查询。",
+        "size_bytes": 88735,
+        "is_entry": false
+      },
+      {
+        "route": "/sub_pages/research",
+        "source_path": "sub_pages/research.mcl",
+        "title": "",
+        "size_bytes": 41602,
+        "is_entry": false
+      }
+    ],
+    "page_methods": [
+      {
+        "name": "go_context",
+        "key": "page:/:go_context",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_listen",
+        "key": "page:/:go_listen",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_overview",
+        "key": "page:/:go_overview",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_plan",
+        "key": "page:/:go_plan",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_research",
+        "key": "page:/:go_research",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "goto_new_research",
+        "key": "page:/:goto_new_research",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "goto_new_task",
+        "key": "page:/:goto_new_task",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "init",
+        "key": "page:/:init",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_overview",
+        "key": "page:/:load_overview",
+        "route": "/",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "ask_delete_selected",
+        "key": "page:/sub_pages/context:ask_delete_selected",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "cancel_delete",
+        "key": "page:/sub_pages/context:cancel_delete",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "close_editor",
+        "key": "page:/sub_pages/context:close_editor",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "close_reader",
+        "key": "page:/sub_pages/context:close_reader",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "do_delete",
+        "key": "page:/sub_pages/context:do_delete",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "edit_selected",
+        "key": "page:/sub_pages/context:edit_selected",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_context",
+        "key": "page:/sub_pages/context:go_context",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_listen",
+        "key": "page:/sub_pages/context:go_listen",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_overview",
+        "key": "page:/sub_pages/context:go_overview",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_plan",
+        "key": "page:/sub_pages/context:go_plan",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_research",
+        "key": "page:/sub_pages/context:go_research",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "init",
+        "key": "page:/sub_pages/context:init",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_dirs",
+        "key": "page:/sub_pages/context:load_dirs",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_meta",
+        "key": "page:/sub_pages/context:load_meta",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_notes",
+        "key": "page:/sub_pages/context:load_notes",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_dir_detail",
+        "key": "page:/sub_pages/context:open_dir_detail",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "dir_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "dir_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dir_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_dir_new",
+        "key": "page:/sub_pages/context:open_dir_new",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_note_detail",
+        "key": "page:/sub_pages/context:open_note_detail",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "note_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "note_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "note_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_note_new",
+        "key": "page:/sub_pages/context:open_note_new",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "refresh_count",
+        "key": "page:/sub_pages/context:refresh_count",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "search_notes",
+        "key": "page:/sub_pages/context:search_notes",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_dir",
+        "key": "page:/sub_pages/context:submit_dir",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_meta",
+        "key": "page:/sub_pages/context:submit_meta",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_note",
+        "key": "page:/sub_pages/context:submit_note",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "switch_dirs",
+        "key": "page:/sub_pages/context:switch_dirs",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "switch_notes",
+        "key": "page:/sub_pages/context:switch_notes",
+        "route": "/sub_pages/context",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "adopt_current_signal",
+        "key": "page:/sub_pages/listen:adopt_current_signal",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "apply_filter",
+        "key": "page:/sub_pages/listen:apply_filter",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "ask_delete",
+        "key": "page:/sub_pages/listen:ask_delete",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "back_to_settings",
+        "key": "page:/sub_pages/listen:back_to_settings",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "cancel_delete",
+        "key": "page:/sub_pages/listen:cancel_delete",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "close_modal",
+        "key": "page:/sub_pages/listen:close_modal",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "do_delete",
+        "key": "page:/sub_pages/listen:do_delete",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_context",
+        "key": "page:/sub_pages/listen:go_context",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_listen",
+        "key": "page:/sub_pages/listen:go_listen",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_overview",
+        "key": "page:/sub_pages/listen:go_overview",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_plan",
+        "key": "page:/sub_pages/listen:go_plan",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_research",
+        "key": "page:/sub_pages/listen:go_research",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "init",
+        "key": "page:/sub_pages/listen:init",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_all",
+        "key": "page:/sub_pages/listen:load_all",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_signals",
+        "key": "page:/sub_pages/listen:load_signals",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "mark_evaluated",
+        "key": "page:/sub_pages/listen:mark_evaluated",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "mark_ignored",
+        "key": "page:/sub_pages/listen:mark_ignored",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_detail",
+        "key": "page:/sub_pages/listen:open_detail",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "signal_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "signal_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "signal_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_edit",
+        "key": "page:/sub_pages/listen:open_edit",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_import",
+        "key": "page:/sub_pages/listen:open_import",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_new",
+        "key": "page:/sub_pages/listen:open_new",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_rule_edit",
+        "key": "page:/sub_pages/listen:open_rule_edit",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "rule_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_settings",
+        "key": "page:/sub_pages/listen:open_settings",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "reset_filter",
+        "key": "page:/sub_pages/listen:reset_filter",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "scan_deep",
+        "key": "page:/sub_pages/listen:scan_deep",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "scan_now",
+        "key": "page:/sub_pages/listen:scan_now",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_import",
+        "key": "page:/sub_pages/listen:submit_import",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_rule",
+        "key": "page:/sub_pages/listen:submit_rule",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_signal",
+        "key": "page:/sub_pages/listen:submit_signal",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "toggle_rule",
+        "key": "page:/sub_pages/listen:toggle_rule",
+        "route": "/sub_pages/listen",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "rule_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "advance_task",
+        "key": "page:/sub_pages/plan:advance_task",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "apply_dispatch_status",
+        "key": "page:/sub_pages/plan:apply_dispatch_status",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "status": {
+            "type": "Dict"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "apply_iteration_progress",
+        "key": "page:/sub_pages/plan:apply_iteration_progress",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {
+          "progress": {
+            "type": "Dict"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "progress": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "progress"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "ask_delete_iteration",
+        "key": "page:/sub_pages/plan:ask_delete_iteration",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          },
+          "name": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "ask_delete_task",
+        "key": "page:/sub_pages/plan:ask_delete_task",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          },
+          "title": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id",
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "cancel_delete",
+        "key": "page:/sub_pages/plan:cancel_delete",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "clear_dispatch",
+        "key": "page:/sub_pages/plan:clear_dispatch",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "close_modal",
+        "key": "page:/sub_pages/plan:close_modal",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "do_delete",
+        "key": "page:/sub_pages/plan:do_delete",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "filter_all",
+        "key": "page:/sub_pages/plan:filter_all",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "focus_iteration",
+        "key": "page:/sub_pages/plan:focus_iteration",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          },
+          "name": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_context",
+        "key": "page:/sub_pages/plan:go_context",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_listen",
+        "key": "page:/sub_pages/plan:go_listen",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_overview",
+        "key": "page:/sub_pages/plan:go_overview",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_plan",
+        "key": "page:/sub_pages/plan:go_plan",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_research",
+        "key": "page:/sub_pages/plan:go_research",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "init",
+        "key": "page:/sub_pages/plan:init",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_board",
+        "key": "page:/sub_pages/plan:load_board",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_iterations",
+        "key": "page:/sub_pages/plan:load_iterations",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "merge_task_card",
+        "key": "page:/sub_pages/plan:merge_task_card",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {
+          "card": {
+            "type": "Dict"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "card": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "card"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_dispatch",
+        "key": "page:/sub_pages/plan:open_dispatch",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_iteration_detail",
+        "key": "page:/sub_pages/plan:open_iteration_detail",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_iteration_edit",
+        "key": "page:/sub_pages/plan:open_iteration_edit",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_iteration_new",
+        "key": "page:/sub_pages/plan:open_iteration_new",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_task_detail",
+        "key": "page:/sub_pages/plan:open_task_detail",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_task_edit",
+        "key": "page:/sub_pages/plan:open_task_edit",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_task_new",
+        "key": "page:/sub_pages/plan:open_task_new",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "refresh_board_summary",
+        "key": "page:/sub_pages/plan:refresh_board_summary",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "refresh_dispatch_status",
+        "key": "page:/sub_pages/plan:refresh_dispatch_status",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "refresh_dispatch_view",
+        "key": "page:/sub_pages/plan:refresh_dispatch_view",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "remember_dispatch_session",
+        "key": "page:/sub_pages/plan:remember_dispatch_session",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "session_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "session_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "remove_task_card",
+        "key": "page:/sub_pages/plan:remove_task_card",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {
+          "task_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "reset_search",
+        "key": "page:/sub_pages/plan:reset_search",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "search_board",
+        "key": "page:/sub_pages/plan:search_board",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "select_all_dispatch",
+        "key": "page:/sub_pages/plan:select_all_dispatch",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "set_dispatch_selected",
+        "key": "page:/sub_pages/plan:set_dispatch_selected",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          },
+          "selected": {
+            "type": "Bool"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            },
+            "selected": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "task_id",
+            "selected"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "status_key",
+        "key": "page:/sub_pages/plan:status_key",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {
+          "label": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "key": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_dispatch",
+        "key": "page:/sub_pages/plan:submit_dispatch",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_iteration",
+        "key": "page:/sub_pages/plan:submit_iteration",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_task",
+        "key": "page:/sub_pages/plan:submit_task",
+        "route": "/sub_pages/plan",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "apply_filter",
+        "key": "page:/sub_pages/research:apply_filter",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "ask_delete",
+        "key": "page:/sub_pages/research:ask_delete",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "cancel_delete",
+        "key": "page:/sub_pages/research:cancel_delete",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "chip_for",
+        "key": "page:/sub_pages/research:chip_for",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {
+          "value": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "css": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "close_editor",
+        "key": "page:/sub_pages/research:close_editor",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "close_reader",
+        "key": "page:/sub_pages/research:close_reader",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "do_delete",
+        "key": "page:/sub_pages/research:do_delete",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_context",
+        "key": "page:/sub_pages/research:go_context",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_listen",
+        "key": "page:/sub_pages/research:go_listen",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_overview",
+        "key": "page:/sub_pages/research:go_overview",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_plan",
+        "key": "page:/sub_pages/research:go_plan",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "go_research",
+        "key": "page:/sub_pages/research:go_research",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "init",
+        "key": "page:/sub_pages/research:init",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "load_research",
+        "key": "page:/sub_pages/research:load_research",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_edit",
+        "key": "page:/sub_pages/research:open_edit",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_new",
+        "key": "page:/sub_pages/research:open_new",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "open_read",
+        "key": "page:/sub_pages/research:open_read",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {
+          "item_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "item_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "reset_filter",
+        "key": "page:/sub_pages/research:reset_filter",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      },
+      {
+        "name": "submit_research",
+        "key": "page:/sub_pages/research:submit_research",
+        "route": "/sub_pages/research",
+        "namespace": "page",
+        "description": "",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {},
+        "execution_mode": "structured"
+      }
+    ],
+    "service_methods": [
+      {
+        "name": "_card_tags",
+        "key": "_card_tags",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：统一标签字段（列表或文本都能读）",
+        "access": "write",
+        "input": {
+          "value": {
+            "type": "Object"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "tags": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_clean_row",
+        "key": "_clean_row",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：去掉版本字段，便于写入 self.data 快照",
+        "access": "read",
+        "input": {
+          "row": {
+            "type": "Object"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "row": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "row"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "item": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_collect_hn",
+        "key": "_collect_hn",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：采集 Hacker News 公开检索结果",
+        "access": "write",
+        "input": {
+          "keywords": {
+            "type": "List"
+          },
+          "limit": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "keywords": {
+              "type": "array"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "keywords",
+            "limit"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "items": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "_collect_reddit",
+        "key": "_collect_reddit",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：通过公开检索接口采集 Reddit 帖子",
+        "access": "write",
+        "input": {
+          "keywords": {
+            "type": "List"
+          },
+          "limit": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "keywords": {
+              "type": "array"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "keywords",
+            "limit"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "items": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "_collect_v2ex",
+        "key": "_collect_v2ex",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：通过 sov2ex 公开检索采集 V2EX 主题",
+        "access": "write",
+        "input": {
+          "keywords": {
+            "type": "List"
+          },
+          "limit": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "keywords": {
+              "type": "array"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "keywords",
+            "limit"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "items": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "_collection_digest",
+        "key": "_collection_digest",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：集合的轻量指纹（行数 + _version 之和），用于只快照变更集合",
+        "access": "read",
+        "input": {
+          "collection": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "collection"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "digest": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_collections",
+        "key": "_collections",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：本空间使用的集合名",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "names": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_dispatch_prompt",
+        "key": "_dispatch_prompt",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：拼装派发任务的 Agent 提示词，只放任务 ID 与名称",
+        "access": "read",
+        "input": {
+          "task_ids": {
+            "type": "List"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_ids": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "task_ids"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "prompt": {
+            "type": "String"
+          },
+          "lines": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_dispatch_recent",
+        "key": "_dispatch_recent",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：同一批任务的重复派发是否落在防重窗口内（防止本地执行失败后远程重跑造成两次下发）",
+        "access": "write",
+        "input": {
+          "at_ts": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "at_ts": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "at_ts"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "recent": {
+            "type": "Bool"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_ensure_listen_seed",
+        "key": "_ensure_listen_seed",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：首次使用时写入默认监听源",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "inserted": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_extract_scan_items",
+        "key": "_extract_scan_items",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：从 Agent 回复中解析并清洗候选需求",
+        "access": "write",
+        "input": {
+          "text": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "items": {
+            "type": "List"
+          },
+          "error": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_http_json",
+        "key": "_http_json",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：GET 一个 JSON 接口（只用于公开只读检索）",
+        "access": "read",
+        "input": {
+          "url": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "data": {
+            "type": "Object"
+          },
+          "error": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "_insert_signal",
+        "key": "_insert_signal",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：写入一条候选需求，按链接去重",
+        "access": "write",
+        "input": {
+          "item": {
+            "type": "Object"
+          },
+          "scan_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "object"
+            },
+            "scan_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "item",
+            "scan_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "inserted": {
+            "type": "Bool"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_iteration_progress",
+        "key": "_iteration_progress",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：返回某个迭代的任务进度（页面本地合并用）",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "progress": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_migrate_statuses",
+        "key": "_migrate_statuses",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：把已移除的 todo 状态并回 backlog",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "moved": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_now_text",
+        "key": "_now_text",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：当前时间文本",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "text": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_now_ts",
+        "key": "_now_ts",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：当前 Unix 时间戳（秒）",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "value": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_scan_prompt",
+        "key": "_scan_prompt",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：拼装需求检索指令",
+        "access": "read",
+        "input": {
+          "rules": {
+            "type": "List"
+          },
+          "max_items": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "rules": {
+              "type": "array"
+            },
+            "max_items": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "rules",
+            "max_items"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "prompt": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_seed_payload",
+        "key": "_seed_payload",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：首次使用时写入的项目上下文种子（摘自 doc/mcl_v2 与 doc/app_doc/cloud 的既有事实）",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_signal_relevant",
+        "key": "_signal_relevant",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：判断候选是否真的命中监听关键词",
+        "access": "read",
+        "input": {
+          "item": {
+            "type": "Object"
+          },
+          "keywords": {
+            "type": "List"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "object"
+            },
+            "keywords": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "item",
+            "keywords"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "relevant": {
+            "type": "Bool"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_signal_view",
+        "key": "_signal_view",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：需求信号转视图字段",
+        "access": "write",
+        "input": {
+          "row": {
+            "type": "Object"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "row": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "row"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "view": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_snapshot_all",
+        "key": "_snapshot_all",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：只把本次真正变更的集合写入 self.data（按集合/按任务分片）",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "saved": {
+            "type": "Bool"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_snapshot_task",
+        "key": "_snapshot_task",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：只快照一条任务及其索引（任务正文按行分片）",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "saved": {
+            "type": "Bool"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_split_tags",
+        "key": "_split_tags",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：逗号分隔文本拆成标签列表",
+        "access": "read",
+        "input": {
+          "text": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "tags": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_status_chip",
+        "key": "_status_chip",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：任务状态转 chip 样式类",
+        "access": "read",
+        "input": {
+          "key": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "css": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_status_label",
+        "key": "_status_label",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：任务状态 key 转中文标签",
+        "access": "write",
+        "input": {
+          "key": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "label": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_status_list",
+        "key": "_status_list",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：任务状态的有序定义",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "rows": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_tags_text",
+        "key": "_tags_text",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：标签列表转展示文本",
+        "access": "read",
+        "input": {
+          "tags": {
+            "type": "List"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "tags"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "text": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_task_card",
+        "key": "_task_card",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：任务视图投影为看板卡片字段（正文只在 task_detail 里返回）",
+        "access": "read",
+        "input": {
+          "view": {
+            "type": "Dict"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "view": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "view"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "card": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_task_view",
+        "key": "_task_view",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：任务记录转看板视图",
+        "access": "write",
+        "input": {
+          "task": {
+            "type": "Object"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "task"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "view": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_text_chip",
+        "key": "_text_chip",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：中文状态值转 chip 样式类",
+        "access": "read",
+        "input": {
+          "value": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "css": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_today_text",
+        "key": "_today_text",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：今天日期",
+        "access": "read",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "text": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "_txt",
+        "key": "_txt",
+        "route": "",
+        "namespace": "service",
+        "description": "内部：安全文本（None 视为空串并去空格）",
+        "access": "read",
+        "input": {
+          "value": {
+            "type": "Object"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "text": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "adopt_signal",
+        "key": "adopt_signal",
+        "route": "",
+        "namespace": "service",
+        "description": "把需求信号采纳为一条调研资料，并建立双向关联",
+        "access": "write",
+        "input": {
+          "signal_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "signal_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "signal_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "research_id": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "board",
+        "key": "board",
+        "route": "",
+        "namespace": "service",
+        "description": "读取任务看板，按状态分列",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          },
+          "search": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id",
+            "search"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "bootstrap",
+        "key": "bootstrap",
+        "route": "",
+        "namespace": "service",
+        "description": "首次使用写入种子上下文；宿主重启后从 self.data 分片快照恢复集合",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "seeded": {
+            "type": "Bool"
+          },
+          "restored": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "delete_dir",
+        "key": "delete_dir",
+        "route": "",
+        "namespace": "service",
+        "description": "删除一条关键目录",
+        "access": "write",
+        "input": {
+          "dir_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "dir_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dir_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "delete_iteration",
+        "key": "delete_iteration",
+        "route": "",
+        "namespace": "service",
+        "description": "删除一个迭代，其任务回落为未分配",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "detached": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "delete_note",
+        "key": "delete_note",
+        "route": "",
+        "namespace": "service",
+        "description": "删除一条上下文条目",
+        "access": "write",
+        "input": {
+          "note_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "note_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "note_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "delete_research",
+        "key": "delete_research",
+        "route": "",
+        "namespace": "service",
+        "description": "删除一条调研资料",
+        "access": "write",
+        "input": {
+          "item_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "item_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "delete_signal",
+        "key": "delete_signal",
+        "route": "",
+        "namespace": "service",
+        "description": "删除一条需求信号",
+        "access": "write",
+        "input": {
+          "signal_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "signal_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "signal_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "delete_task",
+        "key": "delete_task",
+        "route": "",
+        "namespace": "service",
+        "description": "删除一条任务",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "id": {
+            "type": "String"
+          },
+          "iteration_progress": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "dispatch_candidates",
+        "key": "dispatch_candidates",
+        "route": "",
+        "namespace": "service",
+        "description": "读取可派发给 AI 的任务：待排期与进行中",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "groups": {
+            "type": "List"
+          },
+          "total": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "dispatch_last_status",
+        "key": "dispatch_last_status",
+        "route": "",
+        "namespace": "service",
+        "description": "读取最近一次派发（记录在 self.data）的会话状态，页面重新打开时用",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "found": {
+            "type": "Bool"
+          },
+          "at": {
+            "type": "String"
+          },
+          "count": {
+            "type": "Int"
+          },
+          "session_id": {
+            "type": "String"
+          },
+          "status": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "dispatch_status",
+        "key": "dispatch_status",
+        "route": "",
+        "namespace": "service",
+        "description": "读取一次派发在云端的真实状态：排队 / 运行 / 完成 / 失败（DSH 同一时间只跑一个 Cloud 会话，排队超过 5 分钟会过期）",
+        "access": "write",
+        "input": {
+          "session_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "session_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "session_id": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          },
+          "state_label": {
+            "type": "String"
+          },
+          "settled": {
+            "type": "Bool"
+          },
+          "error_code": {
+            "type": "String"
+          },
+          "error_message": {
+            "type": "String"
+          },
+          "assistant_message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "dispatch_tasks",
+        "key": "dispatch_tasks",
+        "route": "",
+        "namespace": "service",
+        "description": "把勾选任务的 ID 与名称作为上下文，启动一个异步 Agent 会话（只启动，不等待回调）",
+        "access": "write",
+        "input": {
+          "task_ids": {
+            "type": "List"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_ids": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "task_ids"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "session_id": {
+            "type": "String"
+          },
+          "count": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "get_meta",
+        "key": "get_meta",
+        "route": "",
+        "namespace": "service",
+        "description": "读取项目档案（项目名、阶段、仓库根目录、摘要）",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "meta": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "get_note",
+        "key": "get_note",
+        "route": "",
+        "namespace": "service",
+        "description": "读取一条上下文条目",
+        "access": "write",
+        "input": {
+          "note_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "note_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "note_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "get_research",
+        "key": "get_research",
+        "route": "",
+        "namespace": "service",
+        "description": "读取一条调研资料全文",
+        "access": "write",
+        "input": {
+          "item_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "item_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "get_signal",
+        "key": "get_signal",
+        "route": "",
+        "namespace": "service",
+        "description": "读取一条需求信号全文",
+        "access": "write",
+        "input": {
+          "signal_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "signal_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "signal_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "import_scan_payload",
+        "key": "import_scan_payload",
+        "route": "",
+        "namespace": "service",
+        "description": "导入一段采集 JSON（Agent 回复或手动粘贴），去重后写入需求库",
+        "access": "write",
+        "input": {
+          "text": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "inserted": {
+            "type": "Int"
+          },
+          "scanned": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "iteration_detail",
+        "key": "iteration_detail",
+        "route": "",
+        "namespace": "service",
+        "description": "读取单个迭代详情：目标、起止、进度与按状态分组的任务",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "found": {
+            "type": "Bool"
+          },
+          "iteration": {
+            "type": "Dict"
+          },
+          "columns": {
+            "type": "List"
+          },
+          "summary": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "list_dirs",
+        "key": "list_dirs",
+        "route": "",
+        "namespace": "service",
+        "description": "读取关键目录，可按分类过滤",
+        "access": "write",
+        "input": {
+          "kind": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "list_iterations",
+        "key": "list_iterations",
+        "route": "",
+        "namespace": "service",
+        "description": "读取迭代计划，附带任务进度",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "list_listen_rules",
+        "key": "list_listen_rules",
+        "route": "",
+        "namespace": "service",
+        "description": "读取监听源配置",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "rows": {
+            "type": "List"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "list_notes",
+        "key": "list_notes",
+        "route": "",
+        "namespace": "service",
+        "description": "读取上下文条目，可按分类过滤与关键词搜索",
+        "access": "write",
+        "input": {
+          "kind": {
+            "type": "String"
+          },
+          "search": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "search"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "list_research",
+        "key": "list_research",
+        "route": "",
+        "namespace": "service",
+        "description": "读取调研资料，支持分类 / 状态 / 关键词过滤",
+        "access": "write",
+        "input": {
+          "category": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          },
+          "search": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "category",
+            "status",
+            "search"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "list_signals",
+        "key": "list_signals",
+        "route": "",
+        "namespace": "service",
+        "description": "读取用户需求信号，支持来源 / 状态 / 关键词过滤",
+        "access": "write",
+        "input": {
+          "source": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          },
+          "search": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "status",
+            "search"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "listen_summary",
+        "key": "listen_summary",
+        "route": "",
+        "namespace": "service",
+        "description": "需求监听概览：状态计数、来源配置与最近采集",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "move_task",
+        "key": "move_task",
+        "route": "",
+        "namespace": "service",
+        "description": "把任务移动到相邻状态列",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "status_label": {
+            "type": "String"
+          },
+          "card": {
+            "type": "Dict"
+          },
+          "iteration_progress": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "overview",
+        "key": "overview",
+        "route": "",
+        "namespace": "service",
+        "description": "概览：KPI、当前迭代、关键目录、最近调研与待推进任务",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "payload": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "purge_auto_signals",
+        "key": "purge_auto_signals",
+        "route": "",
+        "namespace": "service",
+        "description": "清理自动采集的原始信号（保留手动录入与已采纳的）",
+        "access": "write",
+        "input": {},
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return": {
+          "removed": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_dir",
+        "key": "save_dir",
+        "route": "",
+        "namespace": "service",
+        "description": "新增或更新一条关键目录",
+        "access": "write",
+        "input": {
+          "dir_id": {
+            "type": "String"
+          },
+          "name": {
+            "type": "String"
+          },
+          "path": {
+            "type": "String"
+          },
+          "kind": {
+            "type": "String"
+          },
+          "purpose": {
+            "type": "String"
+          },
+          "sort_order": {
+            "type": "String"
+          },
+          "expected_version": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "dir_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "purpose": {
+              "type": "string"
+            },
+            "sort_order": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "dir_id",
+            "name",
+            "path",
+            "kind",
+            "purpose",
+            "sort_order",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "conflict": {
+            "type": "Bool"
+          },
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_iteration",
+        "key": "save_iteration",
+        "route": "",
+        "namespace": "service",
+        "description": "新增或更新一个迭代",
+        "access": "write",
+        "input": {
+          "iteration_id": {
+            "type": "String"
+          },
+          "name": {
+            "type": "String"
+          },
+          "goal": {
+            "type": "String"
+          },
+          "start_date": {
+            "type": "String"
+          },
+          "end_date": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          },
+          "expected_version": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "iteration_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "goal": {
+              "type": "string"
+            },
+            "start_date": {
+              "type": "string"
+            },
+            "end_date": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "iteration_id",
+            "name",
+            "goal",
+            "start_date",
+            "end_date",
+            "status",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "conflict": {
+            "type": "Bool"
+          },
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_listen_rule",
+        "key": "save_listen_rule",
+        "route": "",
+        "namespace": "service",
+        "description": "新增或更新一个监听源",
+        "access": "write",
+        "input": {
+          "rule_id": {
+            "type": "String"
+          },
+          "source": {
+            "type": "String"
+          },
+          "keywords": {
+            "type": "String"
+          },
+          "enabled": {
+            "type": "Bool"
+          },
+          "cadence": {
+            "type": "String"
+          },
+          "note": {
+            "type": "String"
+          },
+          "expected_version": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "keywords": {
+              "type": "string"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "cadence": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "rule_id",
+            "source",
+            "keywords",
+            "enabled",
+            "cadence",
+            "note",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_meta",
+        "key": "save_meta",
+        "route": "",
+        "namespace": "service",
+        "description": "更新项目档案",
+        "access": "write",
+        "input": {
+          "project_name": {
+            "type": "String"
+          },
+          "stage": {
+            "type": "String"
+          },
+          "repo_root": {
+            "type": "String"
+          },
+          "summary": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "project_name": {
+              "type": "string"
+            },
+            "stage": {
+              "type": "string"
+            },
+            "repo_root": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_name",
+            "stage",
+            "repo_root",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_note",
+        "key": "save_note",
+        "route": "",
+        "namespace": "service",
+        "description": "新增或更新一条上下文条目",
+        "access": "write",
+        "input": {
+          "note_id": {
+            "type": "String"
+          },
+          "title": {
+            "type": "String"
+          },
+          "kind": {
+            "type": "String"
+          },
+          "tags": {
+            "type": "String"
+          },
+          "content": {
+            "type": "String"
+          },
+          "expected_version": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "note_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "note_id",
+            "title",
+            "kind",
+            "tags",
+            "content",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "conflict": {
+            "type": "Bool"
+          },
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_research",
+        "key": "save_research",
+        "route": "",
+        "namespace": "service",
+        "description": "新增或更新一条调研资料",
+        "access": "write",
+        "input": {
+          "item_id": {
+            "type": "String"
+          },
+          "title": {
+            "type": "String"
+          },
+          "category": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          },
+          "tags": {
+            "type": "String"
+          },
+          "content": {
+            "type": "String"
+          },
+          "source_url": {
+            "type": "String"
+          },
+          "expected_version": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "source_url": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "item_id",
+            "title",
+            "category",
+            "status",
+            "tags",
+            "content",
+            "source_url",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "conflict": {
+            "type": "Bool"
+          },
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_signal",
+        "key": "save_signal",
+        "route": "",
+        "namespace": "service",
+        "description": "手动新增或更新一条需求信号",
+        "access": "write",
+        "input": {
+          "signal_id": {
+            "type": "String"
+          },
+          "title": {
+            "type": "String"
+          },
+          "source": {
+            "type": "String"
+          },
+          "url": {
+            "type": "String"
+          },
+          "author": {
+            "type": "String"
+          },
+          "posted_at": {
+            "type": "String"
+          },
+          "excerpt": {
+            "type": "String"
+          },
+          "need_summary": {
+            "type": "String"
+          },
+          "pain_point": {
+            "type": "String"
+          },
+          "product_fit": {
+            "type": "String"
+          },
+          "tags": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          },
+          "score": {
+            "type": "String"
+          },
+          "expected_version": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "signal_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "posted_at": {
+              "type": "string"
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "need_summary": {
+              "type": "string"
+            },
+            "pain_point": {
+              "type": "string"
+            },
+            "product_fit": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "score": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "signal_id",
+            "title",
+            "source",
+            "url",
+            "author",
+            "posted_at",
+            "excerpt",
+            "need_summary",
+            "pain_point",
+            "product_fit",
+            "tags",
+            "status",
+            "score",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "conflict": {
+            "type": "Bool"
+          },
+          "record": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "save_task",
+        "key": "save_task",
+        "route": "",
+        "namespace": "service",
+        "description": "新增或更新一条任务",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          },
+          "title": {
+            "type": "String"
+          },
+          "content": {
+            "type": "String"
+          },
+          "iteration_id": {
+            "type": "String"
+          },
+          "iteration_name": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          },
+          "tags": {
+            "type": "String"
+          },
+          "expected_version": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "iteration_id": {
+              "type": "string"
+            },
+            "iteration_name": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "task_id",
+            "title",
+            "content",
+            "iteration_id",
+            "iteration_name",
+            "status",
+            "tags",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "conflict": {
+            "type": "Bool"
+          },
+          "record": {
+            "type": "Dict"
+          },
+          "card": {
+            "type": "Dict"
+          },
+          "iteration_progress": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "scan_public_sources",
+        "key": "scan_public_sources",
+        "route": "",
+        "namespace": "service",
+        "description": "快速采集 Reddit / Hacker News / V2EX 的公开检索结果（不需要 Agent）",
+        "access": "write",
+        "input": {
+          "max_per_source": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "max_per_source": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_per_source"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "inserted": {
+            "type": "Int"
+          },
+          "scanned": {
+            "type": "Int"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "scan_user_needs",
+        "key": "scan_user_needs",
+        "route": "",
+        "namespace": "service",
+        "description": "触发 Agent 联网检索监听源，解析结果并写入需求库",
+        "access": "write",
+        "input": {
+          "max_items": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "max_items": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_items"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "inserted": {
+            "type": "Int"
+          },
+          "scanned": {
+            "type": "Int"
+          },
+          "raw": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "set_signal_status",
+        "key": "set_signal_status",
+        "route": "",
+        "namespace": "service",
+        "description": "推进需求信号状态",
+        "access": "write",
+        "input": {
+          "signal_id": {
+            "type": "String"
+          },
+          "status": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "signal_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "signal_id",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "start_agent_scan",
+        "key": "start_agent_scan",
+        "route": "",
+        "namespace": "service",
+        "description": "启动 Agent 深度采集会话（覆盖即刻 / 小红书等无公开接口的来源），返回后把结果导入",
+        "access": "write",
+        "input": {
+          "max_items": {
+            "type": "Int"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "max_items": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_items"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          },
+          "session_id": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "legacy"
+      },
+      {
+        "name": "task_detail",
+        "key": "task_detail",
+        "route": "",
+        "namespace": "service",
+        "description": "读取单条任务详情（含状态标签与相邻状态）",
+        "access": "write",
+        "input": {
+          "task_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "found": {
+            "type": "Bool"
+          },
+          "task": {
+            "type": "Dict"
+          }
+        },
+        "execution_mode": "structured"
+      },
+      {
+        "name": "toggle_listen_rule",
+        "key": "toggle_listen_rule",
+        "route": "",
+        "namespace": "service",
+        "description": "启用或暂停一个监听源",
+        "access": "write",
+        "input": {
+          "rule_id": {
+            "type": "String"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule_id"
+          ],
+          "additionalProperties": false
+        },
+        "return": {
+          "ok": {
+            "type": "Bool"
+          },
+          "message": {
+            "type": "String"
+          }
+        },
+        "execution_mode": "structured"
+      }
+    ],
+    "diagnostics": [
+      {
+        "diagnostic_id": "d20d2628699d424fa3116519d60b72df",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_http_json: 不可用的能力模块 urllib.request；可用: datetime, json, math, re, uuid（需要开启 MCL_CAP_COMPAT_IMPORTS 的端口 lowering）",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2022,
+          "start_col": 0,
+          "end_line": 2022,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "d50525b9f5014c4187d1f85c903543de",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_http_json: 未定义或不可用的名称 urllib；如需宿主能力请在契约中声明",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2025,
+          "start_col": 0,
+          "end_line": 2025,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "63bc2393fcf94251930fb4649ea5e222",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_http_json: 未定义或不可用的名称 urllib；如需宿主能力请在契约中声明",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2026,
+          "start_col": 0,
+          "end_line": 2026,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "91e51d6135a34e249ceca011eacefc9e",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_collect_hn: 不可用的能力模块 urllib.parse；可用: datetime, json, math, re, uuid（需要开启 MCL_CAP_COMPAT_IMPORTS 的端口 lowering）",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2052,
+          "start_col": 0,
+          "end_line": 2052,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "a8c34c1685aa4e7391ed1cd9f0ae9272",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_collect_hn: 未定义或不可用的名称 urllib；如需宿主能力请在契约中声明",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2055,
+          "start_col": 0,
+          "end_line": 2055,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "fdf7a14b724245ca9eca5512c9feaacc",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_collect_reddit: 不可用的能力模块 urllib.parse；可用: datetime, json, math, re, uuid（需要开启 MCL_CAP_COMPAT_IMPORTS 的端口 lowering）",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2099,
+          "start_col": 0,
+          "end_line": 2099,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "e59d1bdbf42741f689d517cf99f0ea8b",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_collect_reddit: 未定义或不可用的名称 urllib；如需宿主能力请在契约中声明",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2102,
+          "start_col": 0,
+          "end_line": 2102,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "e388f1ae115842ea9f468094f15ac1b3",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_collect_v2ex: 不可用的能力模块 urllib.parse；可用: datetime, json, math, re, uuid（需要开启 MCL_CAP_COMPAT_IMPORTS 的端口 lowering）",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2150,
+          "start_col": 0,
+          "end_line": 2150,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      },
+      {
+        "diagnostic_id": "8f505785ee1b40bfbfd8bf5b7b6a0fbe",
+        "code": "MCS-FLOW-002",
+        "severity": "Information",
+        "message": "_collect_v2ex: 未定义或不可用的名称 urllib；如需宿主能力请在契约中声明",
+        "stage": "编译",
+        "source_range": {
+          "start_line": 2153,
+          "start_col": 0,
+          "end_line": 2153,
+          "end_col": 0
+        },
+        "repair_suggestion": null,
+        "triggers_fallback": false,
+        "associated_fallback_id": null
+      }
+    ]
+  },
+  "collections": {
+    "collections": [
+      "dev_dirs",
+      "dev_iterations",
+      "dev_listen_rules",
+      "dev_meta",
+      "dev_notes",
+      "dev_research",
+      "dev_signals",
+      "dev_tasks"
+    ],
+    "roots": [
+      "devspace_col_dev_dirs",
+      "devspace_col_dev_iterations",
+      "devspace_col_dev_listen_rules",
+      "devspace_col_dev_meta",
+      "devspace_col_dev_notes",
+      "devspace_col_dev_research",
+      "devspace_col_dev_signals",
+      "devspace_col_dev_tasks",
+      "devspace_digest",
+      "devspace_seed_at",
+      "devspace_seed_done",
+      "devspace_store_at",
+      "devspace_store_v1",
+      "devspace_task_index",
+      "devspace_task_task-089044cebb",
+      "devspace_task_task-0a4b5b69df",
+      "devspace_task_task-0b266852ce",
+      "devspace_task_task-0baafd4235",
+      "devspace_task_task-0d1d698543",
+      "devspace_task_task-128b587431",
+      "devspace_task_task-141d1051a0",
+      "devspace_task_task-16f21f92ad",
+      "devspace_task_task-1aeff4527a",
+      "devspace_task_task-1bef52aed8",
+      "devspace_task_task-2162a879cc",
+      "devspace_task_task-2383b44bbb",
+      "devspace_task_task-25dafcc8f5",
+      "devspace_task_task-27003d7c78",
+      "devspace_task_task-3223b99c55",
+      "devspace_task_task-35a862318d",
+      "devspace_task_task-3618c52051",
+      "devspace_task_task-36d68df31c",
+      "devspace_task_task-38b7993bda",
+      "devspace_task_task-3c9236041a",
+      "devspace_task_task-3f572b4ef4",
+      "devspace_task_task-4010ca089c",
+      "devspace_task_task-404a80aba6",
+      "devspace_task_task-42c6ff1c77",
+      "devspace_task_task-446ac9432c",
+      "devspace_task_task-48336d8dfd",
+      "devspace_task_task-494ef44f84",
+      "devspace_task_task-49e4c9e897",
+      "devspace_task_task-4b48693f13",
+      "devspace_task_task-4d560f0fd7",
+      "devspace_task_task-504dad7e4c",
+      "devspace_task_task-544425e3c3",
+      "devspace_task_task-54c1226a42",
+      "devspace_task_task-587ef98577",
+      "devspace_task_task-5a2fbbd3a5",
+      "devspace_task_task-5aa4fd5bbb",
+      "devspace_task_task-6489f78f41",
+      "devspace_task_task-6a1ff37c7b",
+      "devspace_task_task-6b019ad9c5",
+      "devspace_task_task-6d6c76a807",
+      "devspace_task_task-6f51daccec",
+      "devspace_task_task-7144ad821e",
+      "devspace_task_task-756c391ba7",
+      "devspace_task_task-7c5d8d5a92",
+      "devspace_task_task-7de0fed89a",
+      "devspace_task_task-7e5e5ae531",
+      "devspace_task_task-8b0470a32c",
+      "devspace_task_task-8d9866cb9d",
+      "devspace_task_task-8ebc66e3f4",
+      "devspace_task_task-920c383028",
+      "devspace_task_task-994e4248d0",
+      "devspace_task_task-a809bd05f2",
+      "devspace_task_task-a919d1b4a9",
+      "devspace_task_task-ad1d43a44a",
+      "devspace_task_task-aeedf6de9b",
+      "devspace_task_task-b21868f7cc",
+      "devspace_task_task-b351fd677a",
+      "devspace_task_task-b78d0c91a8",
+      "devspace_task_task-bb9167932e",
+      "devspace_task_task-bbc805b8cf",
+      "devspace_task_task-c5415f8499",
+      "devspace_task_task-cd802078d7",
+      "devspace_task_task-d0ce2a9852",
+      "devspace_task_task-d150a26760",
+      "devspace_task_task-d5b6f2b0d1",
+      "devspace_task_task-d8258a8588",
+      "devspace_task_task-d9920e5fa8",
+      "devspace_task_task-d9ca0fbcf0",
+      "devspace_task_task-dw-board",
+      "devspace_task_task-dw-context",
+      "devspace_task_task-dw-model",
+      "devspace_task_task-dw-research",
+      "devspace_task_task-dw-seed",
+      "devspace_task_task-e014c9007a",
+      "devspace_task_task-e4d2014310",
+      "devspace_task_task-e59234b7c5",
+      "devspace_task_task-e60c22c00e",
+      "devspace_task_task-f11119a4e1",
+      "devspace_task_task-f41473c7a5",
+      "devspace_task_task-facd9e8339",
+      "devspace_task_task-faf44d0640",
+      "devspace_task_task-fe375c890b",
+      "devspace_task_task-fe7675caeb",
+      "devspace_task_task-ff3da05ce3",
+      "dispatch_agent_session_id",
+      "dispatch_last",
+      "listen_agent_session_id",
+      "listen_last_scan"
+    ],
+    "data_version": 304
+  },
+  "files": [
+    {
+      "path": "SPACE.md",
+      "size_bytes": 812,
+      "content_type": "text/markdown",
+      "is_binary": false,
+      "etag": "etag-space",
+      "updated_at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "path": "main.mcl",
+      "size_bytes": 41688,
+      "content_type": "text/plain",
+      "is_binary": false,
+      "etag": "etag-main-mcl",
+      "updated_at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "path": "main.mcs",
+      "size_bytes": 98211,
+      "content_type": "text/plain",
+      "is_binary": false,
+      "etag": "etag-main-mcs",
+      "updated_at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "path": "sub_pages/plan.mcl",
+      "size_bytes": 31022,
+      "content_type": "text/plain",
+      "is_binary": false,
+      "etag": "etag-plan",
+      "updated_at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "path": "sub_pages/context.mcl",
+      "size_bytes": 57961,
+      "content_type": "text/plain",
+      "is_binary": false,
+      "etag": "etag-context",
+      "updated_at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "path": "sub_pages/listen.mcl",
+      "size_bytes": 22780,
+      "content_type": "text/plain",
+      "is_binary": false,
+      "etag": "etag-listen",
+      "updated_at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "path": "sub_pages/research.mcl",
+      "size_bytes": 30110,
+      "content_type": "text/plain",
+      "is_binary": false,
+      "etag": "etag-research",
+      "updated_at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "path": "sub_pages/overview.mcl",
+      "size_bytes": 25540,
+      "content_type": "text/plain",
+      "is_binary": false,
+      "etag": "etag-overview",
+      "updated_at": "2026-12-24T10:00:00Z"
+    }
+  ]
+}

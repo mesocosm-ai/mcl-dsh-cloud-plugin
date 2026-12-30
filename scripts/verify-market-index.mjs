@@ -124,7 +124,16 @@ if (plugin) {
 // Negative cases: each must be rejected with a JSON path, never accepted.
 const negatives = [
   ['missing versions', copy => delete copy.plugins[0].versions],
-  ['short commit', copy => { copy.plugins[0].versions[0].source.commit = 'b5dc0b4' }],
+  [
+    'short commit',
+    copy => {
+      copy.plugins[0].versions[0].source = {
+        type: 'git',
+        url: 'https://github.com/mesocosm-ai/mcl-dsh-cloud-plugin',
+        commit: 'b5dc0b4',
+      }
+    },
+  ],
   ['non-semver engines', copy => { copy.plugins[0].versions[0].engines.dsh = 'not-a-range' }],
   ['unknown format', copy => { copy.format = 2 }],
   ['duplicate version', copy => copy.plugins[0].versions.push(structuredClone(copy.plugins[0].versions[0]))],

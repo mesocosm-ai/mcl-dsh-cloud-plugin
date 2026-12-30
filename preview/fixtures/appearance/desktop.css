@@ -1,0 +1,5 @@
+/* Baseline desktop-light @ 2026-12-29. Tokens from web/src/theme/brand-system.css; viewer baseline from website/app/spaces.css. */
+body{margin:0;overflow:hidden;background:#f4f7f6;color:#14171c;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#app{height:100vh;width:100vw}
+.spaces-viewer-render-host{box-sizing:border-box;color:#14171c;overflow:auto;background:#f4f7f6}
+.mcl-root{color:#14171c}

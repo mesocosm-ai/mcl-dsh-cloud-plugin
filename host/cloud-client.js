@@ -80,8 +80,22 @@ function assertAgentTurnId(value) {
   return value
 }
 
-function agentSecretHeaders(secret) {
-  return typeof secret === 'string' && secret ? { 'x-mesocosm-agent-secret': secret } : {}
+function agentSecretHeaders(secret, instanceId, runtimeId) {
+  const headers = typeof secret === 'string' && secret
+    ? { 'x-mesocosm-agent-secret': secret }
+    : {}
+  // The instance id binds this call to one DSH home; the secret alone is
+  // copyable together with ~/.dsh.
+  if (typeof instanceId === 'string' && instanceId) {
+    headers['x-mesocosm-agent-instance'] = instanceId
+  }
+  // The runtime id binds the call to one live process. A restart gets a new
+  // id and the cloud hands pending turns over; two processes in one home never
+  // share a claim queue.
+  if (typeof runtimeId === 'string' && runtimeId) {
+    headers['x-mesocosm-agent-runtime'] = runtimeId
+  }
+  return headers
 }
 
 /** Validate a page route coming from the browser. It is only ever a query value. */
@@ -464,9 +478,103 @@ export class CloudClient {
       : (Array.isArray(upstream?.templates) ? upstream.templates : [])
   }
 
+  /**
+   * One published template's public detail (overview, skills, MCP rows).
+   * Same public surface as the catalog; the slug is the card's `public_slug`.
+   * @param {string} publicSlug - published template slug.
+   * @param {string} locale - `zh-CN` or `en-US`.
+   * @returns the public detail envelope.
+   */
+  async getSpaceTemplate(publicSlug, locale = 'en-US') {
+    const language = locale === 'zh-CN' ? 'zh-CN' : 'en-US'
+    const slug = String(publicSlug || '').trim()
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(slug)) {
+      throw new CloudBridgeError('INVALID_TEMPLATE_SLUG', 'The template slug is not valid.', {
+        status: 400,
+        reason: 'BAD_REQUEST',
+        retryable: false,
+      })
+    }
+    return this.request(`/space-templates/public/${encodeURIComponent(slug)}`, {
+      query: { locale: language },
+    })
+  }
+
+  /**
+   * Snapshot an existing Space as a template draft.
+   *
+   * The cloud builds the workspace payload from the Space itself; this method
+   * only forwards the admin-template metadata (translations, category, version,
+   * slug, screenshots, MCP overrides and the enabled flag).
+   * @param {string} spaceId - Space to snapshot.
+   * @param {Record<string, unknown>} payload - Template form fields.
+   * @returns the created template envelope.
+   */
+  async saveSpaceAsTemplate(spaceId, payload) {
+    assertSpaceId(spaceId)
+    return this.request(`/spaces/${encodeURIComponent(spaceId)}/save-as-template`, {
+      method: 'POST',
+      authorized: true,
+      body: payload,
+    })
+  }
+
+  /**
+   * Forward one multipart image upload to the cloud template image store.
+   * @param {Buffer} rawBody - the original multipart body.
+   * @param {string} contentType - the original content type, boundary included.
+   * @returns the `{ url }` envelope.
+   */
+  async uploadTemplateImage(rawBody, contentType) {
+    return this.request('/space-templates/images', {
+      method: 'POST',
+      authorized: true,
+      rawBody,
+      contentType,
+    })
+  }
+
   async getSpace(spaceId) {
     assertSpaceId(spaceId)
     return this.request(`/spaces/${encodeURIComponent(spaceId)}`, { authorized: true })
+  }
+
+  /**
+   * Rename a Space and/or change its description.
+   *
+   * The cloud's PATCH accepts every field as optional; this method forwards
+   * only the keys the caller actually named, so a rename never clears a
+   * description (and the reverse) because of a missing key.
+   *
+   * @param {string} spaceId - target Space id.
+   * @param {{name?: string, description?: string}} input - fields to change.
+   * @returns {Promise<object>} the updated Space envelope.
+   */
+  async updateSpace(spaceId, input = {}) {
+    assertSpaceId(spaceId)
+    const body = {}
+    if (input.name !== undefined) body.name = String(input.name)
+    if (input.description !== undefined) body.description = String(input.description)
+    return this.request(`/spaces/${encodeURIComponent(spaceId)}`, {
+      method: 'PATCH',
+      authorized: true,
+      body,
+    })
+  }
+
+  /**
+   * Move a Space to the cloud's recycle bin (soft delete; the cloud keeps it
+   * for its purge window and offers a restore endpoint).
+   *
+   * @param {string} spaceId - target Space id.
+   * @returns {Promise<object>} the deleted Space envelope with `purge_after`.
+   */
+  async deleteSpace(spaceId) {
+    assertSpaceId(spaceId)
+    return this.request(`/spaces/${encodeURIComponent(spaceId)}`, {
+      method: 'DELETE',
+      authorized: true,
+    })
   }
 
   async runtimeStart(spaceId, route) {
@@ -606,6 +714,33 @@ export class CloudClient {
     })
   }
 
+  /** Write already-decoded bytes (images must never pass through String()). */
+  async writeBytes(spaceId, path, content, contentType = 'application/octet-stream') {
+    assertSpaceId(spaceId)
+    if (!Buffer.isBuffer(content) || content.length === 0) {
+      throw new CloudBridgeError('INVALID_FILE_BODY', 'The file body must be a non-empty Buffer.', {
+        status: 400,
+        reason: 'BAD_REQUEST',
+      })
+    }
+    return this.request(`/spaces/${encodeURIComponent(spaceId)}/files/${encodeFilePath(path)}`, {
+      method: 'PUT',
+      authorized: true,
+      rawBody: content,
+      contentType,
+    })
+  }
+
+  /** Mint a short-lived read URL/token for one Space file. */
+  async signFile(spaceId, path, ttlSeconds = 3600) {
+    assertSpaceId(spaceId)
+    return this.request(`/spaces/${encodeURIComponent(spaceId)}/files/sign`, {
+      method: 'POST',
+      authorized: true,
+      body: { path, ttl_seconds: ttlSeconds },
+    })
+  }
+
   async deleteFile(spaceId, path) {
     assertSpaceId(spaceId)
     return this.request(`/spaces/${encodeURIComponent(spaceId)}/files/${encodeFilePath(path)}`, {
@@ -665,10 +800,20 @@ export class CloudClient {
     // The Host's own plugin-level client proof is attached only here, next to
     // the Host-owned session credentials. The browser never sees these headers.
     const auth = typeof this.agentAuthProvider === 'function' ? this.agentAuthProvider() : null
-    const headers = {}
+    // Always mark the request as coming through a DSH client bridge. The cloud
+    // then refuses to re-route an Agent trigger to another online client when
+    // this Host's proof is missing or stale, instead of silently sending the
+    // task to a different device.
+    const headers = { 'x-mesocosm-client-bridge': '1' }
     if (isRecord(auth) && typeof auth.clientId === 'string' && typeof auth.secret === 'string' && auth.clientId && auth.secret) {
       headers['x-mesocosm-agent-client'] = auth.clientId
       headers['x-mesocosm-agent-secret'] = auth.secret
+      if (typeof auth.instanceId === 'string' && auth.instanceId) {
+        headers['x-mesocosm-agent-instance'] = auth.instanceId
+      }
+      if (typeof auth.runtimeId === 'string' && auth.runtimeId) {
+        headers['x-mesocosm-agent-runtime'] = auth.runtimeId
+      }
     }
     return this.request(`/spaces/${encodeURIComponent(spaceId)}/runtime/invoke`, {
       method: 'POST',
@@ -680,58 +825,75 @@ export class CloudClient {
   }
 
   // -- plugin-level DSH client + Agent turn inbox -------------------------
-  async agentRegister(payload, secret) {
+  async agentRegister(payload, secret, instanceId = '', runtimeId = '') {
     return this.request('/agent-clients/presence', {
       method: 'POST',
       authorized: true,
       body: isRecord(payload) ? payload : {},
-      headers: agentSecretHeaders(secret),
+      headers: agentSecretHeaders(secret, instanceId, runtimeId),
     })
   }
 
-  async agentHeartbeat(clientId, secret, payload = {}) {
+  async agentHeartbeat(clientId, secret, payload = {}, instanceId = '', runtimeId = '') {
     assertAgentClientId(clientId)
     return this.request(`/agent-clients/${encodeURIComponent(clientId)}/heartbeat`, {
       method: 'POST',
       authorized: true,
       body: isRecord(payload) ? payload : {},
-      headers: agentSecretHeaders(secret),
+      headers: agentSecretHeaders(secret, instanceId, runtimeId),
     })
   }
 
-  async agentDisconnect(clientId, secret) {
+  async agentDisconnect(clientId, secret, instanceId = '', runtimeId = '') {
     assertAgentClientId(clientId)
     return this.request(`/agent-clients/${encodeURIComponent(clientId)}/disconnect`, {
       method: 'POST',
       authorized: true,
-      headers: agentSecretHeaders(secret),
+      headers: agentSecretHeaders(secret, instanceId, runtimeId),
     })
   }
 
-  async agentClaim(clientId, secret, waitMs = 0) {
+  async agentClaim(clientId, secret, waitMs = 0, instanceId = '', runtimeId = '') {
     assertAgentClientId(clientId)
     const wait = Math.max(0, Math.min(25_000, Number(waitMs) || 0))
     return this.request(`/agent-clients/${encodeURIComponent(clientId)}/claim`, {
       method: 'POST',
       authorized: true,
       body: { wait_ms: wait },
-      headers: agentSecretHeaders(secret),
+      headers: agentSecretHeaders(secret, instanceId, runtimeId),
       timeoutMs: this.timeoutMs + wait + 5_000,
     })
   }
 
-  async agentStartTurn(clientId, secret, turnId, dshSessionId) {
+  async agentStartTurn(clientId, secret, turnId, dshSessionId, instanceId = '', runtimeId = '') {
     assertAgentClientId(clientId)
     assertAgentTurnId(turnId)
     return this.request(`/agent-clients/${encodeURIComponent(clientId)}/turns/${encodeURIComponent(turnId)}/start`, {
       method: 'POST',
       authorized: true,
       body: { dsh_session_id: String(dshSessionId || '') },
-      headers: agentSecretHeaders(secret),
+      headers: agentSecretHeaders(secret, instanceId, runtimeId),
     })
   }
 
-  async agentCompleteTurn(clientId, secret, turnId, result = {}) {
+  /**
+   * Report live frames of the turn this client is running.
+   *
+   * The run log is what the Web dock streams, so a delegated turn becomes
+   * visible token by token only through this call.
+   */
+  async agentTurnEvents(clientId, secret, turnId, events = [], instanceId = '', runtimeId = '') {
+    assertAgentClientId(clientId)
+    assertAgentTurnId(turnId)
+    return this.request(`/agent-clients/${encodeURIComponent(clientId)}/turns/${encodeURIComponent(turnId)}/events`, {
+      method: 'POST',
+      authorized: true,
+      body: { events: Array.isArray(events) ? events : [] },
+      headers: agentSecretHeaders(secret, instanceId, runtimeId),
+    })
+  }
+
+  async agentCompleteTurn(clientId, secret, turnId, result = {}, instanceId = '', runtimeId = '') {
     assertAgentClientId(clientId)
     assertAgentTurnId(turnId)
     return this.request(`/agent-clients/${encodeURIComponent(clientId)}/turns/${encodeURIComponent(turnId)}/complete`, {
@@ -743,7 +905,7 @@ export class CloudClient {
         error_code: typeof result?.error_code === 'string' ? result.error_code : '',
         error_message: typeof result?.error_message === 'string' ? result.error_message : '',
       },
-      headers: agentSecretHeaders(secret),
+      headers: agentSecretHeaders(secret, instanceId, runtimeId),
     })
   }
 

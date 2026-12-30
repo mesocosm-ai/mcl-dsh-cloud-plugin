@@ -17,7 +17,7 @@
         # DSH web listener.
         webOrigin: 'https://www.mesocosm.im'
         # Sent as X-Mesocosm-Client-Version.
-        clientVersion: 'dsh-cloud-plugin/0.13.0'
+        clientVersion: 'dsh-cloud-plugin/0.15.0'
         # Per-attempt upstream timeout in milliseconds (1000..300000).
         timeoutMs: 30000
         # Allow a non-loopback plain-http apiBase (tests / trusted LAN only).
@@ -43,4 +43,10 @@
         heartbeatSeconds: 25
         leaseSeconds: 90
         claimWaitSeconds: 15
+        # How many cloud turns this Host runs at once. One *session* still runs
+        # one turn at a time (the cloud answers session_busy); this cap only
+        # bounds local work. Keep it above 1: a dispatch made while another
+        # Agent session is working must be claimed before its five-minute
+        # pending TTL, otherwise it expires and no DSH session is created.
+        maxConcurrentTurns: 3
         turnTimeoutMs: 1800000

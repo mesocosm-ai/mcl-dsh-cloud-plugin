@@ -25,6 +25,23 @@ import {
   splitLines,
 } from './source-text.js'
 import { renderPlainView } from './plain-view.js'
+import {
+  aggregateDiagnostics,
+  diagnosticsDigest,
+  groupRoots,
+  isInternalName,
+  normalizeDiagnosticView,
+  normalizeMethodFilter,
+  normalizeRootsView,
+  normalizeVerbosity,
+  renderInspectJson,
+  shapePageMethod,
+  shapeServiceMethod,
+  summarizeInspect,
+  utf8Bytes,
+} from './inspect-shape.js'
+import { spillResult } from './result-spill.js'
+import { createPreviewTools } from './preview-tools.js'
 
 const TARGETS = Object.freeze(['mcl', 'mcs', 'data', 'files'])
 const MODES = Object.freeze(['ACCESS', 'DEVELOPMENT'])
@@ -33,6 +50,12 @@ const MAX_SOURCE_CHARS = 120_000
 const MAX_GREP_FILES = 120
 const MAX_GREP_BYTES = 6 * 1024 * 1024
 const MAX_GREP_MATCHES = 500
+/** Rendered bytes an inspect envelope may use before it is summarized and spilled. */
+const INSPECT_BUDGET_BYTES = 24_000
+/** One dataQuery result larger than this is summarized and spilled too. */
+const INSPECT_QUERY_BUDGET_BYTES = 64_000
+/** How many Spaces keep an unchanged-diagnostics fingerprint. */
+const DIAGNOSTICS_LEDGER_MAX = 20
 
 const RESULT_SCHEMA = { type: 'object', additionalProperties: true }
 
@@ -306,13 +329,28 @@ function editFailure(error) {
   return error
 }
 
-export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
+export function createCloudTools({ client, defaultSpaceFor, sdkDir = '', preview = null, previewBridge: suppliedPreviewBridge = null }) {
+  const previewBridge = suppliedPreviewBridge || createPreviewTools({ config: preview || {} })
   const spaces = async () => {
     const payload = await client.listSpaces()
     return {
       list: Array.isArray(payload?.spaces) ? payload.spaces : [],
       limits: isRecord(payload?.limits) ? payload.limits : undefined,
       notice: payload?.entitlement_notice ?? undefined,
+    }
+  }
+
+  /**
+   * Per-Space diagnostics fingerprint. A second inspect of an unchanged tree
+   * answers `{total, unchanged: true}` instead of repeating the same rows.
+   */
+  const diagnosticsLedger = new Map()
+  const rememberDiagnostics = (spaceId, entry) => {
+    diagnosticsLedger.delete(spaceId)
+    diagnosticsLedger.set(spaceId, entry)
+    while (diagnosticsLedger.size > DIAGNOSTICS_LEDGER_MAX) {
+      const oldest = diagnosticsLedger.keys().next().value
+      diagnosticsLedger.delete(oldest)
     }
   }
 
@@ -412,7 +450,7 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
    * the whitelist: binary files and non-text extensions are never read, the
    * glob narrows by path, and the scan stops at explicit limits.
    */
-  const grepSources = async (space, { pattern, include, ignoreCase, contextLines, maxMatches }) => {
+  const grepSources = async (space, { pattern, path, include, ignoreCase, contextLines, maxMatches }) => {
     if (!pattern) throw toolFailure('PATTERN_REQUIRED', 'A regular expression pattern is required.')
     let regex
     try {
@@ -431,7 +469,24 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
     const limit = clampInt(maxMatches, 100, 1, MAX_GREP_MATCHES)
     const manifest = await client.listFiles(space.id)
     const all = (Array.isArray(manifest?.files) ? manifest.files : []).filter(isRecord)
-    const candidates = all.filter(file => (
+    // `path` scopes grep the same way it scopes read: one file, or a directory
+    // prefix. Without it, grep scans the whole tree — never silently: the
+    // scope is echoed back as `path` and every scanned file as `searchedPaths`.
+    const scope = asText(path).trim().replace(/\/+$/, '')
+    let scoped = all
+    if (scope) {
+      scoped = all.filter(file => {
+        const filePath = asText(file.path)
+        return filePath === scope || filePath.startsWith(`${scope}/`)
+      })
+      if (scoped.length === 0) {
+        throw toolFailure('GREP_PATH_NOT_FOUND', `No file or directory at ${scope}.`, {
+          path: scope,
+          files: all.map(file => asText(file.path)).filter(Boolean).slice(0, 50),
+        })
+      }
+    }
+    const candidates = scoped.filter(file => (
       file.is_binary !== true
       && isTextPath(file.path)
       && (glob === null || glob.test(asText(file.path)))
@@ -442,15 +497,16 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
     let bytesRead = 0
     let truncated = candidates.length > selected.length
     const matches = []
+    const searchedPaths = []
     for (const file of selected) {
       if (matches.length >= limit) {
         truncated = true
         break
       }
-      const path = asText(file.path)
+      const filePath = asText(file.path)
       let content
       try {
-        content = await client.readFileText(space.id, path)
+        content = await client.readFileText(space.id, filePath)
       } catch {
         filesSkipped += 1
         continue
@@ -465,11 +521,12 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
         break
       }
       filesScanned += 1
+      searchedPaths.push(filePath)
       const lines = splitLines(content)
       for (let index = 0; index < lines.length; index += 1) {
         if (!regex.test(lines[index])) continue
         const match = {
-          path,
+          path: filePath,
           line: index + 1,
           text: lines[index].slice(0, 400),
         }
@@ -496,11 +553,14 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
     }
     return {
       pattern,
+      path: scope || undefined,
       include: includeText || undefined,
       treeEtag: asText(manifest?.tree_etag) || undefined,
+      searchedPaths,
       filesScanned,
       filesSkipped,
       matchCount: matches.length,
+      maxMatches: limit,
       matches,
       truncated,
     }
@@ -529,6 +589,77 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
   }
 
   /**
+   * Bound one inspect payload. While the rendered result fits the budget it is
+   * returned as-is with `_meta.bytes` set to its exact rendered size (a fixed
+   * point: writing the number can change its own digit count). Past the budget
+   * the caller gets per-target counts — enough to decide the next call without
+   * opening anything — and the full JSON lands in `<workspace>/.dsh/spill/`.
+   */
+  const finalizeInspect = async (payload, { exec, space, action, verbosity }) => {
+    const detail = verbosity === 'summary' ? {} : { verbosity }
+    const settled = lossless({ ...payload, _meta: { ...detail } })
+    let bytes = 0
+    for (let pass = 0; pass < 4; pass += 1) {
+      settled._meta.bytes = bytes
+      const next = utf8Bytes(renderInspectJson(settled))
+      if (next === bytes) break
+      bytes = next
+    }
+    // dataQuery rows are the answer the caller explicitly asked for: they have
+    // their own 64 KB guard and do not count against the envelope budget.
+    const query = payload.result?.data?.query
+    const envelope = query === undefined
+      ? settled
+      : {
+          ...settled,
+          result: { ...settled.result, data: { ...settled.result.data, query: null } },
+        }
+    const envelopeBytes = utf8Bytes(renderInspectJson(envelope))
+    if (envelopeBytes <= INSPECT_BUDGET_BYTES) return settled
+
+    const summary = summarizeInspect(payload.result)
+    let spill
+    try {
+      spill = await spillResult({
+        exec,
+        space,
+        action,
+        text: JSON.stringify(lossless(payload), undefined, 2),
+      })
+    } catch (error) {
+      spill = {
+        error: String(error?.code || error?.name || 'SPILL_FAILED'),
+        message: String(error?.message || 'The full result could not be written.'),
+      }
+    }
+    const hint = spill.path
+      ? `Result truncated at the ${INSPECT_BUDGET_BYTES}-byte budget (${bytes} bytes). The full JSON is at ${spill.path}; open it with read or grep. Narrow targets, use verbosity "summary", or pass method instead of widening.`
+      : `Result truncated at the ${INSPECT_BUDGET_BYTES}-byte budget (${bytes} bytes), and the spill file could not be written. Narrow targets, use verbosity "summary", or pass method.`
+    return lossless({
+      ok: payload.ok,
+      space: payload.space,
+      action,
+      mode: payload.mode,
+      targets: payload.targets,
+      treeEtag: payload.treeEtag,
+      dataVersion: payload.dataVersion,
+      diagnostics: payload.diagnostics,
+      truncated: true,
+      summary,
+      ...(query !== undefined ? { query } : {}),
+      _meta: {
+        ...detail,
+        bytes,
+        budgetBytes: INSPECT_BUDGET_BYTES,
+        envelopeBytes,
+        truncated: true,
+        spill,
+      },
+      hint,
+    })
+  }
+
+  /**
    * One read/search entry point for a cloud Space. `action` is optional: with
    * none, the tool inspects (and reads `path` when given); `grep` searches the
    * stored text sources; `read` returns a numbered, paged file.
@@ -536,7 +667,10 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
   const inspectTool = {
     name: 'cloud_space_inspect',
     description:
-      'Inspect or view a Mesocosm Cloud Space by id, name or slug. One read/search entry point: no action inspects the Space; choose an action to view the rendered page, read one source file, or search the stored sources. Never writes files. The Cloud Space sidebar must be signed in first.',
+      'Inspect or view a Mesocosm Cloud Space by id, name or slug. One read/search entry point: no action inspects the Space; choose an action to view the rendered page, read one source file, or search the stored sources. Never writes files. '
+      + 'Recommended order — aggregate first, then local: when the Space exposes an aggregate service method (overview / board / digest), call cloud_space_invoke for it once; it returns the counts, current iteration and next tasks in one small result. Then inspect narrowly. '
+      + 'inspect defaults to verbosity "summary": counts and method names, no schemas. Widen explicitly with targets, verbosity "schema"/"full", or method for one method\'s schema. Asking for targets ["mcl","mcs","data","files"] at once is the anti-pattern — a real Space answered 184 KB and was truncated. '
+      + 'Every inspect result carries _meta.bytes; when the rendered payload exceeds 24000 bytes the tool returns a per-target summary and writes the full JSON under .dsh/spill/ in the session workspace, readable with read/grep. The Cloud Space sidebar must be signed in first.',
     parameters: {
       space: {
         type: 'string',
@@ -545,12 +679,35 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
       action: {
         type: 'string',
         enum: ['inspect', 'render', 'read', 'grep'],
-        description: 'inspect (default): Space summary, pages and page script methods, MCS methods, diagnostics, file metadata, optional data query. read: one source file with "N→" line numbers, paging and etag. grep: regex over stored text sources, returns path/line/column hits. render: mounts the page at route with the MCL renderer under jsdom, runs its init, and returns plain text only — headings, buttons, inputs, conditions, loops, open dialogs; no stylesheet, style, class, layout or colour. Requires the renderer and jsdom on the Host; if unavailable returns render.available=false with a reason. init may fail: view still returned with render.initError.',
+        description: 'inspect (default): Space summary, pages and page script methods, MCS methods, diagnostics, file metadata, optional data query — shaped by verbosity/method/diagnostics/roots. read: one source file with "N→" line numbers, paging and etag. grep: regex over stored text sources, returns path/line/column hits; path scopes it to one file or directory. render: mounts the page at route with the MCL renderer under jsdom, runs its init, and returns plain text only — headings, buttons, inputs, conditions, loops, open dialogs; no stylesheet, style, class, layout or colour. Requires the renderer and jsdom on the Host; if unavailable returns render.available=false with a reason. init may fail: view still returned with render.initError.',
       },
       targets: {
         type: 'array',
         items: { type: 'string', enum: TARGETS },
-        description: 'inspect: sections to return. mcl = pages/routes/page script methods; mcs = service methods; data = collections/roots (+dataQuery); files = file metadata. Defaults to [mcl, mcs]. Unknown target → TARGET_UNSUPPORTED.',
+        description: 'inspect: sections to return. mcl = pages/routes/page script methods; mcs = service methods; data = collections/roots (+dataQuery); files = file metadata. Defaults to [mcl, mcs]. Prefer one target at a time: all four at once is the 184 KB anti-pattern. Unknown target → TARGET_UNSUPPORTED.',
+      },
+      verbosity: {
+        type: 'string',
+        enum: ['summary', 'schema', 'full'],
+        description: 'inspect: how much of each method to return. summary (default): pages + page method names, service name/description/access, counts, no schemas; dataQuery rows stay full. schema: add input_schema and return. full: add key/namespace/execution_mode. Widening a large Space usually exceeds the budget and spills to .dsh/spill/.',
+      },
+      method: {
+        type: 'json',
+        description: 'inspect: one method name or an array of names. Returns just those methods with full schemas (page or service), so one schema does not pull the whole table. Unknown → METHOD_NOT_FOUND with available names. When set, the mcl/mcs blocks are omitted; files/data targets still apply.',
+      },
+      excludeInternal: {
+        type: 'boolean',
+        description: 'inspect: skip methods whose name starts with "_" (internal helpers). Defaults to true; false includes them.',
+      },
+      diagnostics: {
+        type: 'string',
+        enum: ['summary', 'full'],
+        description: 'inspect: summary (default) groups diagnostics by code as {code, severity, count, first_message}, and returns {total, unchanged: true} when nothing changed since the last inspect of the same treeEtag. full returns the raw array.',
+      },
+      roots: {
+        type: 'string',
+        enum: ['user', 'all'],
+        description: 'inspect: user (default) lists visible self.data roots and collapses families of five or more as {prefix, count}; all returns the raw array.',
       },
       mode: {
         type: 'string',
@@ -563,7 +720,7 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
       },
       path: {
         type: 'string',
-        description: 'read: Space-relative UTF-8 source path (e.g. main.mcl, sub_pages/kb.mcl); binary → BINARY_FILE, absent → FILE_NOT_FOUND with the accessible paths. inspect + DEVELOPMENT: the whole file as result.source (capped at 120k chars, truncated flag).',
+        description: 'read: Space-relative UTF-8 source path (e.g. main.mcl, sub_pages/kb.mcl); binary → BINARY_FILE, absent → FILE_NOT_FOUND with the accessible paths. grep: scope to one file or a directory prefix; combined with include; unknown → GREP_PATH_NOT_FOUND. inspect + DEVELOPMENT: the whole file as result.source (capped at 120k chars, truncated flag).',
       },
       offset: {
         type: 'integer',
@@ -599,12 +756,12 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
       },
       dataQuery: {
         type: 'json',
-        description: 'inspect: optional data query object and implies target data. Use {collection,where,fields,order,limit,cursor} for a db collection, or {root,path,fields,limit} for a self.data root. collection and root are mutually exclusive; path is a dot path inside the root. Lists return rows/total; other values return value.',
+        description: 'inspect: optional data query object and implies target data. Use {collection,where,fields,order,limit,cursor} for a db collection, or {root,path,fields,limit} for a self.data root. collection and root are mutually exclusive; path is a dot path inside the root. Lists return rows/total; other values return value. Project with fields and page with limit: a single result over 64 KB is summarized and spilled to .dsh/spill/ instead of being returned inline.',
       },
     },
     output: {
       schema: RESULT_SCHEMA,
-      render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, undefined, 2) }],
+      render: (_args, value) => [{ type: 'text', text: renderInspectJson(value) }],
     },
     async execute(args, exec) {
       return guarded(async () => {
@@ -698,6 +855,7 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
         if (action === 'grep') {
           const result = await grepSources(space, {
             pattern: asText(args.pattern),
+            path: args.path,
             include: args.include,
             ignoreCase: args.ignoreCase,
             contextLines: args.contextLines,
@@ -751,6 +909,11 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
 
         const mode = normalizeMode(args.mode)
         const targets = normalizeTargets(args.targets)
+        const verbosity = normalizeVerbosity(args.verbosity)
+        const diagnosticsView = normalizeDiagnosticView(args.diagnostics)
+        const rootsView = normalizeRootsView(args.roots)
+        const methodFilter = normalizeMethodFilter(args.method)
+        const excludeInternal = args.excludeInternal !== false
         if (args.dataQuery !== undefined) {
           if (!isRecord(args.dataQuery)) throw toolFailure('INVALID_DATA_QUERY', 'dataQuery must be an object.')
           if (!targets.includes('data')) targets.push('data')
@@ -761,43 +924,82 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
           throw toolFailure('SOURCE_REQUIRES_DEVELOPMENT', 'Reading a source file requires mode DEVELOPMENT.')
         }
         const meta = await client.runtimeInspect(space.id)
+        const treeEtag = asText(meta.tree_etag)
+        const pageMethods = methodRows(meta.page_methods)
+        const serviceMethods = methodRows(meta.service_methods)
+        const visiblePageMethods = excludeInternal
+          ? pageMethods.filter(method => !isInternalName(method.name))
+          : pageMethods
+        const visibleServiceMethods = excludeInternal
+          ? serviceMethods.filter(method => !isInternalName(method.name))
+          : serviceMethods
         const result = {}
-        if (targets.includes('mcl')) {
-          const pageMethods = methodRows(meta.page_methods)
+
+        // `method` is the narrowest read: one schema instead of the whole table.
+        // It replaces the mcl/mcs blocks so a single lookup cannot drag them in.
+        if (methodFilter.length > 0) {
+          const all = [...pageMethods, ...serviceMethods]
+          const matched = methodFilter
+            .map(name => all.find(method => method.name === name))
+            .filter(Boolean)
+          const missing = methodFilter.filter(name => !matched.some(method => method.name === name))
+          if (matched.length === 0) {
+            throw toolFailure('METHOD_NOT_FOUND', `No page or service method matches ${methodFilter.join(', ')}.`, {
+              available: all.map(method => method.name).slice(0, 50),
+            })
+          }
+          result.methods = matched.map(method => shapePageMethod(method, 'full'))
+          if (missing.length > 0) result.methodMissing = missing
+        }
+
+        if (methodFilter.length === 0 && targets.includes('mcl')) {
           const pages = (Array.isArray(meta.pages) ? meta.pages : []).map(page => {
             const route = asText(page.route) || '/'
-            const own = pageMethods.filter(method => (method.route || '/') === route)
-            return {
+            const own = visiblePageMethods.filter(method => (method.route || '/') === route)
+            const entry = {
               route,
               source_path: asText(page.source_path),
-              title: asText(page.title),
               size_bytes: Number.isFinite(Number(page.size_bytes)) ? Number(page.size_bytes) : undefined,
-              is_entry: page.is_entry === true,
               script_methods: own.map(method => method.name),
-              methods: own,
             }
+            if (page.is_entry === true) entry.is_entry = true
+            if (verbosity !== 'summary') entry.method_count = own.length
+            const title = asText(page.title)
+            if (title) entry.title = title
+            if (verbosity !== 'summary') entry.methods = own.map(method => shapePageMethod(method, verbosity))
+            return entry
           })
           result.mcl = {
-            entry: '/',
+            method_count: visiblePageMethods.length,
             pages,
-            page_methods: pageMethods,
-            runtime_snapshot_id: asText(meta.tree_etag),
+          }
+          if (verbosity !== 'summary') result.mcl.entry = '/'
+          if (verbosity !== 'summary') {
+            result.mcl.page_methods = visiblePageMethods.map(method => shapePageMethod(method, verbosity))
           }
           if (asText(args.route).trim()) {
             result.mcl.page = await client.runtimePage(space.id, args.route)
           }
         }
-        if (targets.includes('mcs')) {
+        if (methodFilter.length === 0 && targets.includes('mcs')) {
           result.mcs = {
-            methods: methodRows(meta.service_methods),
-            runtime_snapshot_id: asText(meta.tree_etag),
+            method_count: serviceMethods.length,
+            internal_count: serviceMethods.filter(method => isInternalName(method.name)).length,
+            methods: visibleServiceMethods.map(method => shapeServiceMethod(method, verbosity)),
           }
         }
         if (targets.includes('data')) {
           const collections = await client.dataCollections(space.id)
+          const collectionNames = Array.isArray(collections?.collections) ? collections.collections : []
+          const rootNames = (Array.isArray(collections?.roots) ? collections.roots : []).map(root => String(root))
+          const grouped = groupRoots(rootNames)
           result.data = {
-            collections: Array.isArray(collections?.collections) ? collections.collections : [],
-            roots: Array.isArray(collections?.roots) ? collections.roots : [],
+            collections: collectionNames,
+            collection_count: collectionNames.length,
+            roots: rootsView === 'all'
+              ? rootNames
+              : { user: grouped.user, collapsed: grouped.collapsed, total: grouped.total },
+            roots_total: grouped.total,
             data_version: Number(collections?.data_version) || 0,
           }
           if (args.dataQuery !== undefined) {
@@ -810,13 +1012,41 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
             if (collection && root) {
               throw toolFailure('INVALID_DATA_QUERY', 'dataQuery accepts collection or root, not both.')
             }
-            result.data.query = await client.dataQuery(space.id, query)
+            const queried = await client.dataQuery(space.id, query)
+            const queryBytes = utf8Bytes(JSON.stringify(queried))
+            if (queryBytes <= INSPECT_QUERY_BUDGET_BYTES) {
+              result.data.query = queried
+            } else {
+              let spill
+              try {
+                spill = await spillResult({ exec, space, action: 'dataQuery', text: JSON.stringify(queried, undefined, 2) })
+              } catch (error) {
+                spill = { error: String(error?.code || error?.name || 'SPILL_FAILED') }
+              }
+              const rows = Array.isArray(queried?.rows) ? queried.rows : []
+              result.data.query = {
+                collection: collection || undefined,
+                root: root || undefined,
+                total: Number.isFinite(Number(queried?.total)) ? Number(queried.total) : rows.length,
+                returned: rows.length,
+                truncated: true,
+                bytes: queryBytes,
+                spill,
+                hint: 'This data result exceeded 64 KB and was spilled. Re-query with fields and limit to read the rows you need inline.',
+              }
+            }
           }
         }
         let manifest = null
         if (targets.includes('files') || path) {
           manifest = await client.listFiles(space.id)
-          if (targets.includes('files')) result.files = filesPayload(manifest).files
+          if (targets.includes('files')) {
+            const files = filesPayload(manifest).files
+            result.file_count = files.length
+            result.files = verbosity === 'full'
+              ? files
+              : files.map(file => ({ path: file.path, size_bytes: file.size_bytes, etag: file.etag }))
+          }
         }
         if (path) {
           const { descriptor, content } = await readSource(space, path, manifest)
@@ -832,17 +1062,33 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
             hint: 'Prefer action "read" for line numbers, paging and the etag to edit against; this whole-file read has no line range.',
           }
         }
-        return {
+
+        const aggregated = aggregateDiagnostics(meta.diagnostics, { full: diagnosticsView === 'full' })
+        let diagnostics
+        if (diagnosticsView === 'full') {
+          diagnostics = Array.isArray(meta.diagnostics) ? meta.diagnostics : []
+        } else {
+          const digest = diagnosticsDigest(aggregated)
+          const previous = diagnosticsLedger.get(space.id)
+          if (previous !== undefined && previous.etag === treeEtag && previous.digest === digest) {
+            diagnostics = { total: aggregated.total, unchanged: true }
+          } else {
+            diagnostics = aggregated
+            rememberDiagnostics(space.id, { etag: treeEtag, digest })
+          }
+        }
+
+        return finalizeInspect({
           ok: true,
           space: spaceBrief(space),
           action,
           mode,
           targets,
-          treeEtag: asText(meta.tree_etag),
+          treeEtag,
           dataVersion: Number(meta.data_version) || 0,
-          diagnostics: Array.isArray(meta.diagnostics) ? meta.diagnostics : [],
+          diagnostics,
           result,
-        }
+        }, { exec, space, action, verbosity })
       })
     },
   }
@@ -1135,8 +1381,12 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
   const invokeTool = {
     name: 'cloud_space_invoke',
     description:
-      'Invoke an MCS service method or an MCL page script method on a Mesocosm Cloud Space. For a page method pass its route; auto mode resolves service methods first, then page methods on the route (prefixing self.). Methods may write data, so a write method changes the hosted Space; the Host never retries invoke. Use cloud_space_inspect first to discover method names. The Cloud Space sidebar must be signed in first.',
+      'Invoke an MCS service method, MCL page script method, or @ui.* real interface action. WITHOUT previewId this is the existing hosted Space call: pass route, use cloud_space_inspect to discover names, and note writes change the real Space; sign in first. WITH previewId it operates ONLY the named isolated local preview: direct self.*/MCS methods still run in the real local structured SDK but prove runtime results, not visible/clickable UI; prefer @ui.click / @ui.type / @ui.hover / @ui.focus / @ui.scroll / @ui.press (target is a current ref or {role,name} locator) and @ui.navigate/back/forward/reload/closeDialog for actual browser input. Actions are serial, idempotencyKey prevents repeated delivery, expired/bad preview IDs fail without production fallback, and a delivered action is never auto-retried. No previewId always preserves the production path.',
     parameters: {
+      previewId: {
+        type: 'string',
+        description: 'Optional local preview context from cloud_space_preview_open. When supplied, the call runs ONLY in that isolated local preview; omit for the unchanged hosted Space path.',
+      },
       space: {
         type: 'string',
         description: 'Optional in a session bound to a Cloud Space by a DSH cloud trigger; otherwise the Cloud Space id, display name, or slug.',
@@ -1160,8 +1410,8 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
       },
       kind: {
         type: 'string',
-        enum: KINDS,
-        description: 'auto (default): service method first, then a page method on the route (prefixes self.). mcs: force a service method. page: force a page method (prefixes self. if missing). A page method should be reached with kind page when a service method of the same name exists (MCL-DISPATCH-001).',
+        enum: [...KINDS, 'ui'],
+        description: 'auto (default): service method first, then a page method on the route (prefixes self.). mcs: force a service method. page: force a page method (prefixes self. if missing). ui: requires an @ui.* method selector for a preview. A page method should be reached with kind page when a service method of the same name exists (MCL-DISPATCH-001).',
       },
       idempotencyKey: {
         type: 'string',
@@ -1173,6 +1423,12 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, undefined, 2) }],
     },
     async execute(args, exec) {
+      if (args.previewId !== undefined) {
+        if (typeof args.previewId !== 'string' || args.previewId.trim() === '') {
+          return { ok: false, execution: 'local-preview', error: { code: 'INVALID_ARGS', message: 'previewId must be a non-empty preview ID; no production call was made.' } }
+        }
+        return await previewBridge.invokePreview(args)
+      }
       return guarded(async () => {
         const space = await resolveSpace(args.space, exec)
         const inputMethod = asText(args.method).trim()
@@ -1334,5 +1590,5 @@ export function createCloudTools({ client, defaultSpaceFor, sdkDir = '' }) {
     },
   }
 
-  return [listTool, inspectTool, createTool, writeTool, invokeTool, compileTool]
+  return [listTool, inspectTool, createTool, writeTool, invokeTool, compileTool, ...previewBridge.tools]
 }

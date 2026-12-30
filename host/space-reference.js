@@ -6,9 +6,15 @@
  * before that message is written; we append one durable user-role context
  * message (non-`user` source, rendered as a collapsed context row) right
  * after it. No DSH core change is involved.
+ *
+ * A delivered automation task carries the same token in its stored prompt and
+ * arrives with `source.kind === 'schedule'`; `REFERENCE_MESSAGE_SOURCES` names
+ * both kinds, so a task that references a Space gets the same context a typed
+ * message gets. This plugin's own injected row is excluded by construction.
  */
 
 import {
+  REFERENCE_MESSAGE_SOURCES,
   SpaceContextLedger,
   assembleSpaceContext,
   extractReferencesFromMessages,
@@ -42,8 +48,14 @@ export function createSpaceContextPreStep(options) {
     const messages = Array.isArray(decision.messages) ? decision.messages : []
     const sessionId = payload?.agent?.id === undefined ? '' : String(payload.agent.id)
     if (sessionId === '') return decision
-    const hasUserMessage = messages.some(message => message?.role === 'user' && message?.source?.kind === 'user')
-    if (!hasUserMessage) return decision
+    // A scheduled delivery is user-authored content too: the stored prompt is
+    // what the user wrote when creating the task, and it may carry the same
+    // `/cloud-space-<id>` chips. Excluding it was why a task referencing a
+    // Space reached the model as plain text.
+    const hasReferenceSource = messages.some(
+      message => message?.role === 'user' && REFERENCE_MESSAGE_SOURCES.includes(message?.source?.kind),
+    )
+    if (!hasReferenceSource) return decision
 
     try {
       const references = extractReferencesFromMessages(messages)
